@@ -41,7 +41,6 @@
     fl.userVerticalAnchor = fl.defaults.verticalAnchor;
     fl.albumCoverMode = fl.defaults.albumCoverMode;
     fl.skinPreset = fl.defaults.skinPreset;
-    fl.skinCustomOverrides = fl.defaults.skinCustomOverrides;
     fl.skinFontScale = fl.defaults.skinFontScale;
     fl.customSkinCss = fl.defaults.customSkinCss;
     fl.savedCustomSkins = fl.defaults.savedCustomSkins;
@@ -121,7 +120,6 @@
         fl.userVerticalAnchor = items.verticalAnchor;
         fl.albumCoverMode = items.albumCoverMode;
         fl.skinPreset = items.skinPreset || 'cyberpunk';
-        fl.skinCustomOverrides = items.skinCustomOverrides || fl.defaults.skinCustomOverrides;
         fl.skinFontScale = typeof items.skinFontScale === 'number' ? items.skinFontScale : 1.0;
         fl.customSkinCss = items.customSkinCss || '';
         fl.savedCustomSkins = Array.isArray(items.savedCustomSkins) ? items.savedCustomSkins : [];

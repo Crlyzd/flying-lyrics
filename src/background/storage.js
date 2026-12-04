@@ -35,7 +35,6 @@
             'ecoMode',
             'themeAccent',
             'skinPreset',
-            'skinCustomOverrides',
             'skinFontScale'
         ]),
 

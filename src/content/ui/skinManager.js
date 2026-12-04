@@ -3,16 +3,6 @@
 
     let lastCardKey = '';
 
-    function buildOverridesCss(overrides) {
-        if (!overrides || !overrides.enabled) return '';
-        const decls = [];
-        if (overrides.bg) decls.push(`--fl-bg: ${overrides.bg} !important;`);
-        if (overrides.accent) decls.push(`--fl-accent: ${overrides.accent} !important;`);
-        if (overrides.lyricActive) decls.push(`--fl-lyric-active: ${overrides.lyricActive} !important;`);
-        if (overrides.lyricInactive) decls.push(`--fl-lyric-inactive: ${overrides.lyricInactive} !important;`);
-        return decls.length ? `:root, body.fl-skin-root { ${decls.join(' ')} }` : '';
-    }
-
     function ensureStyleNode(doc, id) {
         let node = doc.getElementById(id);
         if (!node) {
@@ -24,8 +14,8 @@
     }
 
     /**
-     * Applies the active preset stylesheet or sanitized custom CSS,
-     * no-code color overrides, and zoom scale to the Skin PiP window.
+     * Applies the active preset stylesheet or sanitized custom CSS
+     * and zoom scale to the Skin PiP window.
      */
     fl.applySkinTheme = function () {
         if (!fl.pipWin || fl.pipWin.closed || fl.activePipType !== 'skin') return;
@@ -39,7 +29,6 @@
 
         let presetLink = doc.getElementById('fl-skin-preset-css');
         const userStyle = ensureStyleNode(doc, 'fl-skin-user-css');
-        const overrideStyle = ensureStyleNode(doc, 'fl-skin-overrides-css');
 
         if (preset === 'custom') {
             if (presetLink) presetLink.remove();
@@ -60,8 +49,6 @@
                 presetLink.href = nextHref;
             }
         }
-
-        overrideStyle.textContent = buildOverridesCss(fl.skinCustomOverrides);
     };
 
     fl.resetSkinCardCache = function () {

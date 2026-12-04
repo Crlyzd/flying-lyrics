@@ -78,13 +78,6 @@ window.FLYING_LYRICS.defaults = {
 
     // Skin Mode Settings
     skinPreset: 'cyberpunk',
-    skinCustomOverrides: {
-        enabled: false,
-        bg: '',
-        accent: '',
-        lyricActive: '',
-        lyricInactive: ''
-    },
     skinFontScale: 1.0,
     customSkinCss: '',
     savedCustomSkins: [],

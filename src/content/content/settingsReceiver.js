@@ -247,10 +247,6 @@
             fl.skinPreset = p.skinPreset;
             if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
         }
-        if (p.skinCustomOverrides !== undefined) {
-            fl.skinCustomOverrides = p.skinCustomOverrides;
-            if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
-        }
         if (p.skinFontScale !== undefined) {
             fl.skinFontScale = p.skinFontScale;
             if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
