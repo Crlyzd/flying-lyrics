@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
     const MODE_DESCS = {
         document: 'Document PiP with dynamic album-art backdrop.',
-        skin: 'Winamp-style CSS skins with custom layouts & animations.',
+        skin: 'Fully themeable mini-player powered by live CSS layouts & effects.',
         video: 'Native Video PiP without browser window chrome.'
     };
     let currentPipMode = 'document';

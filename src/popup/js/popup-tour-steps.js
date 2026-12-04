@@ -34,7 +34,7 @@ window.FLYING_LYRICS.popup.tourSteps = [
         tab: "visuals",
         element: "#pip-mode-group",
         title: "Window Mode",
-        desc: "Switch between <strong>Standard</strong> (dynamic backdrop), <strong>Skin</strong> (customizable Winamp-style CSS skins), and <strong>Borderless</strong> (Video PiP)."
+        desc: "Switch between <strong>Standard</strong> (dynamic backdrop), <strong>Skin</strong> (themeable CSS layouts & aesthetics), and <strong>Borderless</strong> (Video PiP)."
     },
     {
         tab: "visuals",

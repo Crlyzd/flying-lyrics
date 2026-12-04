@@ -95,10 +95,12 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 
             const actions = document.createElement('div');
             actions.className = 'skin-banner-actions';
-            const badge = document.createElement('span');
-            badge.className = 'skin-badge-pill';
-            badge.textContent = opts.badge;
-            actions.appendChild(badge);
+            if (opts.badge) {
+                const badge = document.createElement('span');
+                badge.className = 'skin-badge-pill';
+                badge.textContent = opts.badge;
+                actions.appendChild(badge);
+            }
 
             if (opts.onDelete) {
                 const del = document.createElement('span');
@@ -125,7 +127,6 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 el.skinGalleryInstalled.appendChild(createTile({
                     name: preset.name,
                     sub: preset.sub,
-                    badge: 'Preset',
                     bgImage: preset.asset,
                     active: activePreset === preset.id,
                     onSelect: () => {
