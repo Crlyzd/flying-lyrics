@@ -29,6 +29,17 @@ body.fl-skin-root {
     border-radius: 4px;
 }
 
+.fl-sync-badge {
+    color: var(--fl-lyric-active);
+    border-color: var(--fl-border);
+}
+
+.fl-back-btn {
+    background: linear-gradient(180deg, #f5f7f8, #cfd5da);
+    color: #1f2428;
+    box-shadow: 0 1px 0 #7c848c;
+}
+
 .fl-lyric-line {
     text-transform: uppercase;
 }
@@ -61,4 +72,17 @@ body.fl-skin-root {
 .fl-btn-play {
     background: linear-gradient(180deg, #ffffff, #dce1e6);
     min-height: 34px;
+}
+
+.fl-btn[aria-pressed="true"],
+.fl-btn.cc-active,
+.fl-btn.is-active {
+    background: #071310;
+    color: #64ffda;
+    border-color: #158068;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 6px rgba(100, 255, 218, 0.25);
+}
+
+.fl-btn-like[aria-pressed="true"] svg {
+    fill: currentColor;
 }

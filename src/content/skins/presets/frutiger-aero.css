@@ -1,6 +1,6 @@
 :root {
     --fl-bg: #0077b6;
-    --fl-surface: rgba(255, 255, 255, 0.24);
+    --fl-surface: rgba(0, 62, 118, 0.34);
     --fl-border: rgba(255, 255, 255, 0.58);
     --fl-accent: #70e000;
     --fl-lyric-active: #ffffff;
@@ -23,6 +23,18 @@ body.fl-skin-root {
     text-shadow: 0 1px 4px rgba(0, 45, 90, 0.45);
 }
 
+.fl-sync-badge,
+.fl-back-btn {
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 35, 75, 0.5);
+}
+
+.fl-track-card,
+.fl-lyric-line,
+.fl-progress-row {
+    text-shadow: 0 1px 3px rgba(0, 35, 75, 0.5);
+}
+
 .fl-track-card,
 .fl-lyrics-viewport,
 .fl-controls-deck {
@@ -33,7 +45,7 @@ body.fl-skin-root {
 
 .fl-controls-deck {
     padding: 8px;
-    background: rgba(255, 255, 255, 0.22);
+    background: rgba(0, 62, 118, 0.36);
     border: 1px solid var(--fl-border);
 }
 
@@ -58,4 +70,17 @@ body.fl-skin-root {
     color: #ffffff;
     background: linear-gradient(180deg, #9ef01a 0%, #38b000 100%);
     border-color: #ffffff;
+}
+
+.fl-btn[aria-pressed="true"],
+.fl-btn.cc-active,
+.fl-btn.is-active {
+    background: linear-gradient(180deg, #52d100 0%, #1b7a00 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 8px rgba(27, 122, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.fl-btn-like[aria-pressed="true"] svg {
+    fill: currentColor;
 }
