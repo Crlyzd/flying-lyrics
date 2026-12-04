@@ -147,9 +147,11 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                     onSelect: () => {
                         activePreset = 'custom';
                         customCss = slot.css || '';
-                        activeBannerData = slot.preview || '';
-                        if (el.skinCustomName) el.skinCustomName.value = slot.name || 'My Custom Skin';
-                        if (el.skinCssInput) el.skinCssInput.value = customCss;
+                        if (!slot.sourceUrl) {
+                            activeBannerData = slot.preview || '';
+                            if (el.skinCustomName) el.skinCustomName.value = slot.name || 'My Custom Skin';
+                            if (el.skinCssInput) el.skinCssInput.value = customCss;
+                        }
                         popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: customCss });
                         renderInstalledGallery();
                         updateDrawerVisibility();
@@ -170,17 +172,24 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 dashed: true,
                 active: activePreset === 'custom' && !savedSkins.some(s => s.css === customCss),
                 onSelect: () => {
+                    if (isDownloadedSkinActive()) {
+                        customCss = el.skinCssInput?.value || '';
+                    }
                     activePreset = 'custom';
-                    popup.saveAndNotify({ skinPreset: 'custom' });
+                    popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: customCss });
                     renderInstalledGallery();
                     updateDrawerVisibility();
                 }
             }));
         }
 
+        function isDownloadedSkinActive() {
+            return activePreset === 'custom' && savedSkins.some(s => !!s.sourceUrl && s.css === customCss);
+        }
+
         function updateDrawerVisibility() {
             if (el.skinCustomDrawer) {
-                el.skinCustomDrawer.classList.toggle('hidden', activePreset !== 'custom');
+                el.skinCustomDrawer.classList.toggle('hidden', activePreset !== 'custom' || isDownloadedSkinActive());
             }
         }
 
@@ -203,9 +212,11 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             }
             activePreset = 'custom';
             customCss = skinObj.css;
-            activeBannerData = skinObj.preview || '';
-            if (el.skinCustomName) el.skinCustomName.value = skinObj.name;
-            if (el.skinCssInput) el.skinCssInput.value = customCss;
+            if (!skinObj.sourceUrl) {
+                activeBannerData = skinObj.preview || '';
+                if (el.skinCustomName) el.skinCustomName.value = skinObj.name;
+                if (el.skinCssInput) el.skinCssInput.value = customCss;
+            }
             popup.saveAndNotify({ savedCustomSkins: savedSkins, skinPreset: 'custom', customSkinCss: customCss });
             renderInstalledGallery();
             updateDrawerVisibility();
@@ -364,7 +375,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             });
         }
 
-        if (el.skinCssInput) el.skinCssInput.value = customCss;
+        if (el.skinCssInput) el.skinCssInput.value = isDownloadedSkinActive() ? '' : customCss;
         syncOverridesUI();
         renderInstalledGallery();
         updateDrawerVisibility();

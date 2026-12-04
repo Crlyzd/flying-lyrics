@@ -167,6 +167,7 @@
     overflow: hidden;
     border: 1.5px solid rgba(255, 255, 255, 0.14);
     background-color: #18181f;
+    background-clip: padding-box;
     background-size: cover;
     background-position: center;
     display: flex;
@@ -190,8 +191,8 @@
 
 .skin-banner-scrim {
     position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0.25) 100%);
+    inset: -1px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.42) 100%);
     pointer-events: none;
 }
 
@@ -243,17 +244,25 @@
 }
 
 .skin-tile-del-btn {
-    background: rgba(239, 68, 68, 0.25);
-    color: #fecaca;
+    background: rgba(18, 18, 24, 0.85);
+    border: 1px solid rgba(239, 68, 68, 0.65);
+    color: #fca5a5;
+    backdrop-filter: blur(4px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.14s ease;
+    transition: opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .skin-banner-tile:hover .skin-tile-del-btn,
 .skin-banner-tile:focus-within .skin-tile-del-btn {
     opacity: 1;
     pointer-events: auto;
+}
+
+.skin-tile-del-btn:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
 }
 
 .skin-comm-get-btn {
@@ -326,7 +335,14 @@
     margin-bottom: 8px;
 }
 
+.skin-custom-top-row .search-input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
 .skin-banner-upload-label {
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
