@@ -34,8 +34,8 @@ body.fl-skin-root {
 }
 
 /* Example: rearrange sections with CSS order or custom button sizes.
-   Note: .fl-lyrics-viewport defaults to overflow-y: hidden and scroll-behavior: smooth;
-   override with overflow-y: auto (plus custom scrollbar styles) or scroll-behavior: auto if desired. */
+   Note: .fl-lyrics-viewport defaults to overflow-y: hidden and follows the user's Fluid Motion setting
+   (smooth when enabled, auto/snap when off); override with overflow-y: auto or explicit scroll-behavior: auto | smooth. */
 .fl-header { order: 1; }
 .fl-track-card { order: 2; }
 .fl-lyrics-viewport { order: 3; }

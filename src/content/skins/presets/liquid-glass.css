@@ -26,6 +26,10 @@ body.fl-skin-root {
     border-radius: 18px;
 }
 
+.fl-lyrics-viewport {
+    scroll-behavior: smooth;
+}
+
 .fl-controls-deck {
     padding: 8px 10px;
     background: rgba(255, 255, 255, 0.09);

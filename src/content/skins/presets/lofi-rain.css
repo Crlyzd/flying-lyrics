@@ -38,6 +38,10 @@ body.fl-skin-root {
     backdrop-filter: blur(6px);
 }
 
+.fl-lyrics-viewport {
+    scroll-behavior: smooth;
+}
+
 .fl-lyric-line.is-active .fl-lyric-text {
     text-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
 }

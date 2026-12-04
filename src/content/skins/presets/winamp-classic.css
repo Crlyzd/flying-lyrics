@@ -34,6 +34,10 @@ body.fl-skin-root {
     border-radius: 2px;
 }
 
+.fl-lyrics-viewport {
+    scroll-behavior: auto;
+}
+
 .fl-lyric-text {
     font-size: calc(13px * var(--fl-font-scale));
 }

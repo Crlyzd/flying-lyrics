@@ -33,6 +33,7 @@ body.fl-skin-root {
 }
 
 .fl-lyrics-viewport {
+    scroll-behavior: auto;
     border: 2px solid var(--fl-border);
 }
 

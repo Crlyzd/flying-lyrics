@@ -29,6 +29,10 @@ body.fl-skin-root {
     border-radius: 4px;
 }
 
+.fl-lyrics-viewport {
+    scroll-behavior: auto;
+}
+
 .fl-sync-badge {
     color: var(--fl-lyric-active);
     border-color: var(--fl-border);
