@@ -157,9 +157,22 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                         updateDrawerVisibility();
                     },
                     onDelete: () => {
+                        const wasActive = activePreset === 'custom' && customCss === slot.css;
                         savedSkins = savedSkins.filter(s => s.id !== slot.id);
-                        popup.saveAndNotify({ savedCustomSkins: savedSkins });
+                        if (wasActive) {
+                            activePreset = 'cyberpunk';
+                            customCss = '';
+                            if (!slot.sourceUrl) {
+                                activeBannerData = '';
+                                if (el.skinCssInput) el.skinCssInput.value = '';
+                                if (el.skinCustomName) el.skinCustomName.value = '';
+                            }
+                            popup.saveAndNotify({ savedCustomSkins: savedSkins, skinPreset: 'cyberpunk', customSkinCss: '' });
+                        } else {
+                            popup.saveAndNotify({ savedCustomSkins: savedSkins });
+                        }
                         renderInstalledGallery();
+                        updateDrawerVisibility();
                     }
                 }));
             });
