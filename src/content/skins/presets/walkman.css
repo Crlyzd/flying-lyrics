@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+    --fl-bg: #1c1d21;
+    --fl-surface: #121316;
+    --fl-border: #3f3f46;
+    --fl-accent: #ff7b00;
+    --fl-lyric-active: #ff9e00;
+    --fl-lyric-inactive: #71717a;
+}
+
+body.fl-skin-root {
+    font-family: 'Space Mono', ui-monospace, monospace;
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/walkman.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.42;
+}
+
+.fl-deco-2 {
+    display: block;
+    width: 110px;
+    height: 110px;
+    top: 50%;
+    left: 50%;
+    inset: auto;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 3px dashed rgba(255, 123, 0, 0.16);
+    animation: walkman-spin 8s linear infinite;
+}
+
+@keyframes walkman-spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.fl-header {
+    border-bottom: 2px solid var(--fl-accent);
+    padding-bottom: 5px;
+}
+
+.fl-track-card {
+    border-left: 4px solid var(--fl-accent);
+    border-radius: 4px;
+}
+
+.fl-lyrics-viewport {
+    border: 2px solid #2e3038;
+    background: rgba(16, 17, 20, 0.85);
+}
+
+.fl-controls-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+}
+
+.fl-btn {
+    border-radius: 4px;
+    background: #27272a;
+    border-color: #52525b;
+    box-shadow: 0 2px 0 #09090b;
+    min-height: 32px;
+}
+
+.fl-btn-play {
+    background: var(--fl-accent);
+    color: #111111;
+    border-color: #ff9e00;
+}

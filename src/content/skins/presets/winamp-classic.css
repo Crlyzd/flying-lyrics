@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+
+:root {
+    --fl-bg: #262830;
+    --fl-surface: #0b0d10;
+    --fl-border: #555966;
+    --fl-accent: #00ff55;
+    --fl-lyric-active: #ffd700;
+    --fl-lyric-inactive: #009933;
+}
+
+body.fl-skin-root {
+    font-family: 'Silkscreen', ui-monospace, monospace;
+    border: 2px inset #4a4e5c;
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/winamp-classic.jpg');
+    background-size: cover;
+    opacity: 0.35;
+}
+
+.fl-header {
+    background: linear-gradient(90deg, #1b2238, #3a4a78, #1b2238);
+    color: #ffffff;
+    padding: 4px 8px;
+    border: 1px solid #636b80;
+}
+
+.fl-track-card,
+.fl-lyrics-viewport {
+    border: 2px inset #4a4e5c;
+    border-radius: 2px;
+}
+
+.fl-lyric-text {
+    font-size: calc(13px * var(--fl-font-scale));
+}
+
+.fl-lyric-line.is-active .fl-lyric-text {
+    font-size: calc(14px * var(--fl-font-scale));
+}
+
+.fl-controls-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+}
+
+.fl-btn {
+    border-radius: 2px;
+    background: linear-gradient(180deg, #525766, #323540);
+    border: 1.5px outset #6d7282;
+    color: #e2e8f0;
+}
+
+.fl-btn-play {
+    color: var(--fl-accent);
+}

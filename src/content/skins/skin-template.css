@@ -1,0 +1,51 @@
+/* @name: My Custom Skin */
+/* ==========================================================================
+   FLYING LYRICS — STARTER SKIN TEMPLATE (100% Standard W3C CSS)
+   - Google Fonts v2 @import (https://fonts.googleapis.com/css2?...) is allowed.
+   - All external url() calls are stripped; inline SVG data URIs <= 32KB work.
+   - Available DOM classes:
+       .fl-skin-root, .fl-skin-shell, .fl-deco-1, .fl-deco-2,
+       .fl-header, .fl-brand, .fl-sync-badge, .fl-back-btn,
+       .fl-track-card, .fl-cover-art, .fl-track-meta, .fl-track-title,
+       .fl-track-artist, .fl-track-album, .fl-btn-like,
+       .fl-lyrics-viewport, .fl-lyrics-list, .fl-lyric-line,
+       .fl-lyric-line.is-past, .fl-lyric-line.is-active, .fl-lyric-line.is-future,
+       .fl-lyric-romaji, .fl-lyric-text, .fl-lyric-trans,
+       .fl-controls-deck, .fl-progress-row, .fl-seeker-track, .fl-seeker-fill,
+       .fl-utility-row, .fl-controls-row,
+       .fl-btn-font-dec, .fl-btn-font-inc, .fl-btn-mute, .fl-btn-cc,
+       .fl-btn-shuffle, .fl-btn-prev, .fl-btn-play, .fl-btn-next, .fl-btn-repeat
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap');
+
+:root {
+    --fl-bg: #0f172a;
+    --fl-surface: rgba(30, 41, 59, 0.72);
+    --fl-border: rgba(148, 163, 184, 0.25);
+    --fl-accent: #38bdf8;
+    --fl-lyric-active: #f8fafc;
+    --fl-lyric-inactive: #94a3b8;
+}
+
+body.fl-skin-root {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+/* Example: rearrange sections with CSS order or custom button sizes */
+.fl-header { order: 1; }
+.fl-track-card { order: 2; }
+.fl-lyrics-viewport { order: 3; }
+.fl-controls-deck { order: 4; }
+
+.fl-lyric-line.is-active .fl-lyric-text {
+    text-shadow: 0 0 12px var(--fl-accent);
+}
+
+.fl-btn-play {
+    background: var(--fl-accent);
+    color: #0f172a;
+    border-color: transparent;
+    border-radius: 999px;
+    min-width: 48px;
+}

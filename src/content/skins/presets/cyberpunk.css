@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap');
+
+:root {
+    --fl-bg: #09090e;
+    --fl-surface: rgba(18, 18, 28, 0.86);
+    --fl-border: #00f0ff;
+    --fl-accent: #fcee0a;
+    --fl-lyric-active: #fcee0a;
+    --fl-lyric-inactive: #677788;
+}
+
+body.fl-skin-root {
+    font-family: 'Rajdhani', ui-monospace, monospace;
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/cyberpunk.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.34;
+    filter: contrast(1.15) saturate(1.2);
+}
+
+.fl-deco-2 {
+    display: block;
+    height: 30px;
+    bottom: auto;
+    background: linear-gradient(180deg, rgba(252, 238, 10, 0.2), transparent);
+    animation: cp-scan 4.5s linear infinite;
+}
+
+@keyframes cp-scan {
+    0% { transform: translateY(-30px); }
+    100% { transform: translateY(520px); }
+}
+
+.fl-header {
+    order: 1;
+    border-left: 4px solid #ff003c;
+    background: rgba(12, 12, 18, 0.88);
+    padding: 5px 10px;
+    clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+}
+
+/* Track card moved below lyrics for asymmetric HUD layout */
+.fl-lyrics-viewport {
+    order: 2;
+    border: 1px solid rgba(252, 238, 10, 0.45);
+    border-right: 3px solid var(--fl-accent);
+    border-radius: 2px;
+    background: rgba(8, 8, 14, 0.8);
+    backdrop-filter: blur(4px);
+}
+
+.fl-lyric-line {
+    text-transform: uppercase;
+}
+
+.fl-lyric-line.is-active .fl-lyric-text {
+    text-shadow: 2px 0 #ff003c, -1px 0 #00f0ff;
+}
+
+.fl-track-card {
+    order: 3;
+    border: 1px solid var(--fl-border);
+    border-radius: 0;
+    clip-path: polygon(0 0, 96% 0, 100% 24%, 100% 100%, 4% 100%, 0 76%);
+}
+
+.fl-controls-deck {
+    order: 4;
+    background: rgba(10, 10, 15, 0.82);
+    padding: 6px;
+    border: 1px solid rgba(255, 0, 60, 0.4);
+}
+
+.fl-seeker-fill {
+    background: #ff003c;
+    box-shadow: 0 0 8px #ff003c;
+}
+
+.fl-controls-row {
+    display: grid;
+    grid-template-columns: 36px 40px 1fr 40px 36px;
+    gap: 5px;
+}
+
+.fl-btn {
+    border-radius: 0;
+    border-color: var(--fl-border);
+    color: var(--fl-border);
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+.fl-btn-play {
+    background: var(--fl-accent);
+    color: #09090e;
+    border: none;
+    min-height: 36px;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}

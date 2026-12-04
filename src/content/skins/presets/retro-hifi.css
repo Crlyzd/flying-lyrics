@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+:root {
+    --fl-bg: #cfd4d8;
+    --fl-surface: #071310;
+    --fl-border: #8a9299;
+    --fl-accent: #64ffda;
+    --fl-lyric-active: #64ffda;
+    --fl-lyric-inactive: #286e5e;
+}
+
+body.fl-skin-root {
+    font-family: 'Share Tech Mono', ui-monospace, monospace;
+    color: #1f2428;
+    background: linear-gradient(180deg, #dde1e5 0%, #c1c7cd 100%);
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/retro-hifi.jpg');
+    background-size: cover;
+    opacity: 0.25;
+}
+
+.fl-track-card,
+.fl-lyrics-viewport {
+    color: var(--fl-lyric-active);
+    border: 2px solid var(--fl-border);
+    border-radius: 4px;
+}
+
+.fl-lyric-line {
+    text-transform: uppercase;
+}
+
+.fl-lyric-line.is-active .fl-lyric-text {
+    text-shadow: 0 0 9px rgba(100, 255, 218, 0.6);
+}
+
+.fl-seeker-track {
+    background: rgba(31, 36, 40, 0.2);
+}
+
+.fl-seeker-fill {
+    background: #1f2428;
+}
+
+.fl-controls-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr 1fr 1fr;
+    gap: 5px;
+}
+
+.fl-btn {
+    border-radius: 4px;
+    color: #1f2428;
+    background: linear-gradient(180deg, #f5f7f8, #cfd5da);
+    box-shadow: 0 2px 0 #7c848c;
+}
+
+.fl-btn-play {
+    background: linear-gradient(180deg, #ffffff, #dce1e6);
+    min-height: 34px;
+}

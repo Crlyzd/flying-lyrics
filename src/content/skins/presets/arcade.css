@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+:root {
+    --fl-bg: #070b18;
+    --fl-surface: rgba(7, 12, 28, 0.85);
+    --fl-border: rgba(0, 240, 255, 0.45);
+    --fl-accent: #ff2e93;
+    --fl-lyric-active: #00f0ff;
+    --fl-lyric-inactive: #456585;
+}
+
+body.fl-skin-root {
+    font-family: 'VT323', ui-monospace, monospace;
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/arcade.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.38;
+}
+
+.fl-deco-2 {
+    display: block;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px);
+}
+
+.fl-brand {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #ffd166;
+}
+
+.fl-lyrics-viewport {
+    border: 2px solid var(--fl-border);
+}
+
+.fl-lyric-text {
+    font-size: calc(19px * var(--fl-font-scale));
+}
+
+.fl-lyric-line.is-active .fl-lyric-text {
+    font-size: calc(22px * var(--fl-font-scale));
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.75);
+}
+
+.fl-btn {
+    border-radius: 999px;
+    min-width: 34px;
+    min-height: 32px;
+}
+
+.fl-btn-play {
+    width: 46px;
+    height: 46px;
+    background: var(--fl-accent);
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    box-shadow: 0 0 16px rgba(255, 46, 147, 0.75);
+}

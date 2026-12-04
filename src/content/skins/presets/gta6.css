@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap');
+
+:root {
+    --fl-bg: #1b0633;
+    --fl-surface: rgba(13, 2, 33, 0.62);
+    --fl-border: rgba(255, 112, 217, 0.45);
+    --fl-accent: #ff4ecd;
+    --fl-lyric-active: #ffd166;
+    --fl-lyric-inactive: rgba(255, 230, 245, 0.62);
+}
+
+body.fl-skin-root {
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/gta6.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.78;
+}
+
+.fl-deco-2 {
+    display: block;
+    background: linear-gradient(180deg, rgba(27, 6, 51, 0.35) 0%, rgba(13, 2, 33, 0.65) 100%);
+}
+
+.fl-brand {
+    font-style: italic;
+    font-weight: 900;
+    font-size: 13px;
+    background: linear-gradient(90deg, #ff9a52, #ff4ecd, #4cc9f0);
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: gta-pulse 3.5s ease-in-out infinite;
+}
+
+@keyframes gta-pulse {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 78, 205, 0.65)); }
+    50% { filter: drop-shadow(0 0 14px rgba(255, 153, 80, 0.85)); }
+}
+
+.fl-track-card,
+.fl-lyrics-viewport {
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+}
+
+.fl-lyric-line.is-active .fl-lyric-text {
+    text-shadow: 0 2px 12px rgba(255, 78, 205, 0.78);
+}
+
+.fl-controls-deck {
+    background: rgba(13, 2, 33, 0.72);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--fl-border);
+    border-radius: 18px;
+    padding: 8px 10px;
+}
+
+.fl-seeker-fill {
+    background: linear-gradient(90deg, #ff4ecd, #ff9a52);
+}
+
+.fl-btn {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.fl-btn-play {
+    width: 48px;
+    height: 44px;
+    background: linear-gradient(135deg, #ff4ecd, #ff8c42);
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(255, 78, 205, 0.7);
+    transform: translateY(-2px);
+}

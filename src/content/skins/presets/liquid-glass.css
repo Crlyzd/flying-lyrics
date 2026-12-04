@@ -1,0 +1,46 @@
+:root {
+    --fl-bg: #111827;
+    --fl-surface: rgba(255, 255, 255, 0.08);
+    --fl-border: rgba(255, 255, 255, 0.18);
+    --fl-accent: #ffffff;
+    --fl-lyric-active: #ffffff;
+    --fl-lyric-inactive: rgba(255, 255, 255, 0.45);
+}
+
+body.fl-skin-root {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/liquid-glass.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.95;
+}
+
+.fl-track-card,
+.fl-lyrics-viewport,
+.fl-controls-deck {
+    backdrop-filter: blur(20px);
+    border-radius: 18px;
+}
+
+.fl-controls-deck {
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid var(--fl-border);
+}
+
+.fl-btn {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.fl-btn-play {
+    width: 44px;
+    height: 38px;
+    background: #ffffff;
+    color: #111827;
+    border-color: #ffffff;
+}

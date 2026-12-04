@@ -1,0 +1,55 @@
+:root {
+    --fl-bg: #f3f1eb;
+    --fl-surface: #fffdf8;
+    --fl-border: #111111;
+    --fl-accent: #111111;
+    --fl-lyric-active: #111111;
+    --fl-lyric-inactive: #7a766d;
+}
+
+body.fl-skin-root {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #111111;
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/eink.jpg');
+    background-size: cover;
+    opacity: 0.45;
+}
+
+.fl-header {
+    border-bottom: 2px solid var(--fl-border);
+    padding-bottom: 6px;
+}
+
+.fl-track-card,
+.fl-lyrics-viewport,
+.fl-btn,
+.fl-sync-badge,
+.fl-back-btn {
+    border-radius: 2px;
+}
+
+.fl-lyrics-viewport {
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--fl-border);
+    border-bottom: 1px solid var(--fl-border);
+    background: transparent;
+}
+
+.fl-seeker-track {
+    background: rgba(17, 17, 17, 0.16);
+}
+
+.fl-controls-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.fl-btn-play {
+    background: #111111;
+    color: #f3f1eb;
+}

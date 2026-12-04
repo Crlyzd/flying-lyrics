@@ -1,0 +1,365 @@
+/* ==========================================================================
+   FLYING LYRICS — SKIN MODE BASE RESET & STRUCTURAL CONTRACT
+   Provides minimal layout & safety defaults so skins have Winamp-level
+   freedom over order, button sizes, shapes, artwork, and animations.
+   ========================================================================== */
+
+:root {
+    --fl-bg: #121216;
+    --fl-surface: rgba(255, 255, 255, 0.06);
+    --fl-border: rgba(255, 255, 255, 0.14);
+    --fl-accent: #1DB954;
+    --fl-lyric-active: #ffffff;
+    --fl-lyric-inactive: rgba(255, 255, 255, 0.55);
+    --fl-font-scale: 1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body.fl-skin-root {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden !important;
+    background: var(--fl-bg);
+    color: var(--fl-lyric-active);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    user-select: none;
+}
+
+.fl-skin-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 10px;
+    gap: 8px;
+}
+
+/* Optional decorative layers (hidden by default; skins opt in) */
+.fl-deco-1,
+.fl-deco-2 {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.fl-header,
+.fl-track-card,
+.fl-lyrics-viewport,
+.fl-controls-deck {
+    position: relative;
+    z-index: 5;
+}
+
+/* Header */
+.fl-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.fl-brand {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.fl-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.fl-sync-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--fl-border);
+    background: var(--fl-surface);
+}
+
+.sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+.sync-spinner {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(148, 163, 184, 0.25);
+    border-top-color: #94a3b8;
+    animation: fl-spin 0.8s linear infinite;
+    display: none;
+}
+
+#sync-indicator.is-retrying .sync-spinner { display: block; }
+#sync-indicator.is-retrying .sync-dot { display: none; }
+#sync-indicator.is-synced .sync-dot { background: #10b981; }
+#sync-indicator.is-missing:not(.is-retrying) .sync-dot { background: #f59e0b; }
+#sync-indicator.is-failed .sync-dot {
+    width: auto; height: auto; background: transparent; color: #ef4444; font-size: 9px;
+}
+
+.fl-back-btn {
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--fl-border);
+    background: var(--fl-surface);
+    color: inherit;
+}
+
+/* Track Card */
+.fl-track-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--fl-border);
+    background: var(--fl-surface);
+    flex-shrink: 0;
+}
+
+.fl-cover-art {
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.fl-cover-art[src=""],
+.fl-cover-art:not([src]) {
+    opacity: 0.25;
+}
+
+.fl-track-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.fl-track-title {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fl-track-artist,
+.fl-track-album {
+    font-size: 11px;
+    opacity: 0.78;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fl-track-album:empty {
+    display: none;
+}
+
+/* Detached DOM Lyrics Viewport */
+.fl-lyrics-viewport {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--fl-border);
+    background: var(--fl-surface);
+    scrollbar-width: thin;
+}
+
+.fl-lyrics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+}
+
+.fl-lyric-line {
+    transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    color: var(--fl-lyric-inactive);
+    opacity: 0.72;
+    line-height: 1.35;
+}
+
+.fl-lyric-line.is-active {
+    color: var(--fl-lyric-active);
+    opacity: 1;
+    font-weight: 700;
+}
+
+.fl-lyric-romaji {
+    font-size: calc(11px * var(--fl-font-scale));
+    font-style: italic;
+    opacity: 0.85;
+    margin-bottom: 2px;
+}
+
+.fl-lyric-text {
+    font-size: calc(15px * var(--fl-font-scale));
+}
+
+.fl-lyric-line.is-active .fl-lyric-text {
+    font-size: calc(17px * var(--fl-font-scale));
+}
+
+.fl-lyric-trans {
+    font-size: calc(11px * var(--fl-font-scale));
+    opacity: 0.82;
+    margin-top: 2px;
+}
+
+.fl-lyric-romaji:empty,
+.fl-lyric-trans:empty {
+    display: none;
+}
+
+/* Controls Deck */
+.fl-controls-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.fl-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.fl-seeker-track {
+    flex: 1;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.fl-seeker-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--fl-accent);
+}
+
+.fl-utility-row,
+.fl-controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.fl-btn {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--fl-border);
+    background: var(--fl-surface);
+    color: inherit;
+    border-radius: 6px;
+    padding: 4px 8px;
+    min-height: 28px;
+    font-size: 11px;
+    font-weight: 700;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.fl-btn:hover { opacity: 0.92; }
+.fl-btn:active { transform: scale(0.95); }
+.fl-btn svg { width: 14px; height: 14px; }
+.fl-btn[aria-pressed="true"],
+.fl-btn.cc-active,
+.fl-btn.is-active {
+    border-color: var(--fl-accent);
+    color: var(--fl-accent);
+}
+.fl-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Seeker Tooltip & Size Warning */
+.fl-seeker-tooltip {
+    position: fixed;
+    background: rgba(0, 0, 0, 0.88);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-50%);
+    z-index: 60;
+}
+
+.fl-size-warning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 12, 16, 0.96);
+    color: #f8fafc;
+    z-index: 80;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 16px;
+    gap: 6px;
+    font-size: 12px;
+}
+
+@media (max-width: 179px), (max-height: 219px) {
+    .fl-size-warning { display: flex; }
+}
+
+/* Eco Mode & Reduced Motion */
+body[data-fl-eco="true"] *,
+body[data-fl-eco="true"] *::before,
+body[data-fl-eco="true"] *::after {
+    animation-play-state: paused !important;
+    transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@keyframes fl-spin {
+    to { transform: rotate(360deg); }
+}

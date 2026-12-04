@@ -1,0 +1,61 @@
+:root {
+    --fl-bg: #0077b6;
+    --fl-surface: rgba(255, 255, 255, 0.24);
+    --fl-border: rgba(255, 255, 255, 0.58);
+    --fl-accent: #70e000;
+    --fl-lyric-active: #ffffff;
+    --fl-lyric-inactive: rgba(255, 255, 255, 0.75);
+}
+
+body.fl-skin-root {
+    font-family: 'Segoe UI', 'Trebuchet MS', sans-serif;
+}
+
+.fl-deco-1 {
+    display: block;
+    background-image: url('../assets/frutiger-aero.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.9;
+}
+
+.fl-header {
+    text-shadow: 0 1px 4px rgba(0, 45, 90, 0.45);
+}
+
+.fl-track-card,
+.fl-lyrics-viewport,
+.fl-controls-deck {
+    backdrop-filter: blur(12px);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 14px rgba(0, 50, 90, 0.18);
+}
+
+.fl-controls-deck {
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid var(--fl-border);
+}
+
+.fl-lyric-line.is-active .fl-lyric-text {
+    text-shadow: 0 2px 8px rgba(0, 55, 110, 0.65);
+}
+
+.fl-seeker-fill {
+    background: linear-gradient(90deg, #ffffff, #9ef01a);
+}
+
+.fl-btn {
+    border-radius: 999px;
+    color: #023e8a;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0.45) 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.fl-btn-play {
+    min-width: 48px;
+    min-height: 36px;
+    color: #ffffff;
+    background: linear-gradient(180deg, #9ef01a 0%, #38b000 100%);
+    border-color: #ffffff;
+}
