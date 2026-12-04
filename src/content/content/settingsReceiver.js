@@ -264,6 +264,7 @@
         }
         if (p.fluidScrolling !== undefined) {
             fl.fluidScrolling = p.fluidScrolling;
+            if (fl.activePipType === 'skin' && typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
         }
         if (p.devBypassCache !== undefined) {
             fl.devBypassCache = p.devBypassCache;

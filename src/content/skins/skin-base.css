@@ -186,11 +186,15 @@ body.fl-skin-root {
     flex: 1;
     min-height: 0;
     overflow-y: hidden;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     padding: 14px 10px;
     border-radius: 8px;
     border: 1px solid var(--fl-border);
     background: var(--fl-surface);
+}
+
+:where(body[data-fl-fluid="true"]) .fl-lyrics-viewport {
+    scroll-behavior: smooth;
 }
 
 .fl-lyrics-list {

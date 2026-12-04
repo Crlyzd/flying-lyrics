@@ -34,6 +34,7 @@
 
         doc.body.dataset.flSkin = preset;
         doc.body.dataset.flEco = String(!!fl.ecoMode);
+        doc.body.dataset.flFluid = String(!!fl.fluidScrolling);
         doc.documentElement.style.setProperty('--fl-font-scale', String(fl.skinFontScale || 1.0));
 
         let presetLink = doc.getElementById('fl-skin-preset-css');
