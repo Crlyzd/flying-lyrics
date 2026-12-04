@@ -110,7 +110,8 @@
             }
         } else if (msg.type === 'IS_PIP_OPEN') {
             const isOpen = !!(fl.pipWin && !fl.pipWin.closed) || (fl.activePipType === 'video' && !!document.pictureInPictureElement);
-            sendResponse({ isOpen: isOpen });
+            const hasDocPip = typeof window !== 'undefined' && !!window.documentPictureInPicture?.requestWindow;
+            sendResponse({ isOpen: isOpen, hasDocPip: hasDocPip });
         } else if (msg.type === 'GET_ACTIVE_LYRIC') {
             sendResponse({ source: fl.activeLyricSource });
         } else if (msg.type === 'GET_LYRIC_LRC') {

@@ -31,17 +31,25 @@ document.addEventListener('DOMContentLoaded', () => {
     let isModeCooldown = false;
     let activeBackgroundMusicTab = null;
 
+    function detectDefaultDocPipSupport() {
+        if (!isFirefox) return true;
+        const match = typeof navigator !== 'undefined' && navigator.userAgent.match(/Firefox\/(\d+)/);
+        const major = match ? parseInt(match[1], 10) : 0;
+        return major >= 151;
+    }
+
+    let supportsDocPip = detectDefaultDocPipSupport();
+
     function renderModeButtons(mode) {
         currentPipMode = mode;
         if (el.pipModeDesc) el.pipModeDesc.textContent = MODE_DESCS[mode] || MODE_DESCS.document;
         if (!el.pipModeGroup) return;
         el.pipModeGroup.querySelectorAll('.pip-mode-btn').forEach(btn => {
             const m = btn.dataset.mode;
+            const isBlockedSkin = !supportsDocPip && m === 'skin';
             btn.classList.toggle('selected', m === mode);
-            btn.disabled = isModeCooldown || !!activeBackgroundMusicTab || (isFirefox && m === 'skin');
-            if (isFirefox && m === 'skin') {
-                btn.title = 'Chromium only (requires Document PiP)';
-            }
+            btn.disabled = isModeCooldown || !!activeBackgroundMusicTab || isBlockedSkin;
+            btn.title = isBlockedSkin ? 'Requires Document PiP (Chromium or Firefox 151+)' : '';
         });
     }
 
@@ -52,52 +60,60 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetTabs = tabs || [];
             if (targetTabs.length === 0) {
                 activeBackgroundMusicTab = null;
+                supportsDocPip = detectDefaultDocPipSupport();
                 if (el.borderlessPipWarning) el.borderlessPipWarning.style.display = 'none';
                 renderModeButtons(currentPipMode);
-                if (el.btnQuickEnableSkin) el.btnQuickEnableSkin.disabled = isFirefox || isModeCooldown;
+                if (el.btnQuickEnableSkin) el.btnQuickEnableSkin.disabled = !supportsDocPip || isModeCooldown;
                 return;
             }
 
             let checkedCount = 0;
             let activePipTab = null;
+            let detectedDocPip = null;
 
             targetTabs.forEach(tab => {
                 if (!tab.id) {
                     checkedCount++;
-                    if (checkedCount === targetTabs.length) applyAvailability(activePipTab);
+                    if (checkedCount === targetTabs.length) applyAvailability(activePipTab, detectedDocPip);
                     return;
                 }
                 chrome.tabs.sendMessage(tab.id, { type: 'IS_PIP_OPEN' }, (response) => {
                     void chrome.runtime.lastError;
                     checkedCount++;
                     if (response && response.isOpen) activePipTab = tab;
-                    if (checkedCount === targetTabs.length) applyAvailability(activePipTab);
+                    if (response && typeof response.hasDocPip === 'boolean') {
+                        if (tab.active || detectedDocPip === null) detectedDocPip = response.hasDocPip;
+                    }
+                    if (checkedCount === targetTabs.length) applyAvailability(activePipTab, detectedDocPip);
                 });
             });
         });
 
-        function applyAvailability(activePipTab) {
+        function applyAvailability(activePipTab, detectedDocPip) {
             const isBackground = !!(activePipTab && !activePipTab.active);
             activeBackgroundMusicTab = isBackground ? activePipTab : null;
+            if (typeof detectedDocPip === 'boolean') {
+                supportsDocPip = detectedDocPip;
+            }
             if (el.borderlessPipWarning) {
                 el.borderlessPipWarning.style.display = isBackground ? 'block' : 'none';
             }
             if (el.btnQuickEnableSkin) {
-                el.btnQuickEnableSkin.disabled = isFirefox || isBackground || isModeCooldown;
+                el.btnQuickEnableSkin.disabled = !supportsDocPip || isBackground || isModeCooldown;
             }
             renderModeButtons(currentPipMode);
         }
     }
 
     popup.initPipModeSelector = function (mode) {
-        const safeMode = (isFirefox && mode === 'skin') ? 'video' : (mode || 'document');
+        const safeMode = (!supportsDocPip && mode === 'skin') ? 'video' : (mode || 'document');
         renderModeButtons(safeMode);
         updateModeAvailability();
     };
 
     popup.switchPipMode = function (nextMode) {
         if (isModeCooldown || activeBackgroundMusicTab) return;
-        if (isFirefox && nextMode === 'skin') return;
+        if (!supportsDocPip && nextMode === 'skin') return;
 
         isModeCooldown = true;
         renderModeButtons(nextMode);
