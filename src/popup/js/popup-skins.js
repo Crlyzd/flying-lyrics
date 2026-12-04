@@ -141,8 +141,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             savedSkins.forEach(slot => {
                 el.skinGalleryInstalled.appendChild(createTile({
                     name: slot.name || 'Saved Skin',
-                    sub: slot.sourceUrl ? 'Community Skin' : 'Custom Skin',
-                    badge: 'Saved',
+                    sub: slot.author ? `by ${slot.author}` : (slot.sourceUrl ? 'Community Skin' : 'Custom Skin'),
                     bgImage: slot.preview || '',
                     active: activePreset === 'custom' && customCss === slot.css,
                     onSelect: () => {
@@ -278,15 +277,33 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 
         if (el.btnSkinSaveSlot && el.skinCssInput) {
             el.btnSkinSaveSlot.addEventListener('click', () => {
-                const { css, warnings } = sanitize ? sanitize(el.skinCssInput.value) : { css: el.skinCssInput.value, warnings: [] };
+                const raw = el.skinCssInput.value;
+                const { css, warnings } = sanitize ? sanitize(raw) : { css: raw, warnings: [] };
                 showWarn(warnings);
                 if (!css.trim()) return;
+                const meta = parseMeta ? parseMeta(raw) : { author: '' };
                 upsertSavedSkin({
                     id: `custom-${Date.now()}`,
                     name: (el.skinCustomName?.value || 'My Custom Skin').trim(),
+                    author: meta.author || '',
                     css,
                     preview: activeBannerData
                 });
+            });
+        }
+
+        if (el.btnSkinClearCss) {
+            el.btnSkinClearCss.addEventListener('click', () => {
+                customCss = '';
+                activeBannerData = '';
+                activePreset = 'cyberpunk';
+                if (el.skinCssInput) el.skinCssInput.value = '';
+                if (el.skinCustomName) el.skinCustomName.value = '';
+                if (el.skinBannerFile) el.skinBannerFile.value = '';
+                showWarn([]);
+                popup.saveAndNotify({ skinPreset: 'cyberpunk', customSkinCss: '' });
+                renderInstalledGallery();
+                updateDrawerVisibility();
             });
         }
 

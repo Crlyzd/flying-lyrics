@@ -164,6 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         skinSanitizerWarn:    document.getElementById('skin-sanitizer-warn'),
         btnSkinApplyCss:      document.getElementById('btn-skin-apply-css'),
         btnSkinSaveSlot:      document.getElementById('btn-skin-save-slot'),
+        btnSkinClearCss:      document.getElementById('btn-skin-clear-css'),
         btnSkinImportCss:     document.getElementById('btn-skin-import-css'),
         skinImportCssFile:    document.getElementById('skin-import-css-file'),
         btnSkinExportCss:     document.getElementById('btn-skin-export-css'),

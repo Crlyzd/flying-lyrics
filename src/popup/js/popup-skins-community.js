@@ -80,7 +80,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                     setStatus('Skin CSS was empty after sanitization.');
                     return false;
                 }
-                const parsed = parseMeta ? parseMeta(rawCss) : { name: '', preview: '' };
+                const parsed = parseMeta ? parseMeta(rawCss) : { name: '', author: '', preview: '' };
                 const id = metaOverrides.id || `comm-${Date.now()}`;
                 const banner = (metaOverrides.banner && isAllowedUrl(metaOverrides.banner, allowedHosts))
                     ? metaOverrides.banner
@@ -88,6 +88,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 ctx.upsertSavedSkin({
                     id,
                     name: metaOverrides.name || parsed.name || 'Community Skin',
+                    author: metaOverrides.author || parsed.author || '',
                     css,
                     preview: banner || '',
                     sourceUrl: url.trim()

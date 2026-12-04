@@ -245,6 +245,15 @@
 .skin-tile-del-btn {
     background: rgba(239, 68, 68, 0.25);
     color: #fecaca;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+}
+
+.skin-banner-tile:hover .skin-tile-del-btn,
+.skin-banner-tile:focus-within .skin-tile-del-btn {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 .skin-comm-get-btn {
@@ -363,7 +372,7 @@
 
 .skin-btn-row-2 {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr auto;
     gap: 6px;
     margin-bottom: 6px;
 }
