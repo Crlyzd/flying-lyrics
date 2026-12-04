@@ -28,6 +28,8 @@
         const hasDocPip = typeof window !== 'undefined' && !!window.documentPictureInPicture?.requestWindow;
         if (fl.pipMode === 'window') {
             await fl.launchWindowPip();
+        } else if (fl.pipMode === 'skin' && hasDocPip) {
+            await fl.launchSkinPip();
         } else if (fl.pipMode === 'video' || !hasDocPip) {
             await fl.launchVideoPip();
         } else {
@@ -150,6 +152,75 @@
             fl.pipWin.requestAnimationFrame(fl.renderLoop);
         } catch (e) {
             console.warn("Document PiP Launch Failed:", e);
+        } finally {
+            setTimeout(() => { fl.isLaunchingPip = false; }, 500);
+        }
+    };
+
+    function setupSkinDocument(win) {
+        const doc = win.document;
+        doc.head.replaceChildren();
+        doc.documentElement.removeAttribute('style');
+        doc.documentElement.removeAttribute('class');
+        doc.body.removeAttribute('style');
+        doc.body.removeAttribute('class');
+
+        const baseLink = doc.createElement('link');
+        baseLink.rel = 'stylesheet';
+        baseLink.href = chrome.runtime.getURL('src/content/skins/skin-base.css');
+        doc.head.appendChild(baseLink);
+
+        if (typeof fl.resetSkinLyricsCache === 'function') fl.resetSkinLyricsCache();
+        if (typeof fl.resetSkinCardCache === 'function') fl.resetSkinCardCache();
+        if (typeof fl.injectSkinStructure === 'function') fl.injectSkinStructure();
+        if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+        fl._refreshEls();
+    }
+
+    fl.launchSkinPip = async function () {
+        if (!window.documentPictureInPicture) {
+            await fl.launchVideoPip();
+            return;
+        }
+        if (fl.isLaunchingPip || window.documentPictureInPicture.window) return;
+        fl.isLaunchingPip = true;
+
+        try {
+            fl.pipLaunchTime = performance.now();
+            const size = getSavedSize();
+            fl.pipWin = await window.documentPictureInPicture.requestWindow({
+                width: Math.max(size.pipWidth, 320),
+                height: Math.max(size.pipHeight, 460),
+                preferInitialWindowPlacement: true
+            });
+            fl.activePipType = 'skin';
+            fl.pipSessionId = (fl.pipSessionId || 0) + 1;
+            fl.hasAutoLaunched = true;
+
+            setupSkinDocument(fl.pipWin);
+            fl.currentTrack = '';
+            fl._mediaEl = null;
+
+            const activeWin = fl.pipWin;
+            setTimeout(() => {
+                if (fl.pipWin === activeWin && !activeWin.closed) {
+                    activeWin.addEventListener('resize', () => {
+                        if (fl.pipWin === activeWin && !activeWin.closed) {
+                            saveWindowSize(activeWin, activeWin.innerWidth, activeWin.innerHeight);
+                        }
+                    });
+                }
+            }, 2000);
+
+            fl.pipWin.addEventListener('pagehide', () => {
+                fl.pipWin = null;
+                fl.activePipType = null;
+                fl._els = null;
+            });
+
+            fl.pipWin.requestAnimationFrame(fl.renderLoop);
+        } catch (e) {
+            console.warn("Skin PiP Launch Failed:", e);
         } finally {
             setTimeout(() => { fl.isLaunchingPip = false; }, 500);
         }

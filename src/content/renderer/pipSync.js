@@ -35,10 +35,38 @@
                 uiContainer.style.removeProperty('--vibrant-color');
             }
 
-            if (seekerContainer) seekerContainer.style.display = hasTrack ? 'block' : 'none';
+            if (seekerContainer) {
+                seekerContainer.style.display = (fl.activePipType === 'skin' || hasTrack) ? 'block' : 'none';
+            }
 
             const seeker = fl._els?.seeker;
-            if (seeker && hasTrack) seeker.style.width = `${(state.currentTime / state.duration) * 100}%`;
+            if (seeker) {
+                const pct = (hasTrack && state.duration > 0) ? Math.min(100, Math.max(0, (state.currentTime / state.duration) * 100)) : 0;
+                seeker.style.width = `${pct}%`;
+            }
+
+            if (fl.activePipType === 'skin' && fl.pipWin && !fl.pipWin.closed) {
+                fl.pipWin.document.body.dataset.flState = isWaitingState ? 'waiting' : (state.paused ? 'paused' : 'playing');
+                if (fl._els?.skinTimeCurrent) fl._els.skinTimeCurrent.textContent = fl.formatTime(hasTrack ? state.currentTime : 0);
+                if (fl._els?.skinTimeDuration) fl._els.skinTimeDuration.textContent = fl.formatTime(hasTrack ? state.duration : 0);
+                const adapter = fl.getActiveAdapter?.();
+                const syncToggleBtn = (btn, val) => {
+                    if (!btn) return;
+                    btn.disabled = val === null || val === undefined;
+                    if (val !== null && val !== undefined) btn.setAttribute('aria-pressed', String(!!val));
+                };
+                syncToggleBtn(fl._els?.skinShuffleBtn, adapter?.getShuffleState?.());
+                syncToggleBtn(fl._els?.skinLikeBtn, adapter?.getLikeState?.());
+                const repeatBtn = fl._els?.skinRepeatBtn;
+                const repeatState = adapter?.getRepeatState?.();
+                if (repeatBtn) {
+                    repeatBtn.disabled = !repeatState;
+                    if (repeatState) {
+                        repeatBtn.dataset.repeat = repeatState;
+                        repeatBtn.setAttribute('aria-pressed', String(repeatState !== 'off'));
+                    }
+                }
+            }
 
             const ppBtn = fl._els?.ppBtn;
             if (ppBtn) {

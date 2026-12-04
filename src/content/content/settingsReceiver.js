@@ -32,7 +32,7 @@
                     const wasType = fl.activePipType;
                     if (wasType === 'video' || document.pictureInPictureElement) {
                         document.exitPictureInPicture().catch(() => {});
-                    } else if (wasType === 'document' && fl.pipWin && !fl.pipWin.closed) {
+                    } else if ((wasType === 'document' || wasType === 'skin') && fl.pipWin && !fl.pipWin.closed) {
                         fl.pipWin.close();
                     }
 
@@ -241,6 +241,26 @@
         }
         if (p.ecoMode !== undefined) {
             fl.ecoMode = p.ecoMode;
+            if (fl.activePipType === 'skin' && typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+        }
+        if (p.skinPreset !== undefined) {
+            fl.skinPreset = p.skinPreset;
+            if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+        }
+        if (p.skinCustomOverrides !== undefined) {
+            fl.skinCustomOverrides = p.skinCustomOverrides;
+            if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+        }
+        if (p.skinFontScale !== undefined) {
+            fl.skinFontScale = p.skinFontScale;
+            if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+        }
+        if (p.customSkinCss !== undefined) {
+            fl.customSkinCss = p.customSkinCss;
+            if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+        }
+        if (p.savedCustomSkins !== undefined) {
+            fl.savedCustomSkins = p.savedCustomSkins;
         }
         if (p.fluidScrolling !== undefined) {
             fl.fluidScrolling = p.fluidScrolling;

@@ -44,6 +44,17 @@
             seekerContainer: doc.getElementById('seeker-container'),
             ppBtn: doc.getElementById('playpause'),
             muteBtn: doc.getElementById('mute-btn'),
+            skinTitle: doc.getElementById('skin-track-title'),
+            skinArtist: doc.getElementById('skin-track-artist'),
+            skinAlbum: doc.getElementById('skin-track-album'),
+            skinArt: doc.getElementById('skin-cover-art'),
+            skinTimeCurrent: doc.getElementById('skin-time-current'),
+            skinTimeDuration: doc.getElementById('skin-time-duration'),
+            skinLyricsViewport: doc.getElementById('skin-lyrics-viewport'),
+            skinLyricsList: doc.getElementById('skin-lyrics-list'),
+            skinShuffleBtn: doc.getElementById('skin-shuffle-btn'),
+            skinRepeatBtn: doc.getElementById('skin-repeat-btn'),
+            skinLikeBtn: doc.getElementById('skin-like-btn'),
         };
     };
 
@@ -54,7 +65,7 @@
             } else {
                 window.setTimeout(callback, 50);
             }
-        } else if (fl.activePipType === 'document' && fl.pipWin && !fl.pipWin.closed) {
+        } else if ((fl.activePipType === 'document' || fl.activePipType === 'skin') && fl.pipWin && !fl.pipWin.closed) {
             if (fl.ecoMode) {
                 const timerHost = fl.pipWin;
                 timerHost.setTimeout(() => fl.pipWin && !fl.pipWin.closed && fl.pipWin.requestAnimationFrame(callback), 30);
@@ -223,6 +234,20 @@
 
         const isWaitingState = (fl.lyricLines.length === 1 && (fl.lyricLines[0].text === "Waiting for music..." || fl.lyricLines[0].isWaitingPlaceholder)) ||
             shouldShowLoadingPlaceholder;
+
+        if (fl.activePipType === 'skin') {
+            if (typeof fl.syncPipControls === 'function') fl.syncPipControls(state, isWaitingState);
+            if (typeof fl.updateSkinTrackCard === 'function') {
+                fl.updateSkinTrackCard({ title: nowTitle, artist: nowArtist, album: trackMeta?.album || navigator.mediaSession?.metadata?.album || '' }, art);
+            }
+            let skinActiveIdx = fl.lyricLines.findIndex((l, i) =>
+                state.currentTime >= l.time && (!fl.lyricLines[i + 1] || state.currentTime < fl.lyricLines[i + 1].time)
+            );
+            if (skinActiveIdx === -1) skinActiveIdx = 0;
+            if (typeof fl.renderSkinLyrics === 'function') fl.renderSkinLyrics(skinActiveIdx, isWaitingState);
+            fl.pipWin.setTimeout(() => fl.queueNextFrame(fl.renderLoop), state.paused ? 250 : 100);
+            return;
+        }
 
         if (fl.activePipType === 'video') {
             if (!fl.canvas) {

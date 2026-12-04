@@ -100,6 +100,10 @@
 
     fl.applyVisualSettings = function () {
         if (!fl.pipWin || fl.pipWin.closed) return;
+        if (fl.activePipType === 'skin') {
+            if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+            return;
+        }
         const targetDoc = fl.activePipType === 'video' ? document : fl.pipWin.document;
 
         targetDoc.documentElement.classList.remove('theme-green');

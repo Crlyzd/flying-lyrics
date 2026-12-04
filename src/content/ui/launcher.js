@@ -90,8 +90,8 @@
         const btn = document.getElementById('pip-trigger');
         if (!btn) return;
 
-        const isVideo = newMode === 'video';
-        const modeLabel = isVideo ? 'Borderless Mode' : 'Standard Mode';
+        const modeLabels = { video: 'Borderless Mode', skin: 'Skin Mode', document: 'Standard Mode' };
+        const modeLabel = modeLabels[newMode] || 'Standard Mode';
         btn.title = `Mode switched to ${modeLabel}! Click to launch.`;
 
         btn.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
