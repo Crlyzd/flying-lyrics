@@ -6,6 +6,29 @@
     // ─────────────────────────────────────────────────────────────────────────────
 
     const REPEAT_LABELS = { off: 'Repeat: Off', all: 'Repeat: All', one: 'Repeat: One' };
+    const SHUFFLE_LABELS = { off: 'Shuffle: Off', on: 'Shuffle: On', smart: 'Shuffle: Smart' };
+
+    function syncSkinShuffleBtn(shuffleBtn, shuffleState) {
+        if (!shuffleBtn) return;
+        if (!shuffleState) {
+            shuffleBtn.disabled = true;
+            if (shuffleBtn.dataset.shuffle) {
+                delete shuffleBtn.dataset.shuffle;
+                shuffleBtn.setAttribute('aria-pressed', 'false');
+                shuffleBtn.title = 'Shuffle';
+                if (fl.setButtonSvg && fl.ICON_SHUFFLE) fl.setButtonSvg(shuffleBtn, fl.ICON_SHUFFLE);
+            }
+            return;
+        }
+        shuffleBtn.disabled = false;
+        if (shuffleBtn.dataset.shuffle !== shuffleState) {
+            shuffleBtn.dataset.shuffle = shuffleState;
+            shuffleBtn.setAttribute('aria-pressed', String(shuffleState !== 'off'));
+            shuffleBtn.title = SHUFFLE_LABELS[shuffleState] || 'Shuffle';
+            const icon = shuffleState === 'smart' ? fl.ICON_SHUFFLE_SMART : fl.ICON_SHUFFLE;
+            if (fl.setButtonSvg && icon) fl.setButtonSvg(shuffleBtn, icon);
+        }
+    }
 
     function syncSkinRepeatBtn(repeatBtn, repeatState) {
         if (!repeatBtn) return;
@@ -79,7 +102,7 @@
                     btn.disabled = val === null || val === undefined;
                     if (val !== null && val !== undefined) btn.setAttribute('aria-pressed', String(!!val));
                 };
-                syncToggleBtn(fl._els?.skinShuffleBtn, adapter?.getShuffleState?.());
+                syncSkinShuffleBtn(fl._els?.skinShuffleBtn, adapter?.getShuffleState?.());
                 syncToggleBtn(fl._els?.skinLikeBtn, adapter?.getLikeState?.());
                 syncSkinRepeatBtn(fl._els?.skinRepeatBtn, adapter?.getRepeatState?.());
             }
