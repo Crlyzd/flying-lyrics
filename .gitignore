@@ -33,7 +33,7 @@ history.md
 test.html
 
 # Local Agents Customizations
-.agents/
+.agents/local/
 scratch/
 
 # Benchmark Tool Cache & Reports
