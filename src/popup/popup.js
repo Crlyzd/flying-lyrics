@@ -24,7 +24,6 @@ document.addEventListener('DOMContentLoaded', () => {
         lastPipWidth: 200, lastPipHeight: 250,
         needsOnboardingTour: false, onboardingTourStep: 0,
         skinPreset: 'cyberpunk',
-        skinCustomOverrides: { enabled: false, bg: '', accent: '', lyricActive: '', lyricInactive: '' },
         skinFontScale: 1.0,
         customSkinCss: '',
         savedCustomSkins: [],

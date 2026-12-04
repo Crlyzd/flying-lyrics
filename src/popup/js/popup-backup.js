@@ -94,7 +94,6 @@ document.addEventListener('DOMContentLoaded', () => {
         skinPreset:          'string',
         skinFontScale:       'number',
         customSkinCss:       'string',
-        skinCustomOverrides: 'object',
         savedCustomSkins:    'object',
         recentFonts:         'object',
         lyricsOverrides:     'object',
@@ -123,17 +122,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof val === expectedType) {
                     if (expectedType === 'object') {
                         if (val === null) continue;
-
-                        if (key === 'skinCustomOverrides') {
-                            cleanSettings[key] = {
-                                enabled: !!val.enabled,
-                                bg: typeof val.bg === 'string' ? val.bg : '',
-                                accent: typeof val.accent === 'string' ? val.accent : '',
-                                lyricActive: typeof val.lyricActive === 'string' ? val.lyricActive : '',
-                                lyricInactive: typeof val.lyricInactive === 'string' ? val.lyricInactive : ''
-                            };
-                            continue;
-                        }
 
                         if (key === 'savedCustomSkins') {
                             if (Array.isArray(val)) {

@@ -89,7 +89,6 @@ Object.assign(window.FLYING_LYRICS.popup, {
         popupColor3:         '#1DB954',
         backupIncludeCache:  false,
         skinPreset:          'cyberpunk',
-        skinCustomOverrides: { enabled: false, bg: '', accent: '', lyricActive: '', lyricInactive: '' },
         skinFontScale:       1.0,
         customSkinCss:       '',
         savedCustomSkins:    []

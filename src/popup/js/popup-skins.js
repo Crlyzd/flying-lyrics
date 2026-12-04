@@ -1,7 +1,7 @@
 // =========================================================
 //  popup-skins.js
 //  Skin Gallery (Installed presets & saved custom slots),
-//  No-Code Quick Color Overrides, Custom CSS editor, & .css I/O.
+//  Custom CSS editor, & .css I/O.
 // =========================================================
 
 window.FLYING_LYRICS = window.FLYING_LYRICS || {};
@@ -57,10 +57,6 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         let savedSkins = Array.isArray(initialItems.savedCustomSkins) ? [...initialItems.savedCustomSkins] : [];
         let customCss = initialItems.customSkinCss || '';
         let activeBannerData = '';
-        let overrides = Object.assign(
-            { enabled: false, bg: '#121216', accent: '#1DB954', lyricActive: '#ffffff', lyricInactive: '#888899' },
-            initialItems.skinCustomOverrides || {}
-        );
 
         function showWarn(warnings) {
             if (!el.skinSanitizerWarn) return;
@@ -206,15 +202,6 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             }
         }
 
-        function syncOverridesUI() {
-            if (el.toggleSkinOverrides) el.toggleSkinOverrides.checked = !!overrides.enabled;
-            if (el.skinOverridesGrid) el.skinOverridesGrid.classList.toggle('hidden', !overrides.enabled);
-            if (el.skinOverrideBg && overrides.bg) el.skinOverrideBg.value = overrides.bg;
-            if (el.skinOverrideAccent && overrides.accent) el.skinOverrideAccent.value = overrides.accent;
-            if (el.skinOverrideActive && overrides.lyricActive) el.skinOverrideActive.value = overrides.lyricActive;
-            if (el.skinOverrideInactive && overrides.lyricInactive) el.skinOverrideInactive.value = overrides.lyricInactive;
-        }
-
         function upsertSavedSkin(skinObj) {
             const idx = savedSkins.findIndex(s => s.id === skinObj.id || (skinObj.sourceUrl && s.sourceUrl === skinObj.sourceUrl));
             if (idx >= 0) {
@@ -252,39 +239,6 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             };
             el.skinGalleryInstalledBtn.addEventListener('click', () => switchGallery('installed'));
             el.skinGalleryCommunityBtn.addEventListener('click', () => switchGallery('community'));
-        }
-
-        if (el.toggleSkinOverrides) {
-            el.toggleSkinOverrides.addEventListener('change', () => {
-                overrides.enabled = el.toggleSkinOverrides.checked;
-                syncOverridesUI();
-                popup.saveAndNotify({ skinCustomOverrides: { ...overrides } });
-            });
-        }
-
-        [
-            [el.skinOverrideBg, 'bg'],
-            [el.skinOverrideAccent, 'accent'],
-            [el.skinOverrideActive, 'lyricActive'],
-            [el.skinOverrideInactive, 'lyricInactive']
-        ].forEach(([input, key]) => {
-            if (!input) return;
-            input.addEventListener('input', () => {
-                overrides[key] = input.value;
-                popup.notifyTab({ skinCustomOverrides: { ...overrides } });
-            });
-            input.addEventListener('change', () => {
-                overrides[key] = input.value;
-                popup.saveAndNotify({ skinCustomOverrides: { ...overrides } });
-            });
-        });
-
-        if (el.skinResetOverrides) {
-            el.skinResetOverrides.addEventListener('click', () => {
-                overrides = { enabled: false, bg: '#121216', accent: '#1DB954', lyricActive: '#ffffff', lyricInactive: '#888899' };
-                syncOverridesUI();
-                popup.saveAndNotify({ skinCustomOverrides: { ...overrides } });
-            });
         }
 
         if (el.btnSkinApplyCss && el.skinCssInput) {
@@ -389,7 +343,6 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         }
 
         if (el.skinCssInput) el.skinCssInput.value = isDownloadedSkinActive() ? '' : customCss;
-        syncOverridesUI();
         renderInstalledGallery();
         updateDrawerVisibility();
     };
