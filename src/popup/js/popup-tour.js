@@ -112,6 +112,8 @@
             const el = popup.el;
             if (step.subTab === 'pip' && el.subTabPipBtn) {
                 el.subTabPipBtn.click();
+            } else if (step.subTab === 'skins' && el.subTabSkinsBtn) {
+                el.subTabSkinsBtn.click();
             } else if (step.subTab === 'popup' && el.subTabPopupBtn) {
                 el.subTabPopupBtn.click();
             }

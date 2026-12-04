@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/controls-inputs.css">
     <link rel="stylesheet" href="css/controls-buttons.css">
     <link rel="stylesheet" href="css/controls-misc.css">
+    <link rel="stylesheet" href="css/controls-skins.css">
     <link rel="stylesheet" href="css/controls-dev.css">
     <link rel="stylesheet" href="css/controls.css">
     <link rel="stylesheet" href="css/lyrics-search.css">
@@ -178,14 +179,37 @@
 
             <!-- TAB 2: VISUAL STYLES -->
             <div class="tab-pane" id="tab-visuals">
+                <!-- 3-Way Window Mode Selector (Moved from Settings) -->
+                <div class="control-group pip-mode-card">
+                    <div class="pip-mode-header">
+                        <label id="pip-mode-label">Window Mode</label>
+                    </div>
+                    <div class="pip-mode-group" id="pip-mode-group">
+                        <button type="button" class="pip-mode-btn selected" data-mode="document">Standard</button>
+                        <button type="button" class="pip-mode-btn" data-mode="skin">Skin</button>
+                        <button type="button" class="pip-mode-btn" data-mode="video">Borderless</button>
+                    </div>
+                    <div class="pip-mode-desc" id="pip-mode-desc">Document PiP with dynamic album-art backdrop.</div>
+                    <div id="borderless-pip-warning" style="font-size: 10px; color: #f59e0b; margin-top: 5px; display: none; line-height: 1.3;">
+                        ⚠️ Switch to the music tab to change window modes
+                    </div>
+                    <div id="borderless-pip-hint" style="font-size: 10px; color: #10b981; margin-top: 5px; display: none; line-height: 1.3; cursor: pointer;">
+                        💡 Mode updated! Click FLYING LYRICS in your player to launch.
+                    </div>
+                </div>
+
                 <!-- Sub-tab Bar -->
                 <div class="sub-tab-bar">
                     <button class="sub-tab-btn active" id="sub-tab-pip-btn">Floating</button>
+                    <button class="sub-tab-btn" id="sub-tab-skins-btn">Skins</button>
                     <button class="sub-tab-btn" id="sub-tab-popup-btn">Interface</button>
                 </div>
 
                 <!-- Sub-pane 1: Floating (PiP Window settings) -->
                 <div class="sub-tab-pane active" id="sub-tab-pip">
+                    <div class="skin-lock-banner" id="skin-mode-lock-banner">
+                        <span>Controlled by active Skin &mdash; customize in <strong>Visuals &rarr; Skins</strong>.</span>
+                    </div>
                     <!-- ALBUM COVER MODE TOGGLE -->
                     <div class="album-cover-toggle-card" id="album-cover-toggle-card">
                         <div class="acm-left">
@@ -380,7 +404,85 @@
                     </button>
                 </div>
 
-                <!-- Sub-pane 2: Interface (Settings Popup settings) -->
+                <!-- Sub-pane 2: Skins Studio -->
+                <div class="sub-tab-pane" id="sub-tab-skins">
+                    <div class="skin-lock-banner" id="skin-switch-prompt">
+                        <span>Switch to <strong>Skin</strong> mode to customize skins.</span>
+                        <button type="button" class="skin-enable-btn" id="btn-quick-enable-skin">Enable</button>
+                    </div>
+
+                    <div id="skin-studio-controls">
+                        <!-- Vertically Scrollable Skin Gallery Island -->
+                        <div class="control-group">
+                            <div class="skin-gallery-header">
+                                <label>Skin Gallery</label>
+                                <div class="skin-gallery-tabs">
+                                    <button type="button" class="skin-gallery-tab-btn active" id="skin-gal-installed-btn">Installed</button>
+                                    <button type="button" class="skin-gallery-tab-btn" id="skin-gal-community-btn">Community</button>
+                                </div>
+                            </div>
+
+                            <div class="skin-preset-island" id="skin-gallery-installed"></div>
+
+                            <div class="skin-community-pane hidden" id="skin-gallery-community">
+                                <div class="skin-comm-url-row">
+                                    <input type="text" class="search-input" id="skin-url-input" placeholder="Raw GitHub / Gist .css URL...">
+                                    <button type="button" class="search-btn" id="skin-url-fetch-btn">Fetch</button>
+                                </div>
+                                <div class="skin-preset-island" id="skin-community-list"></div>
+                                <div class="skin-comm-footer">
+                                    <span id="skin-community-status">Hosted free on GitHub Pages</span>
+                                    <button type="button" class="skin-link-btn" id="skin-community-refresh">Refresh</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Color Overrides (No-Code) -->
+                        <div class="control-group">
+                            <div class="row">
+                                <label for="toggle-skin-overrides" style="margin-bottom:0;">Quick Color Overrides</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle-skin-overrides">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="skin-overrides-grid hidden" id="skin-overrides-grid">
+                                <label class="skin-override-item">BG<input type="color" id="skin-ov-bg" value="#121216"></label>
+                                <label class="skin-override-item">Accent<input type="color" id="skin-ov-accent" value="#1DB954"></label>
+                                <label class="skin-override-item">Active<input type="color" id="skin-ov-active" value="#ffffff"></label>
+                                <label class="skin-override-item">Dim<input type="color" id="skin-ov-inactive" value="#888899"></label>
+                            </div>
+                            <div style="margin-top:8px; text-align:right;">
+                                <button type="button" class="skin-link-btn" id="skin-reset-overrides">Reset Overrides</button>
+                            </div>
+                        </div>
+
+                        <!-- Custom CSS Skin Editor -->
+                        <div class="control-group skin-custom-drawer hidden" id="skin-custom-drawer">
+                            <div class="skin-custom-top-row">
+                                <input type="text" class="search-input" id="skin-custom-name" placeholder="Skin name..." value="My Custom Skin">
+                                <label class="skin-banner-upload-label">
+                                    + Banner Img
+                                    <input type="file" id="skin-banner-file" accept="image/*" style="display:none;">
+                                </label>
+                            </div>
+                            <textarea class="skin-css-textarea" id="skin-css-input" placeholder="/* Paste standard CSS targeting .fl-skin-shell, .fl-lyric-line.is-active, etc. */"></textarea>
+                            <div class="skin-sanitizer-warn" id="skin-sanitizer-warn"></div>
+                            <div class="skin-btn-row-2">
+                                <button type="button" class="skin-action-btn primary" id="btn-skin-apply-css">Apply CSS</button>
+                                <button type="button" class="skin-action-btn" id="btn-skin-save-slot">Save to Gallery</button>
+                            </div>
+                            <div class="skin-btn-row-3">
+                                <button type="button" class="skin-action-btn" id="btn-skin-import-css">Import .css</button>
+                                <button type="button" class="skin-action-btn" id="btn-skin-export-css">Export .css</button>
+                                <button type="button" class="skin-action-btn" id="btn-skin-template-css">Template</button>
+                            </div>
+                            <input type="file" id="skin-import-css-file" accept=".css,text/css" style="display:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-pane 3: Interface (Settings Popup settings) -->
                 <div class="sub-tab-pane" id="sub-tab-popup">
                     <!-- GALAXY MODE CARD TOGGLE -->
                     <div class="album-cover-toggle-card" id="galaxy-mode-toggle-card" style="margin-bottom:12px;">
@@ -545,24 +647,6 @@
 
             <!-- TAB 3: GENERAL SETTINGS -->
             <div class="tab-pane" id="tab-settings">
-                <!-- BORDERLESS PIP TOGGLE -->
-                <div class="control-group">
-                    <div class="row">
-                        <label for="toggle-borderless-pip">Borderless Mode</label>
-                        <label class="switch">
-                            <input type="checkbox" id="toggle-borderless-pip">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-desc">Hides the window border.</div>
-                    <div id="borderless-pip-warning" style="font-size: 10px; color: #f59e0b; margin-top: 5px; display: none; line-height: 1.3;">
-                        ⚠️ Switch to the music tab to change window modes
-                    </div>
-                    <div id="borderless-pip-hint" style="font-size: 10px; color: #10b981; margin-top: 5px; display: none; line-height: 1.3; cursor: pointer;">
-                        💡 Mode updated! Click FLYING LYRICS in your player to launch.
-                    </div>
-                </div>
-
                 <!-- ECO MODE TOGGLE -->
                 <div class="control-group">
                     <div class="row">
@@ -653,7 +737,7 @@
                     </div>
                     <div class="row" style="margin-top: 12px;">
                         <label for="toggle-backup-cache" style="display: flex; flex-direction: column; gap: 4px; margin: 0; cursor: pointer;">
-                            <span style="font-size: 12px; font-weight: normal; opacity: 0.95;">Include cached lyrics in the backup</span>
+                            <span style="font-size: 12px; font-weight: normal; opacity: 0.95;">Include cached lyrics &amp; custom skins in the backup</span>
                             <span class="backup-warning-text">(increases backup size)</span>
                         </label>
                         <label class="tickbox-container">
@@ -719,6 +803,7 @@
     </div><!-- /popup-window-container -->
 
     <script src="../background/storage.js"></script>
+    <script src="../content/ui/skinSanitizer.js"></script>
     <script src="fonts.js"></script>
     <!-- Modular JS — loaded in dependency order -->
     <script src="js/presets.js"></script>
@@ -730,6 +815,8 @@
     <script src="js/popup-visuals-fonts.js"></script>
     <script src="js/popup-visuals-colors.js"></script>
     <script src="js/popup-visuals.js"></script>
+    <script src="js/popup-skins-community.js"></script>
+    <script src="js/popup-skins.js"></script>
     <script src="js/popup-settings.js"></script>
     <script src="js/popup-backup.js"></script>
     <script src="js/popup-tour-steps.js"></script>

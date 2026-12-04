@@ -1,0 +1,354 @@
+// =========================================================
+//  popup-skins.js
+//  Skin Gallery (Installed presets & saved custom slots),
+//  No-Code Quick Color Overrides, Custom CSS editor, & .css I/O.
+// =========================================================
+
+window.FLYING_LYRICS = window.FLYING_LYRICS || {};
+window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
+
+(() => {
+    const MAX_SAVED_SKINS = 30;
+    const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
+
+    function compressBannerFile(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = reject;
+            reader.onload = () => {
+                const img = new Image();
+                img.onerror = reject;
+                img.onload = () => {
+                    const maxW = 360;
+                    const scale = Math.min(1, maxW / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.72));
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function triggerDownload(text, filename) {
+        const blob = new Blob([text], { type: 'text/css' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+            a.remove();
+        }, 800);
+    }
+
+    window.FLYING_LYRICS.popup.initSkinsUI = function (initialItems) {
+        const popup = window.FLYING_LYRICS.popup;
+        const el = popup.el;
+        const sanitize = window.FLYING_LYRICS.sanitizeSkinCss;
+        const parseMeta = window.FLYING_LYRICS.parseSkinCssMetadata;
+
+        let activePreset = initialItems.skinPreset || 'cyberpunk';
+        let savedSkins = Array.isArray(initialItems.savedCustomSkins) ? [...initialItems.savedCustomSkins] : [];
+        let customCss = initialItems.customSkinCss || '';
+        let activeBannerData = '';
+        let overrides = Object.assign(
+            { enabled: false, bg: '#121216', accent: '#1DB954', lyricActive: '#ffffff', lyricInactive: '#888899' },
+            initialItems.skinCustomOverrides || {}
+        );
+
+        function showWarn(warnings) {
+            if (!el.skinSanitizerWarn) return;
+            if (warnings && warnings.length) {
+                el.skinSanitizerWarn.textContent = warnings.join(' ');
+                el.skinSanitizerWarn.classList.add('visible');
+            } else {
+                el.skinSanitizerWarn.textContent = '';
+                el.skinSanitizerWarn.classList.remove('visible');
+            }
+        }
+
+        function createTile(opts) {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = `skin-banner-tile${opts.active ? ' active' : ''}`;
+            if (opts.bgImage) tile.style.backgroundImage = `url("${opts.bgImage}")`;
+            if (opts.dashed) tile.style.borderStyle = 'dashed';
+
+            const scrim = document.createElement('div');
+            scrim.className = 'skin-banner-scrim';
+
+            const meta = document.createElement('div');
+            meta.className = 'skin-banner-meta';
+            const title = document.createElement('div');
+            title.className = 'skin-banner-title';
+            title.textContent = opts.name;
+            const sub = document.createElement('div');
+            sub.className = 'skin-banner-sub';
+            sub.textContent = opts.sub;
+            meta.append(title, sub);
+
+            const actions = document.createElement('div');
+            actions.className = 'skin-banner-actions';
+            const badge = document.createElement('span');
+            badge.className = 'skin-badge-pill';
+            badge.textContent = opts.badge;
+            actions.appendChild(badge);
+
+            if (opts.onDelete) {
+                const del = document.createElement('span');
+                del.className = 'skin-tile-del-btn';
+                del.textContent = '✕';
+                del.title = 'Delete saved skin';
+                del.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    opts.onDelete();
+                });
+                actions.appendChild(del);
+            }
+
+            tile.append(scrim, meta, actions);
+            tile.addEventListener('click', opts.onSelect);
+            return tile;
+        }
+
+        function renderInstalledGallery() {
+            if (!el.skinGalleryInstalled) return;
+            el.skinGalleryInstalled.replaceChildren();
+
+            (popup.SKIN_PRESETS || []).forEach(preset => {
+                el.skinGalleryInstalled.appendChild(createTile({
+                    name: preset.name,
+                    sub: preset.sub,
+                    badge: 'Preset',
+                    bgImage: preset.asset,
+                    active: activePreset === preset.id,
+                    onSelect: () => {
+                        activePreset = preset.id;
+                        popup.saveAndNotify({ skinPreset: preset.id });
+                        renderInstalledGallery();
+                        updateDrawerVisibility();
+                    }
+                }));
+            });
+
+            savedSkins.forEach(slot => {
+                el.skinGalleryInstalled.appendChild(createTile({
+                    name: slot.name || 'Saved Skin',
+                    sub: slot.sourceUrl ? 'Community Skin' : 'Custom Skin',
+                    badge: 'Saved',
+                    bgImage: slot.preview || '',
+                    active: activePreset === 'custom' && customCss === slot.css,
+                    onSelect: () => {
+                        activePreset = 'custom';
+                        customCss = slot.css || '';
+                        activeBannerData = slot.preview || '';
+                        if (el.skinCustomName) el.skinCustomName.value = slot.name || 'My Custom Skin';
+                        if (el.skinCssInput) el.skinCssInput.value = customCss;
+                        popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: customCss });
+                        renderInstalledGallery();
+                        updateDrawerVisibility();
+                    },
+                    onDelete: () => {
+                        savedSkins = savedSkins.filter(s => s.id !== slot.id);
+                        popup.saveAndNotify({ savedCustomSkins: savedSkins });
+                        renderInstalledGallery();
+                    }
+                }));
+            });
+
+            el.skinGalleryInstalled.appendChild(createTile({
+                name: '+ Custom CSS Skin',
+                sub: 'Paste .css & upload banner',
+                badge: '.css',
+                bgImage: activeBannerData,
+                dashed: true,
+                active: activePreset === 'custom' && !savedSkins.some(s => s.css === customCss),
+                onSelect: () => {
+                    activePreset = 'custom';
+                    popup.saveAndNotify({ skinPreset: 'custom' });
+                    renderInstalledGallery();
+                    updateDrawerVisibility();
+                }
+            }));
+        }
+
+        function updateDrawerVisibility() {
+            if (el.skinCustomDrawer) {
+                el.skinCustomDrawer.classList.toggle('hidden', activePreset !== 'custom');
+            }
+        }
+
+        function syncOverridesUI() {
+            if (el.toggleSkinOverrides) el.toggleSkinOverrides.checked = !!overrides.enabled;
+            if (el.skinOverridesGrid) el.skinOverridesGrid.classList.toggle('hidden', !overrides.enabled);
+            if (el.skinOverrideBg && overrides.bg) el.skinOverrideBg.value = overrides.bg;
+            if (el.skinOverrideAccent && overrides.accent) el.skinOverrideAccent.value = overrides.accent;
+            if (el.skinOverrideActive && overrides.lyricActive) el.skinOverrideActive.value = overrides.lyricActive;
+            if (el.skinOverrideInactive && overrides.lyricInactive) el.skinOverrideInactive.value = overrides.lyricInactive;
+        }
+
+        function upsertSavedSkin(skinObj) {
+            const idx = savedSkins.findIndex(s => s.id === skinObj.id || (skinObj.sourceUrl && s.sourceUrl === skinObj.sourceUrl));
+            if (idx >= 0) {
+                savedSkins[idx] = skinObj;
+            } else {
+                savedSkins.unshift(skinObj);
+                if (savedSkins.length > MAX_SAVED_SKINS) savedSkins = savedSkins.slice(0, MAX_SAVED_SKINS);
+            }
+            activePreset = 'custom';
+            customCss = skinObj.css;
+            activeBannerData = skinObj.preview || '';
+            if (el.skinCustomName) el.skinCustomName.value = skinObj.name;
+            if (el.skinCssInput) el.skinCssInput.value = customCss;
+            popup.saveAndNotify({ savedCustomSkins: savedSkins, skinPreset: 'custom', customSkinCss: customCss });
+            renderInstalledGallery();
+            updateDrawerVisibility();
+        }
+
+        const community = popup.createCommunityGalleryController({
+            upsertSavedSkin,
+            getSavedSkins: () => savedSkins
+        });
+        community.bindEvents();
+
+        if (el.skinGalleryInstalledBtn && el.skinGalleryCommunityBtn) {
+            const switchGallery = (tab) => {
+                const isComm = tab === 'community';
+                el.skinGalleryInstalled?.classList.toggle('hidden', isComm);
+                el.skinGalleryCommunity?.classList.toggle('hidden', !isComm);
+                el.skinGalleryInstalledBtn.classList.toggle('active', !isComm);
+                el.skinGalleryCommunityBtn.classList.toggle('active', isComm);
+                if (isComm) community.loadIndex(false);
+            };
+            el.skinGalleryInstalledBtn.addEventListener('click', () => switchGallery('installed'));
+            el.skinGalleryCommunityBtn.addEventListener('click', () => switchGallery('community'));
+        }
+
+        if (el.toggleSkinOverrides) {
+            el.toggleSkinOverrides.addEventListener('change', () => {
+                overrides.enabled = el.toggleSkinOverrides.checked;
+                syncOverridesUI();
+                popup.saveAndNotify({ skinCustomOverrides: { ...overrides } });
+            });
+        }
+
+        [
+            [el.skinOverrideBg, 'bg'],
+            [el.skinOverrideAccent, 'accent'],
+            [el.skinOverrideActive, 'lyricActive'],
+            [el.skinOverrideInactive, 'lyricInactive']
+        ].forEach(([input, key]) => {
+            if (!input) return;
+            input.addEventListener('input', () => {
+                overrides[key] = input.value;
+                popup.notifyTab({ skinCustomOverrides: { ...overrides } });
+            });
+            input.addEventListener('change', () => {
+                overrides[key] = input.value;
+                popup.saveAndNotify({ skinCustomOverrides: { ...overrides } });
+            });
+        });
+
+        if (el.skinResetOverrides) {
+            el.skinResetOverrides.addEventListener('click', () => {
+                overrides = { enabled: false, bg: '#121216', accent: '#1DB954', lyricActive: '#ffffff', lyricInactive: '#888899' };
+                syncOverridesUI();
+                popup.saveAndNotify({ skinCustomOverrides: { ...overrides } });
+            });
+        }
+
+        if (el.btnSkinApplyCss && el.skinCssInput) {
+            el.btnSkinApplyCss.addEventListener('click', () => {
+                const { css, warnings } = sanitize ? sanitize(el.skinCssInput.value) : { css: el.skinCssInput.value, warnings: [] };
+                showWarn(warnings);
+                customCss = css;
+                activePreset = 'custom';
+                el.skinCssInput.value = css;
+                popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: css });
+                renderInstalledGallery();
+            });
+        }
+
+        if (el.btnSkinSaveSlot && el.skinCssInput) {
+            el.btnSkinSaveSlot.addEventListener('click', () => {
+                const { css, warnings } = sanitize ? sanitize(el.skinCssInput.value) : { css: el.skinCssInput.value, warnings: [] };
+                showWarn(warnings);
+                if (!css.trim()) return;
+                upsertSavedSkin({
+                    id: `custom-${Date.now()}`,
+                    name: (el.skinCustomName?.value || 'My Custom Skin').trim(),
+                    css,
+                    preview: activeBannerData
+                });
+            });
+        }
+
+        if (el.skinBannerFile) {
+            el.skinBannerFile.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                    activeBannerData = await compressBannerFile(file);
+                    renderInstalledGallery();
+                } catch {}
+            });
+        }
+
+        if (el.btnSkinImportCss && el.skinImportCssFile) {
+            el.btnSkinImportCss.addEventListener('click', () => {
+                if (!isFirefox) el.skinImportCssFile.click();
+            });
+            el.skinImportCssFile.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const raw = String(reader.result || '');
+                    const meta = parseMeta ? parseMeta(raw) : { name: '', preview: '' };
+                    const { css, warnings } = sanitize ? sanitize(raw) : { css: raw, warnings: [] };
+                    showWarn(warnings);
+                    if (meta.name && el.skinCustomName) el.skinCustomName.value = meta.name;
+                    if (meta.preview) activeBannerData = meta.preview;
+                    if (el.skinCssInput) el.skinCssInput.value = css;
+                    customCss = css;
+                    activePreset = 'custom';
+                    popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: css });
+                    renderInstalledGallery();
+                    updateDrawerVisibility();
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        if (el.btnSkinExportCss && el.skinCssInput) {
+            el.btnSkinExportCss.addEventListener('click', () => {
+                const name = (el.skinCustomName?.value || 'flying-lyrics-skin').trim();
+                const header = [`/* @name: ${name} */`];
+                if (activeBannerData) header.push(`/* @preview: ${activeBannerData} */`);
+                const content = `${header.join('\n')}\n${el.skinCssInput.value}`;
+                triggerDownload(content, `${name.toLowerCase().replace(/[^a-z0-9-_]+/g, '-') || 'skin'}.css`);
+            });
+        }
+
+        if (el.btnSkinTemplateCss) {
+            el.btnSkinTemplateCss.addEventListener('click', async () => {
+                try {
+                    const res = await fetch(chrome.runtime.getURL('src/content/skins/skin-template.css'));
+                    const text = await res.text();
+                    triggerDownload(text, 'flying-lyrics-skin-template.css');
+                } catch {}
+            });
+        }
+
+        if (el.skinCssInput) el.skinCssInput.value = customCss;
+        syncOverridesUI();
+        renderInstalledGallery();
+        updateDrawerVisibility();
+    };
+})();

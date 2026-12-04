@@ -21,31 +21,40 @@ document.addEventListener('DOMContentLoaded', () => {
     //  MAIN SETTING LISTENERS
     // =========================================================
 
-    // Firefox adaptive UI label update
-    if (typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox')) {
-        const borderlessDesc = document.querySelector('#toggle-borderless-pip')?.closest('.control-group')?.querySelector('.control-desc');
-        if (borderlessDesc) {
-            borderlessDesc.textContent = 'Hides the window border (Video PiP). Uncheck for standard Picture-in-Picture.';
-        }
-    }
+    const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
+    const MODE_DESCS = {
+        document: 'Document PiP with dynamic album-art backdrop.',
+        skin: 'Winamp-style CSS skins with custom layouts & animations.',
+        video: 'Native Video PiP without browser window chrome.'
+    };
+    let currentPipMode = 'document';
+    let isModeCooldown = false;
+    let activeBackgroundMusicTab = null;
 
-    if (el.toggleAutolaunch) {
-        el.toggleAutolaunch.addEventListener('change', () => {
-            saveAndNotify({ autoLaunch: el.toggleAutolaunch.checked });
+    function renderModeButtons(mode) {
+        currentPipMode = mode;
+        if (el.pipModeDesc) el.pipModeDesc.textContent = MODE_DESCS[mode] || MODE_DESCS.document;
+        if (!el.pipModeGroup) return;
+        el.pipModeGroup.querySelectorAll('.pip-mode-btn').forEach(btn => {
+            const m = btn.dataset.mode;
+            btn.classList.toggle('selected', m === mode);
+            btn.disabled = isModeCooldown || !!activeBackgroundMusicTab || (isFirefox && m === 'skin');
+            if (isFirefox && m === 'skin') {
+                btn.title = 'Chromium only (requires Document PiP)';
+            }
         });
     }
 
-    let activeBackgroundMusicTab = null;
-
-    function updateBorderlessAvailability() {
-        if (!el.toggleBorderlessPip) return;
+    function updateModeAvailability() {
+        if (!el.pipModeGroup) return;
 
         chrome.tabs.query({ url: ["*://open.spotify.com/*", "*://music.youtube.com/*"] }, (tabs) => {
             const targetTabs = tabs || [];
             if (targetTabs.length === 0) {
-                el.toggleBorderlessPip.disabled = false;
-                if (el.borderlessPipWarning) el.borderlessPipWarning.style.display = 'none';
                 activeBackgroundMusicTab = null;
+                if (el.borderlessPipWarning) el.borderlessPipWarning.style.display = 'none';
+                renderModeButtons(currentPipMode);
+                if (el.btnQuickEnableSkin) el.btnQuickEnableSkin.disabled = isFirefox || isModeCooldown;
                 return;
             }
 
@@ -55,71 +64,84 @@ document.addEventListener('DOMContentLoaded', () => {
             targetTabs.forEach(tab => {
                 if (!tab.id) {
                     checkedCount++;
-                    if (checkedCount === targetTabs.length) {
-                        applyAvailability(activePipTab);
-                    }
+                    if (checkedCount === targetTabs.length) applyAvailability(activePipTab);
                     return;
                 }
                 chrome.tabs.sendMessage(tab.id, { type: 'IS_PIP_OPEN' }, (response) => {
-                    const err = chrome.runtime.lastError;
+                    void chrome.runtime.lastError;
                     checkedCount++;
-                    if (response && response.isOpen) {
-                        activePipTab = tab;
-                    }
-                    if (checkedCount === targetTabs.length) {
-                        applyAvailability(activePipTab);
-                    }
+                    if (response && response.isOpen) activePipTab = tab;
+                    if (checkedCount === targetTabs.length) applyAvailability(activePipTab);
                 });
             });
         });
 
         function applyAvailability(activePipTab) {
-            if (activePipTab) {
-                const isBackground = !activePipTab.active;
-                el.toggleBorderlessPip.disabled = isBackground;
-                if (el.borderlessPipWarning) {
-                    el.borderlessPipWarning.style.display = isBackground ? 'block' : 'none';
-                }
-                activeBackgroundMusicTab = isBackground ? activePipTab : null;
-            } else {
-                el.toggleBorderlessPip.disabled = false;
-                if (el.borderlessPipWarning) el.borderlessPipWarning.style.display = 'none';
-                activeBackgroundMusicTab = null;
+            const isBackground = !!(activePipTab && !activePipTab.active);
+            activeBackgroundMusicTab = isBackground ? activePipTab : null;
+            if (el.borderlessPipWarning) {
+                el.borderlessPipWarning.style.display = isBackground ? 'block' : 'none';
             }
+            if (el.btnQuickEnableSkin) {
+                el.btnQuickEnableSkin.disabled = isFirefox || isBackground || isModeCooldown;
+            }
+            renderModeButtons(currentPipMode);
         }
     }
 
-    if (el.toggleBorderlessPip) {
-        el.toggleBorderlessPip.addEventListener('change', () => {
-            // Cooldown mechanism to prevent rapid clicking
-            el.toggleBorderlessPip.disabled = true;
-            saveAndNotify({ pipMode: el.toggleBorderlessPip.checked ? 'video' : 'document' });
+    popup.initPipModeSelector = function (mode) {
+        const safeMode = (isFirefox && mode === 'skin') ? 'video' : (mode || 'document');
+        renderModeButtons(safeMode);
+        updateModeAvailability();
+    };
 
-            const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
-            if (isFirefox && el.borderlessPipHint) {
-                el.borderlessPipHint.style.display = 'block';
+    popup.switchPipMode = function (nextMode) {
+        if (isModeCooldown || activeBackgroundMusicTab) return;
+        if (isFirefox && nextMode === 'skin') return;
+
+        isModeCooldown = true;
+        renderModeButtons(nextMode);
+        if (el.btnQuickEnableSkin) el.btnQuickEnableSkin.disabled = true;
+        if (typeof popup.applySkinModeLockState === 'function') {
+            popup.applySkinModeLockState(nextMode);
+        }
+        saveAndNotify({ pipMode: nextMode });
+
+        if (isFirefox && el.borderlessPipHint) {
+            el.borderlessPipHint.style.display = 'block';
+        }
+
+        let secondsLeft = 3;
+        const originalText = 'Window Mode';
+        if (el.pipModeLabel) el.pipModeLabel.textContent = `${originalText} (${secondsLeft}s)`;
+
+        const intervalId = setInterval(() => {
+            secondsLeft--;
+            if (secondsLeft <= 0) {
+                clearInterval(intervalId);
+                isModeCooldown = false;
+                if (el.pipModeLabel) el.pipModeLabel.textContent = originalText;
+                updateModeAvailability();
+            } else if (el.pipModeLabel) {
+                el.pipModeLabel.textContent = `${originalText} (${secondsLeft}s)`;
             }
+        }, 1000);
+    };
 
-            let secondsLeft = 3;
-            const originalText = el.labelBorderlessPip ? el.labelBorderlessPip.textContent : "Borderless Mode";
-            if (el.labelBorderlessPip) {
-                el.labelBorderlessPip.textContent = `${originalText} (${secondsLeft}s)`;
+    if (el.pipModeGroup) {
+        el.pipModeGroup.addEventListener('click', (e) => {
+            const btn = e.target.closest('.pip-mode-btn');
+            if (!btn || btn.disabled) return;
+            const nextMode = btn.dataset.mode;
+            if (nextMode && nextMode !== currentPipMode) {
+                popup.switchPipMode(nextMode);
             }
+        });
+    }
 
-            const intervalId = setInterval(() => {
-                secondsLeft--;
-                if (secondsLeft <= 0) {
-                    clearInterval(intervalId);
-                    if (el.labelBorderlessPip) {
-                        el.labelBorderlessPip.textContent = originalText;
-                    }
-                    updateBorderlessAvailability();
-                } else {
-                    if (el.labelBorderlessPip) {
-                        el.labelBorderlessPip.textContent = `${originalText} (${secondsLeft}s)`;
-                    }
-                }
-            }, 1000);
+    if (el.btnQuickEnableSkin) {
+        el.btnQuickEnableSkin.addEventListener('click', () => {
+            popup.switchPipMode('skin');
         });
     }
 
@@ -148,14 +170,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Initial check on popup load
-    updateBorderlessAvailability();
+    if (el.toggleAutolaunch) {
+        el.toggleAutolaunch.addEventListener('change', () => {
+            saveAndNotify({ autoLaunch: el.toggleAutolaunch.checked });
+        });
+    }
 
-    // Re-check when settings tab is clicked
+    // Initial check on popup load
+    updateModeAvailability();
+
+    // Re-check when visuals tab is clicked
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            if (btn.dataset.tab === 'settings') {
-                updateBorderlessAvailability();
+            if (btn.dataset.tab === 'visuals') {
+                updateModeAvailability();
             }
         });
     });

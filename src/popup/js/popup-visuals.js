@@ -50,12 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================
     //  ALBUM COVER MODE & GLOW
     // =========================================================
-    function applyAlbumCoverModeState(enabled) {
-        if (el.visualControlsWrapper) el.visualControlsWrapper.classList.toggle('controls-disabled', enabled);
-        if (el.albumCoverToggleCard) el.albumCoverToggleCard.classList.toggle('active', enabled);
-    }
-    popup.applyAlbumCoverModeState = applyAlbumCoverModeState; // expose for init
-
     if (el.toggleAlbumCoverMode) {
         el.toggleAlbumCoverMode.addEventListener('change', () => {
             const enabled = el.toggleAlbumCoverMode.checked;
@@ -138,23 +132,50 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================
-    //  SUB-TAB LOGIC (PiP vs Popup Styling)
+    //  SUB-TAB LOGIC (Floating vs Skins vs Interface) & SYMMETRIC LOCK
     // =========================================================
-    if (el.subTabPipBtn && el.subTabPopupBtn) {
-        el.subTabPipBtn.addEventListener('click', () => {
-            el.subTabPipBtn.classList.add('active');
-            el.subTabPopupBtn.classList.remove('active');
-            el.subTabPipPane.classList.add('active');
-            el.subTabPopupPane.classList.remove('active');
-        });
+    let currentPipModeLock = 'document';
 
-        el.subTabPopupBtn.addEventListener('click', () => {
-            el.subTabPopupBtn.classList.add('active');
-            el.subTabPipBtn.classList.remove('active');
-            el.subTabPopupPane.classList.add('active');
-            el.subTabPipPane.classList.remove('active');
+    function selectVisualSubTab(tabName) {
+        const map = {
+            pip: { btn: el.subTabPipBtn, pane: el.subTabPipPane },
+            skins: { btn: el.subTabSkinsBtn, pane: el.subTabSkinsPane },
+            popup: { btn: el.subTabPopupBtn, pane: el.subTabPopupPane }
+        };
+        Object.entries(map).forEach(([key, pair]) => {
+            const active = key === tabName;
+            if (pair.btn) pair.btn.classList.toggle('active', active);
+            if (pair.pane) pair.pane.classList.toggle('active', active);
         });
     }
+    popup.selectVisualSubTab = selectVisualSubTab;
+
+    function applySkinModeLockState(pipMode) {
+        currentPipModeLock = pipMode || 'document';
+        const isSkin = currentPipModeLock === 'skin';
+
+        if (el.skinModeLockBanner) el.skinModeLockBanner.classList.toggle('visible', isSkin);
+        if (el.skinSwitchPrompt) el.skinSwitchPrompt.classList.toggle('visible', !isSkin);
+        if (el.skinStudioControls) el.skinStudioControls.classList.toggle('controls-disabled', !isSkin);
+
+        if (el.albumCoverToggleCard) el.albumCoverToggleCard.classList.toggle('controls-disabled', isSkin);
+        const albumDisabled = el.toggleAlbumCoverMode ? el.toggleAlbumCoverMode.checked : false;
+        if (el.visualControlsWrapper) {
+            el.visualControlsWrapper.classList.toggle('controls-disabled', isSkin || albumDisabled);
+        }
+    }
+    popup.applySkinModeLockState = applySkinModeLockState;
+
+    function applyAlbumCoverModeState(enabled) {
+        const isSkin = currentPipModeLock === 'skin';
+        if (el.visualControlsWrapper) el.visualControlsWrapper.classList.toggle('controls-disabled', isSkin || enabled);
+        if (el.albumCoverToggleCard) el.albumCoverToggleCard.classList.toggle('active', enabled);
+    }
+    popup.applyAlbumCoverModeState = applyAlbumCoverModeState;
+
+    if (el.subTabPipBtn) el.subTabPipBtn.addEventListener('click', () => selectVisualSubTab('pip'));
+    if (el.subTabSkinsBtn) el.subTabSkinsBtn.addEventListener('click', () => selectVisualSubTab('skins'));
+    if (el.subTabPopupBtn) el.subTabPopupBtn.addEventListener('click', () => selectVisualSubTab('popup'));
 
     // =========================================================
     //  COLLAPSIBLE GROUPS (ACCORDIONS) LOGIC

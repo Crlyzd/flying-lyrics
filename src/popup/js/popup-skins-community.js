@@ -1,0 +1,171 @@
+// =========================================================
+//  popup-skins-community.js
+//  Fetches community skins index from GitHub Pages (with 1h
+//  local cache) and supports allowlisted raw GitHub/Gist URL installs.
+// =========================================================
+
+window.FLYING_LYRICS = window.FLYING_LYRICS || {};
+window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
+
+(() => {
+    const CACHE_TTL_MS = 60 * 60 * 1000;
+
+    function isAllowedUrl(rawUrl, allowedHosts) {
+        try {
+            const parsed = new URL(rawUrl.trim());
+            if (parsed.protocol !== 'https:') return false;
+            return allowedHosts.includes(parsed.hostname.toLowerCase());
+        } catch {
+            return false;
+        }
+    }
+
+    function buildCommunityTile(entry, isInstalled, allowedHosts, onInstall) {
+        const tile = document.createElement('div');
+        tile.className = 'skin-banner-tile';
+        if (entry.banner && isAllowedUrl(entry.banner, allowedHosts)) {
+            tile.style.backgroundImage = `url("${entry.banner}")`;
+        }
+
+        const scrim = document.createElement('div');
+        scrim.className = 'skin-banner-scrim';
+
+        const meta = document.createElement('div');
+        meta.className = 'skin-banner-meta';
+        const title = document.createElement('div');
+        title.className = 'skin-banner-title';
+        title.textContent = entry.name || 'Community Skin';
+        const sub = document.createElement('div');
+        sub.className = 'skin-banner-sub';
+        sub.textContent = entry.author ? `by ${entry.author}` : 'Community';
+        meta.append(title, sub);
+
+        const actions = document.createElement('div');
+        actions.className = 'skin-banner-actions';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `skin-comm-get-btn${isInstalled ? ' installed' : ''}`;
+        btn.textContent = isInstalled ? 'Installed ✓' : 'Get';
+        btn.disabled = isInstalled;
+        btn.addEventListener('click', () => onInstall(entry, btn));
+        actions.appendChild(btn);
+
+        tile.append(scrim, meta, actions);
+        return tile;
+    }
+
+    window.FLYING_LYRICS.popup.createCommunityGalleryController = function (ctx) {
+        const popup = window.FLYING_LYRICS.popup;
+        const el = popup.el;
+        const sanitize = window.FLYING_LYRICS.sanitizeSkinCss;
+        const parseMeta = window.FLYING_LYRICS.parseSkinCssMetadata;
+        const allowedHosts = popup.ALLOWED_SKIN_URL_HOSTS || ['crlyzd.github.io', 'raw.githubusercontent.com', 'gist.githubusercontent.com'];
+
+        function setStatus(msg) {
+            if (el.skinCommunityStatus) el.skinCommunityStatus.textContent = msg;
+        }
+
+        async function installFromCssUrl(url, metaOverrides = {}) {
+            if (!isAllowedUrl(url, allowedHosts)) {
+                setStatus('Only GitHub / Gist HTTPS URLs are allowed.');
+                return false;
+            }
+            setStatus('Downloading skin...');
+            try {
+                const res = await fetch(url.trim());
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const rawCss = await res.text();
+                const { css, warnings } = sanitize ? sanitize(rawCss) : { css: rawCss, warnings: [] };
+                if (!css.trim()) {
+                    setStatus('Skin CSS was empty after sanitization.');
+                    return false;
+                }
+                const parsed = parseMeta ? parseMeta(rawCss) : { name: '', preview: '' };
+                const id = metaOverrides.id || `comm-${Date.now()}`;
+                const banner = (metaOverrides.banner && isAllowedUrl(metaOverrides.banner, allowedHosts))
+                    ? metaOverrides.banner
+                    : parsed.preview;
+                ctx.upsertSavedSkin({
+                    id,
+                    name: metaOverrides.name || parsed.name || 'Community Skin',
+                    css,
+                    preview: banner || '',
+                    sourceUrl: url.trim()
+                });
+                setStatus(warnings.length ? warnings[0] : 'Installed to Skin Gallery!');
+                return true;
+            } catch (err) {
+                setStatus(`Fetch failed: ${err.message}`);
+                return false;
+            }
+        }
+
+        function renderList(entries) {
+            if (!el.skinCommunityList) return;
+            el.skinCommunityList.replaceChildren();
+            if (!Array.isArray(entries) || entries.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'skin-banner-sub';
+                empty.style.padding = '8px 4px';
+                empty.textContent = 'No community skins published yet. Paste a raw GitHub / Gist .css URL above!';
+                el.skinCommunityList.appendChild(empty);
+                return;
+            }
+            entries.forEach(entry => {
+                if (!entry?.cssUrl || !isAllowedUrl(entry.cssUrl, allowedHosts)) return;
+                const installed = ctx.getSavedSkins().some(s => s.id === entry.id || s.sourceUrl === entry.cssUrl);
+                const tile = buildCommunityTile(entry, installed, allowedHosts, async (item, btn) => {
+                    btn.disabled = true;
+                    btn.textContent = '...';
+                    const ok = await installFromCssUrl(item.cssUrl, item);
+                    if (ok) {
+                        btn.textContent = 'Installed ✓';
+                        btn.classList.add('installed');
+                    } else {
+                        btn.disabled = false;
+                        btn.textContent = 'Get';
+                    }
+                });
+                el.skinCommunityList.appendChild(tile);
+            });
+        }
+
+        async function loadIndex(forceRefresh = false) {
+            setStatus('Checking community skins...');
+            chrome.storage.local.get({ communitySkinsCache: null }, async ({ communitySkinsCache }) => {
+                const now = Date.now();
+                if (!forceRefresh && communitySkinsCache && (now - communitySkinsCache.ts < CACHE_TTL_MS)) {
+                    renderList(communitySkinsCache.items);
+                    setStatus('Hosted free on GitHub Pages');
+                    return;
+                }
+                try {
+                    const res = await fetch(popup.COMMUNITY_SKINS_URL);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const items = Array.isArray(data) ? data : (Array.isArray(data?.skins) ? data.skins : []);
+                    chrome.storage.local.set({ communitySkinsCache: { ts: now, items } });
+                    renderList(items);
+                    setStatus('Hosted free on GitHub Pages');
+                } catch {
+                    renderList(communitySkinsCache?.items || []);
+                    setStatus('Offline or index not published yet');
+                }
+            });
+        }
+
+        function bindEvents() {
+            if (el.skinCommunityRefresh) {
+                el.skinCommunityRefresh.addEventListener('click', () => loadIndex(true));
+            }
+            if (el.skinUrlFetchBtn && el.skinUrlInput) {
+                el.skinUrlFetchBtn.addEventListener('click', async () => {
+                    const ok = await installFromCssUrl(el.skinUrlInput.value);
+                    if (ok) el.skinUrlInput.value = '';
+                });
+            }
+        }
+
+        return { loadIndex, bindEvents };
+    };
+})();

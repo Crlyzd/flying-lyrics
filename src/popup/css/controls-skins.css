@@ -1,0 +1,392 @@
+/* =========================================================
+ *  CONTROLS: WINDOW MODE SELECTOR, SKINS TAB & GALLERY
+ * ========================================================= */
+
+.pip-mode-card {
+    margin-bottom: 12px;
+}
+
+.pip-mode-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.pip-mode-header label {
+    margin-bottom: 0;
+}
+
+.pip-mode-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pip-mode-btn {
+    border: none;
+    background: transparent;
+    color: #b4b4c0;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.pip-mode-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+}
+
+.pip-mode-btn.selected {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.pip-mode-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.pip-mode-desc {
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: #9fa0ad;
+    line-height: 1.35;
+}
+
+/* Lock banners (Floating <-> Skins symmetric lock) */
+.skin-lock-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.skin-lock-banner.visible {
+    display: flex;
+}
+
+.skin-enable-btn {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+.skin-enable-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.controls-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* Skin Gallery Header & Switcher */
+.skin-gallery-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.skin-gallery-header label {
+    margin-bottom: 0;
+}
+
+.skin-gallery-tabs {
+    display: flex;
+    gap: 3px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.skin-gallery-tab-btn {
+    border: none;
+    background: transparent;
+    color: #a1a1aa;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.skin-gallery-tab-btn.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+/* Vertically Scrollable Island of Long Horizontal Banner Tiles */
+.skin-preset-island {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 215px;
+    overflow-y: auto;
+    padding-right: 3px;
+}
+
+.skin-preset-island.hidden,
+.skin-community-pane.hidden,
+.skin-custom-drawer.hidden,
+.skin-overrides-grid.hidden {
+    display: none;
+}
+
+.skin-banner-tile {
+    position: relative;
+    width: 100%;
+    flex: 0 0 56px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    background-color: #18181f;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 11px;
+    cursor: pointer;
+    text-align: left;
+    color: #ffffff;
+    transition: border-color 0.16s ease, transform 0.14s ease;
+}
+
+.skin-banner-tile:hover {
+    transform: translateX(2px);
+}
+
+.skin-banner-tile.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.skin-banner-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0.25) 100%);
+    pointer-events: none;
+}
+
+.skin-banner-meta {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.skin-banner-title {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.skin-banner-sub {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.skin-banner-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.skin-badge-pill {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f4f4f5;
+}
+
+.skin-tile-del-btn,
+.skin-comm-get-btn {
+    border: none;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+.skin-tile-del-btn {
+    background: rgba(239, 68, 68, 0.25);
+    color: #fecaca;
+}
+
+.skin-comm-get-btn {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.skin-comm-get-btn.installed {
+    background: rgba(255, 255, 255, 0.16);
+    color: #a7f3d0;
+}
+
+/* Community URL Bar & Footer */
+.skin-comm-url-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.skin-comm-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 7px;
+    font-size: 10px;
+    color: #9ca3af;
+}
+
+.skin-link-btn {
+    border: none;
+    background: transparent;
+    color: var(--accent-foreground);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+}
+
+/* Quick Color Overrides */
+.skin-overrides-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.skin-override-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: #cbd5e1;
+}
+
+.skin-override-item input[type="color"] {
+    width: 34px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Custom CSS Drawer */
+.skin-custom-top-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.skin-banner-upload-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 9px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4f4f5;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.skin-css-textarea {
+    width: 100%;
+    min-height: 82px;
+    resize: vertical;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #e4e4e7;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 7px;
+    margin-bottom: 8px;
+}
+
+.skin-sanitizer-warn {
+    display: none;
+    font-size: 10px;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 6px;
+    padding: 5px 8px;
+    margin-bottom: 8px;
+}
+
+.skin-sanitizer-warn.visible {
+    display: block;
+}
+
+.skin-btn-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.skin-btn-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.skin-action-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4f4f5;
+    border-radius: 6px;
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.skin-action-btn.primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: transparent;
+}

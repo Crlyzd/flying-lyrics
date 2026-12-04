@@ -87,8 +87,28 @@ Object.assign(window.FLYING_LYRICS.popup, {
         popupColor1:         '#ff007f',
         popupColor2:         '#00b4d8',
         popupColor3:         '#1DB954',
-        backupIncludeCache:  false
+        backupIncludeCache:  false,
+        skinPreset:          'cyberpunk',
+        skinCustomOverrides: { enabled: false, bg: '', accent: '', lyricActive: '', lyricInactive: '' },
+        skinFontScale:       1.0,
+        customSkinCss:       '',
+        savedCustomSkins:    []
     },
+
+    COMMUNITY_SKINS_URL: 'https://crlyzd.github.io/flying-lyrics-skins/skins.json',
+    ALLOWED_SKIN_URL_HOSTS: ['crlyzd.github.io', 'raw.githubusercontent.com', 'gist.githubusercontent.com'],
+    SKIN_PRESETS: [
+        { id: 'cyberpunk',      name: 'Cyberpunk',        sub: 'Night City HUD · Glitch', asset: '../content/skins/assets/cyberpunk.jpg' },
+        { id: 'gta6',           name: 'GTA 6',            sub: 'Vice Neon Sunset',        asset: '../content/skins/assets/gta6.jpg' },
+        { id: 'eink',           name: 'E-Ink',            sub: 'Newspaper Light Mode',    asset: '../content/skins/assets/eink.jpg' },
+        { id: 'arcade',         name: 'Arcade',           sub: 'CRT 1P Cabinet',          asset: '../content/skins/assets/arcade.jpg' },
+        { id: 'retro-hifi',     name: 'Retro Hi-Fi',      sub: 'Brushed VFD Stereo',      asset: '../content/skins/assets/retro-hifi.jpg' },
+        { id: 'winamp-classic', name: 'Winamp Classic',   sub: '90s Beveled LED',         asset: '../content/skins/assets/winamp-classic.jpg' },
+        { id: 'frutiger-aero',  name: 'Frutiger Aero',    sub: '2000s Glossy Aqua',       asset: '../content/skins/assets/frutiger-aero.jpg' },
+        { id: 'walkman',        name: 'Cassette Walkman', sub: 'Analog Tape Deck',        asset: '../content/skins/assets/walkman.jpg' },
+        { id: 'lofi-rain',      name: 'Cozy Lo-Fi Rain',  sub: 'Midnight Study Café',     asset: '../content/skins/assets/lofi-rain.jpg' },
+        { id: 'liquid-glass',   name: 'Liquid Glass',     sub: 'Frosted Minimalism',      asset: '../content/skins/assets/liquid-glass.jpg' }
+    ],
 
     // =========================================================
     //  RATING EMOTIONAL FEEDBACK DICTIONARY

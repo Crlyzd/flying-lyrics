@@ -23,6 +23,11 @@ document.addEventListener('DOMContentLoaded', () => {
         pipMode: 'document', cloudSyncEnabled: true, ecoMode: true, fluidScrolling: false,
         lastPipWidth: 200, lastPipHeight: 250,
         needsOnboardingTour: false, onboardingTourStep: 0,
+        skinPreset: 'cyberpunk',
+        skinCustomOverrides: { enabled: false, bg: '', accent: '', lyricActive: '', lyricInactive: '' },
+        skinFontScale: 1.0,
+        customSkinCss: '',
+        savedCustomSkins: [],
         
         themeAccent: 'galaxy',
         popupBgAnimation: false,
@@ -41,7 +46,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el.globalOffsetInput) el.globalOffsetInput.value = popup.state.currentGlobalOffset;
         
         if (el.toggleAutolaunch) el.toggleAutolaunch.checked = items.autoLaunch;
-        if (el.toggleBorderlessPip) el.toggleBorderlessPip.checked = items.pipMode === 'video';
+        if (popup.initPipModeSelector) popup.initPipModeSelector(items.pipMode);
+        if (popup.applySkinModeLockState) popup.applySkinModeLockState(items.pipMode);
+        if (popup.selectVisualSubTab) {
+            popup.selectVisualSubTab(items.pipMode === 'skin' ? 'skins' : 'pip');
+        }
+        if (popup.initSkinsUI) popup.initSkinsUI(items);
         if (el.toggleEcoMode) el.toggleEcoMode.checked = items.ecoMode;
         if (el.toggleFluidScrolling) el.toggleFluidScrolling.checked = items.fluidScrolling;
         if (el.toggleCloudSync) el.toggleCloudSync.checked = items.cloudSyncEnabled;

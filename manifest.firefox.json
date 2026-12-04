@@ -54,7 +54,10 @@
     "https://*.kugou.com/*",
     "https://*.googleusercontent.com/*",
     "https://*.ggpht.com/*",
-    "https://*.ytimg.com/*"
+    "https://*.ytimg.com/*",
+    "https://crlyzd.github.io/*",
+    "https://raw.githubusercontent.com/*",
+    "https://gist.githubusercontent.com/*"
   ],
   "content_scripts": [
     {
@@ -94,6 +97,10 @@
         "src/content/ui/paletteExtractor.js",
         "src/content/ui/domBuilder.js",
         "src/content/ui/launcher.js",
+        "src/content/ui/skinSanitizer.js",
+        "src/content/ui/skinDomBuilder.js",
+        "src/content/ui/skinLyricsRenderer.js",
+        "src/content/ui/skinManager.js",
         "src/content/ui.js",
         "src/content/pip/videoPipDriver.js",
         "src/content/pipDrivers.js",
@@ -121,6 +128,28 @@
     {
       "resources": [
         "src/content/styles.css",
+        "src/content/skins/skin-base.css",
+        "src/content/skins/skin-template.css",
+        "src/content/skins/presets/cyberpunk.css",
+        "src/content/skins/presets/gta6.css",
+        "src/content/skins/presets/eink.css",
+        "src/content/skins/presets/arcade.css",
+        "src/content/skins/presets/retro-hifi.css",
+        "src/content/skins/presets/winamp-classic.css",
+        "src/content/skins/presets/frutiger-aero.css",
+        "src/content/skins/presets/walkman.css",
+        "src/content/skins/presets/lofi-rain.css",
+        "src/content/skins/presets/liquid-glass.css",
+        "src/content/skins/assets/cyberpunk.jpg",
+        "src/content/skins/assets/gta6.jpg",
+        "src/content/skins/assets/eink.jpg",
+        "src/content/skins/assets/arcade.jpg",
+        "src/content/skins/assets/retro-hifi.jpg",
+        "src/content/skins/assets/winamp-classic.jpg",
+        "src/content/skins/assets/frutiger-aero.jpg",
+        "src/content/skins/assets/walkman.jpg",
+        "src/content/skins/assets/lofi-rain.jpg",
+        "src/content/skins/assets/liquid-glass.jpg",
         "src/content/inject.js",
         "src/content/mainWorldHook.js",
         "assets/icons/icon.png"

@@ -31,10 +31,17 @@ window.FLYING_LYRICS.popup.tourSteps = [
         desc: "Enable a custom animated background inside the extension popup and customize its colors."
     },
     {
-        tab: "settings",
-        element: "#toggle-borderless-pip",
-        title: "Borderless Mode",
-        desc: "Turn this on to run in borderless mode (removes the window frame)."
+        tab: "visuals",
+        element: "#pip-mode-group",
+        title: "Window Mode",
+        desc: "Switch between <strong>Standard</strong> (dynamic backdrop), <strong>Skin</strong> (customizable Winamp-style CSS skins), and <strong>Borderless</strong> (Video PiP)."
+    },
+    {
+        tab: "visuals",
+        subTab: "skins",
+        element: "#skin-gallery-installed",
+        title: "Skin Studio",
+        desc: "Pick from 10 built-in presets, tweak colors, download Community skins, or import your own <code>.css</code> skin."
     },
     {
         tab: "settings",

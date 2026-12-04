@@ -91,6 +91,11 @@ document.addEventListener('DOMContentLoaded', () => {
         popupColor2:         'string',
         popupColor3:         'string',
         backupIncludeCache:  'boolean',
+        skinPreset:          'string',
+        skinFontScale:       'number',
+        customSkinCss:       'string',
+        skinCustomOverrides: 'object',
+        savedCustomSkins:    'object',
         recentFonts:         'object',
         lyricsOverrides:     'object',
         songOffsets:         'object',
@@ -118,6 +123,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof val === expectedType) {
                     if (expectedType === 'object') {
                         if (val === null) continue;
+
+                        if (key === 'skinCustomOverrides') {
+                            cleanSettings[key] = {
+                                enabled: !!val.enabled,
+                                bg: typeof val.bg === 'string' ? val.bg : '',
+                                accent: typeof val.accent === 'string' ? val.accent : '',
+                                lyricActive: typeof val.lyricActive === 'string' ? val.lyricActive : '',
+                                lyricInactive: typeof val.lyricInactive === 'string' ? val.lyricInactive : ''
+                            };
+                            continue;
+                        }
+
+                        if (key === 'savedCustomSkins') {
+                            if (Array.isArray(val)) {
+                                cleanSettings[key] = val.slice(0, 30).filter(s => s && typeof s.id === 'string' && typeof s.css === 'string').map(s => ({
+                                    id: s.id,
+                                    name: typeof s.name === 'string' ? s.name : 'Saved Skin',
+                                    css: s.css.slice(0, 65536),
+                                    preview: typeof s.preview === 'string' ? s.preview : '',
+                                    sourceUrl: typeof s.sourceUrl === 'string' ? s.sourceUrl : ''
+                                }));
+                            }
+                            continue;
+                        }
 
                         if (key === 'recentFonts') {
                             if (Array.isArray(val) && val.every(item => typeof item === 'string')) {
@@ -200,9 +229,12 @@ document.addEventListener('DOMContentLoaded', () => {
         el.btnExportSettings.addEventListener('click', () => {
             storage.get(null, async (items) => {
                 const includeCache = el.toggleBackupCache && el.toggleBackupCache.checked;
-                if (!includeCache && items.lyricsCache) {
+                if (!includeCache) {
                     delete items.lyricsCache;
+                    delete items.customSkinCss;
+                    delete items.savedCustomSkins;
                 }
+                if (items.communitySkinsCache) delete items.communitySkinsCache;
                 if (items.welcomeTabId) delete items.welcomeTabId;
                 if (items.anonymousClientId) delete items.anonymousClientId;
 
