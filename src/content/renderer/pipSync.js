@@ -5,6 +5,30 @@
     //  FLYING LYRICS — PIP CONTROLS & HOST PLAYER SYNCHRONIZATION
     // ─────────────────────────────────────────────────────────────────────────────
 
+    const REPEAT_LABELS = { off: 'Repeat: Off', all: 'Repeat: All', one: 'Repeat: One' };
+
+    function syncSkinRepeatBtn(repeatBtn, repeatState) {
+        if (!repeatBtn) return;
+        if (!repeatState) {
+            repeatBtn.disabled = true;
+            if (repeatBtn.dataset.repeat) {
+                delete repeatBtn.dataset.repeat;
+                repeatBtn.setAttribute('aria-pressed', 'false');
+                repeatBtn.title = 'Repeat';
+                if (fl.setButtonSvg && fl.ICON_REPEAT) fl.setButtonSvg(repeatBtn, fl.ICON_REPEAT);
+            }
+            return;
+        }
+        repeatBtn.disabled = false;
+        if (repeatBtn.dataset.repeat !== repeatState) {
+            repeatBtn.dataset.repeat = repeatState;
+            repeatBtn.setAttribute('aria-pressed', String(repeatState !== 'off'));
+            repeatBtn.title = REPEAT_LABELS[repeatState] || 'Repeat';
+            const icon = repeatState === 'one' ? fl.ICON_REPEAT_ONE : fl.ICON_REPEAT;
+            if (fl.setButtonSvg && icon) fl.setButtonSvg(repeatBtn, icon);
+        }
+    }
+
     /**
      * Synchronizes PiP player controls (play/pause, mute, seeker) and Video PiP
      * stream playback state with the active media playback state.
@@ -57,15 +81,7 @@
                 };
                 syncToggleBtn(fl._els?.skinShuffleBtn, adapter?.getShuffleState?.());
                 syncToggleBtn(fl._els?.skinLikeBtn, adapter?.getLikeState?.());
-                const repeatBtn = fl._els?.skinRepeatBtn;
-                const repeatState = adapter?.getRepeatState?.();
-                if (repeatBtn) {
-                    repeatBtn.disabled = !repeatState;
-                    if (repeatState) {
-                        repeatBtn.dataset.repeat = repeatState;
-                        repeatBtn.setAttribute('aria-pressed', String(repeatState !== 'off'));
-                    }
-                }
+                syncSkinRepeatBtn(fl._els?.skinRepeatBtn, adapter?.getRepeatState?.());
             }
 
             const ppBtn = fl._els?.ppBtn;
