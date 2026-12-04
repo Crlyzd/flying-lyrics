@@ -127,14 +127,16 @@ function buildTarget(browser, version) {
         copyRecursiveSync(path.join(ROOT_DIR, 'src'), path.join(stageDir, 'src'));
         copyRecursiveSync(path.join(ROOT_DIR, 'assets'), path.join(stageDir, 'assets'));
 
-        // 3. Physically strip developer tools for production store compliance
+        // 3. Physically strip developer tools and README media for production store compliance
         const devScriptPath = path.join(stageDir, 'src', 'popup', 'js', 'popup-dev.js');
         const devCssPath = path.join(stageDir, 'src', 'popup', 'css', 'controls-dev.css');
         const devDirPath = path.join(stageDir, 'src', 'popup', 'js', 'dev');
+        const readmeAssetsPath = path.join(stageDir, 'assets', 'readme');
 
         removeFileIfExists(devScriptPath);
         removeFileIfExists(devCssPath);
         removeFileIfExists(devDirPath);
+        removeFileIfExists(readmeAssetsPath);
 
         // 4. Create destination archive
         if (!fs.existsSync(DIST_DIR)) {

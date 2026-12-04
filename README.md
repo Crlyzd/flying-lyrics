@@ -1,129 +1,194 @@
-# Flying Lyrics 🎵 - Romanize Your Lyrics ✨
+<div align="center">
+  <p><sub><b>FLYING LYRICS</b></sub></p>
+  <h1>Lyrics. Reimagined for every language.</h1>
+  <p>
+    Synchronized lyrics, instant romanization, and live translations.<br />
+    Floating effortlessly above everything you do.
+  </p>
 
-> [!NOTE]
-> Ever wanted to sing along to your favorite Japanese, Korean, or foreign songs on Spotify or YouTube Music, but existing lyrics tools can't even romanize the letters? **Flying Lyrics was built to solve that!** Floating synchronized lyrics, instant romanization, and translations—all in one place.
+  <p>
+    <a href="https://chromewebstore.google.com/detail/ehjobcjhlmgmpaikciicipmlpknipikd"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
+    &nbsp;
+    <a href="https://microsoftedge.microsoft.com/addons/detail/flying-lyrics-romanize-/ipcakmeelnooilncnjinnfjcodejbcoa"><img src="https://img.shields.io/badge/Edge_Add--ons-Install-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons" /></a>
+    &nbsp;
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/flying-lyrics/"><img src="https://img.shields.io/badge/Firefox_Add--ons-Install-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white" alt="Firefox Add-ons" /></a>
+  </p>
 
-<p align="center">
-  <img width="100%" alt="Flying Lyrics Preview" src="https://github.com/user-attachments/assets/73ad54a2-9339-41e0-9dbb-69fd3d753c3d" />
-</p>
+  <br />
 
-<p align="center">
-  <b>Lyrics that follow you wherever you go.</b><br>
-  A lightweight floating window for Spotify and YouTube Music that shows synchronized lyrics, romanization (Romaji, Romaja, Pinyin), and translations so you can sing along while gaming, working, or studying without ever switching tabs!
-</p>
+  <img width="100%" src="assets/readme/hero.png" alt="Flying Lyrics Hero Showcase" />
 
-<p align="center">
-  <a href="https://chromewebstore.google.com/detail/ehjobcjhlmgmpaikciicipmlpknipikd"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
-  &nbsp;
-  <a href="https://microsoftedge.microsoft.com/addons/detail/flying-lyrics-romanize-/ipcakmeelnooilncnjinnfjcodejbcoa"><img src="https://img.shields.io/badge/Edge_Add--ons-Install-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons" /></a>
-  &nbsp;
-  <a href="https://addons.mozilla.org/en-US/firefox/addon/flying-lyrics/"><img src="https://img.shields.io/badge/Firefox_Add--ons-Install-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white" alt="Firefox Add-ons" /></a>
-</p>
+  <br /><br />
 
----
-
-## ⚡ Quick Start (Ready in 10 Seconds!)
-
-1. **Install the Extension** from the **[Chrome Web Store](https://chromewebstore.google.com/detail/ehjobcjhlmgmpaikciicipmlpknipikd)**, **[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/flying-lyrics-romanize-/ipcakmeelnooilncnjinnfjcodejbcoa)**, or **[Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/flying-lyrics/)**.
-2. **Open [Spotify Web Player](https://open.spotify.com/)** or **[YouTube Music](https://music.youtube.com/)** and hit play on any track.
-3. **Click the green `♫ FLYING LYRICS` button**:
-   * **Spotify:** Bottom-right corner on the player bar (next to the volume and queue icons).
-   * **YouTube Music:** Top-right corner of the page.
-
-<p align="center">
-  <img width="48%" alt="Spotify Button Location" src="https://github.com/user-attachments/assets/9a0f7026-d777-4925-9ec2-93ee656fa06e" />
-  &nbsp;
-  <img width="48%" alt="YouTube Music Button Location" src="https://github.com/user-attachments/assets/2b0c0b54-bb32-48d6-84e7-6f4db47e5a4d" />
-</p>
-
-That's it! Your lyrics window will pop up and stay on top of all your other apps.
+  <p>
+    Built for <b>Spotify Web Player</b> and <b>YouTube Music</b>.<br />
+    Sing along while gaming, coding, or studying—without ever switching tabs.
+  </p>
+</div>
 
 ---
 
-## ✨ Why You'll Love Flying Lyrics
+<div align="center">
+  <p><sub><b>WINDOW MODES</b></sub></p>
+  <h2>Stays on top. Looks the part.</h2>
+  <p>
+    Three distinct floating modes—<b>Standard</b>, <b>Skin</b>, and <b>Borderless</b>—plus a detached pop-out window.<br />
+    Always above your browser, Discord, code editor, or fullscreen game.
+  </p>
+  <img width="100%" src="assets/readme/modes.png" alt="Standard, Skin, and Borderless Window Modes" />
+</div>
 
-### 🪟 Always-on-Top Floating Window
-* **Never switch tabs again:** Keep lyrics visible above your browser, code editor, Discord, or games.
-* **Borderless Mode (Video PiP):** Want a clean look? Toggle Borderless Mode for a sleek overlay with no window borders or title bars.
-* **Standalone Pop-out Window:** Prefer a resizable, draggable window fully detached from the browser? Use Pop-out mode for a native window experience that persists even when minimizing your browser.
-* **Built-in Player Controls:** Play, pause, skip songs, adjust volume, or scrub the timeline right from the lyrics window.
+<br />
 
-<p align="center">
-  <img width="40%" alt="Floating Window" src="https://github.com/user-attachments/assets/9d2ea346-2584-41ba-bcd6-3d6cce931002" />
-  &nbsp;&nbsp;
-  <img width="40%" alt="Triple Layer Lyrics" src="https://github.com/user-attachments/assets/7113301b-514a-482d-9325-7ec231b62e1c" />
-</p>
-
----
-
-### 🌍 Sing Along in Any Language
-* **Triple-Layer Display:** See original lyrics, phonetic romanization, and your language's translation at the same time.
-* **Instant Romanization:** Automatically converts Japanese (Romaji), Korean (Romaja), and Chinese (Pinyin) characters into easy-to-read alphabet text.
-* **Automatic Translations:** Translates lyrics into 29 languages using Google Translate with seamless offline fallbacks.
-* **Sync Status Badge:** Instantly see if lyrics are **Synced** (Emerald Green), **Unsynced** (Slate Gray), or an **Instrumental/No Lyrics** track (Amber).
-
-<p align="center">
-  <img width="140" alt="Sync Indicator" src="https://github.com/user-attachments/assets/db46a459-24a1-4b2e-a0ae-90d81ceb5c3a" />
-</p>
-
----
-
-### 🎨 Matches Your Music's Vibe
-* **Chameleon Album Art Colors:** Flying Lyrics automatically analyzes your song's album art and matches its color palette to the music playing.
-* **Galaxy Mode & Cosmic Presets:** Enjoy twinkling stars, animated color blobs, and 30+ gorgeous designer color themes (Orion, Sunset, Cyberpunk, Solar Flare, and more!).
-* **1,900+ Google Fonts:** Now featuring the clean and friendly **Fredoka** by default! Easily pick from over 1,900 Google Fonts to match your style.
-* **Readable Everywhere:** Smart contrast automatically switches text and buttons between black and white based on your background brightness, so lyrics are always crystal clear.
-
-<p align="center">
-  <img width="90%" alt="Customization and Galaxy Themes" src="https://github.com/user-attachments/assets/9caeb6ef-a925-41a1-8623-b3699ceca706" />
-</p>
+<table width="100%">
+  <tr>
+    <td width="52%" align="center" valign="middle">
+      <img width="100%" src="assets/readme/controls.png" alt="Built-in Playback Controls and Sync Offset" />
+    </td>
+    <td width="48%" valign="middle">
+      <h3>Every control right where your lyrics live.</h3>
+      <p>
+        Play, pause, skip tracks, scrub the live timeline, adjust volume, and toggle <b>Shuffle / Smart Shuffle</b>, <b>Repeat / Repeat-One</b>, and <b>Like</b> directly from the floating deck.
+      </p>
+      <p>
+        Off by half a beat? Tap <code>-0.5s</code> or <code>+0.5s</code> to lock timing in. Flying Lyrics remembers your custom offset for every song automatically.
+      </p>
+    </td>
+  </tr>
+</table>
 
 ---
 
-### 🛠️ Total Control & Easy Fixes
-* **Auto-Search Multi-Provider:** Automatically searches across 3 huge lyrics databases (**LRCLIB**, **NetEase**, and **KuGou**), plus your own local `.lrc` files. If lyrics exist, Flying Lyrics will find them!
-* **Sync Timing Tweaks:** Song a split-second ahead or behind? Tap the offset buttons (`-0.5s` / `+0.5s`) on the bottom bar to lock it in. The extension remembers your adjustments for every song!
-* **Built-in Lyrics Editor:** Fix typos, adjust timestamps, or add missing lines with the single-click lyrics editor.
-* **Settings Backup:** Export and import your custom themes and timing settings across computers with a single click.
+<div align="center">
+  <p><sub><b>SKIN MODE</b></sub></p>
+  <h2>Ten iconic looks. Or craft your own.</h2>
+  <p>
+    Transform the floating window into a retro Walkman, Winamp classic, CRT Arcade cabinet, E-Ink reader, Cyberpunk HUD, or Liquid Glass mini-player—across Chromium and Firefox 151+.
+  </p>
+  <img width="100%" src="assets/readme/skins.png" alt="Designer Skins Showcase" />
+</div>
 
-<p align="center">
-  <img width="70%" alt="Built-in Lyrics Editor" src="https://github.com/user-attachments/assets/b3367b4c-5c34-48d7-a0bb-c379354dcc79" />
-</p>
+<br />
+
+<table width="100%">
+  <tr>
+    <td width="48%" valign="middle">
+      <h3>Skin Studio &amp; Community Gallery</h3>
+      <p>
+        Install community skins in one click from GitHub Pages, load directly from raw GitHub or Gist <code>.css</code> URLs, or write your own live CSS with <code>A-</code> / <code>A+</code> zoom and <code>.css</code> import/export.
+      </p>
+      <p>
+        <sub><b>10 Built-in Presets:</b> Cyberpunk · GTA 6 · E-Ink · Arcade · Retro Hi-Fi · Winamp Classic · Frutiger Aero · Cassette Walkman · Cozy Lo-Fi Rain · Liquid Glass</sub>
+      </p>
+    </td>
+    <td width="52%" align="center" valign="middle">
+      <img width="100%" src="assets/readme/skin-studio.png" alt="Skin Studio and Community Gallery" />
+    </td>
+  </tr>
+</table>
 
 ---
 
-### 🔋 Battery & Laptop Friendly (Eco Mode)
-* **Zero Lag:** Frame-rate independent smooth scrolling that glides effortlessly across long instrumental breaks.
-* **Eco Mode:** Caps rendering rates when running on battery, reduces GPU glow effects, and pauses redrawing completely when music is paused.
-* **Tiny Resource Footprint:** Built with 100% vanilla web technology—no heavy frameworks or electron bloat eating up your RAM.
-
-<p align="center">
-  <img width="19%" alt="Settings Tab 1" src="https://github.com/user-attachments/assets/b3dddd6d-a437-47a8-8a12-6ba94849b05f" />
-  <img width="19%" alt="Settings Tab 2" src="https://github.com/user-attachments/assets/b1b9738a-7382-4eb6-9061-c3f10e36e9d8" />
-  <img width="19%" alt="Settings Tab 3" src="https://github.com/user-attachments/assets/ccf0c899-aea6-4d10-b070-02a2eecaf773" />
-  <img width="19%" alt="Settings Tab 4" src="https://github.com/user-attachments/assets/c50db21e-f827-4f50-a78a-e3e7dc2afe78" />
-  <img width="19%" alt="Settings Tab 5" src="https://github.com/user-attachments/assets/701f957b-618e-4312-8a7d-838164172bf3" />
-</p>
+<div align="center">
+  <p><sub><b>ANY LANGUAGE</b></sub></p>
+  <h2>Read it. Pronounce it. Understand it.</h2>
+  <p>
+    <b>Triple-Layer Display</b> shows original script, instant phonetic romanization (<b>Romaji</b>, <b>Romaja</b>, <b>Pinyin</b>), and your translation simultaneously across <b>29 languages</b>—complete with live <b>Synced</b>, <b>Unsynced</b>, and <b>No Lyrics</b> status indicators.
+  </p>
+  <img width="100%" src="assets/readme/trilayer.png" alt="Triple-Layer Lyrics and Sync Status Badge" />
+</div>
 
 ---
 
-## 📊 Battle-Tested Accuracy: Real Numbers, No Gimmicks
+<div align="center">
+  <p><sub><b>ADAPTIVE VISUALS</b></sub></p>
+  <h2>Crafted around every track.</h2>
+</div>
 
-Most lyrics extensions claim to work until you play an anime opening, a foreign chart-topper, or a brand-new release and end up staring at a blank window. Flying Lyrics is backed by an **automated global benchmark testing suite** ([`tools/benchmark`](./tools/benchmark)) that tests accuracy directly against official Spotify Top 50 playlists worldwide.
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img width="100%" src="assets/readme/chameleon.png" alt="Chameleon Album-Art Palette and Album Cover Mode" />
+      <h3>Chameleon Color Engine</h3>
+      <p>
+        4-pass K-Means clustering analyzes your album art and adapts the window palette in real time—with smart contrast protection and distraction-free <b>Album Cover Mode</b>.
+      </p>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img width="100%" src="assets/readme/galaxy.png" alt="Galaxy Mode and 1,900+ Google Fonts" />
+      <h3>Galaxy Mode &amp; 1,900+ Fonts</h3>
+      <p>
+        Customize the interface with animated cosmic backdrops, <b>30 designer presets</b> across four collections, custom HSL sliders, and over <b>1,900 Google Fonts</b> featuring <em>Fredoka</em>.
+      </p>
+    </td>
+  </tr>
+</table>
 
-> [!TIP]
-> **Why Flying Lyrics Just Works:**
-> * 🎯 **97.3% Global Match Rate** across 43 international music markets (2,091 / 2,150 tracks matched).
-> * ⚡ **~1.7s Cold Search Latency** — instant cached loading & sub-2s multi-provider lookups.
-> * 🗾 **99.6% Anime & Asian Music Accuracy** tested across **1,000 all-time top Japanese & Korean songs** (996 / 1,000 tracks matched across Kanji, Kana, Hangul, Romaji, and dual-language titles).
-> * 🛡️ **3-Tier Safety Net**: Automatic search waterfall (**LRCLIB** $\to$ **NetEase** $\to$ **KuGou**) so you always get the right track.
+---
+
+<div align="center">
+  <p><sub><b>PRECISION &amp; PERFORMANCE</b></sub></p>
+  <h2>Built for speed. Light on battery.</h2>
+</div>
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img width="100%" src="assets/readme/editor.png" alt="Synced Lyrics Editor and Multi-Provider Search" />
+      <h3>3-Tier Search &amp; Live Editor</h3>
+      <p>
+        Automatic search waterfall across <b>LRCLIB</b>, <b>NetEase</b>, and <b>KuGou</b>, local <code>.lrc</code> / <code>.txt</code> loading, and a built-in <b>Synced Lyrics Editor</b> for instant timestamp fixes.
+      </p>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img width="100%" src="assets/readme/eco.png" alt="Eco Mode, Cloud Sync, and .fly Backup" />
+      <h3>Eco Mode &amp; Portable Sync</h3>
+      <p>
+        100% vanilla web technology with zero framework bloat. <b>Eco Mode</b> caps frame rates and sleeps at <b>0 FPS</b> when paused. Keep settings synced across devices or export a single <code>.fly</code> backup.
+      </p>
+    </td>
+  </tr>
+</table>
+
+---
+
+<div align="center">
+  <p><sub><b>VERIFIED ACCURACY</b></sub></p>
+  <h2>Tested against real charts.</h2>
+  <p>
+    Backed by an open-source automated benchmark suite (<a href="./tools/benchmark"><code>tools/benchmark</code></a>) tested directly against official Spotify Top 50 playlists worldwide.
+  </p>
+</div>
+
+<table width="100%">
+  <tr>
+    <td width="25%" align="center" valign="top">
+      <h1><b>97.3%</b></h1>
+      <sub>Global match rate across 43 international markets (2,091 / 2,150 tracks)</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <h1><b>99.6%</b></h1>
+      <sub>Anime &amp; Asian accuracy across 1,000 top JP &amp; KR tracks</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <h1><b>~1.7s</b></h1>
+      <sub>Cold multi-provider search latency with instant cache hits</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <h1><b>0 FPS</b></h1>
+      <sub>Idle GPU redraws when playback is paused in Eco Mode</sub>
+    </td>
+  </tr>
+</table>
+
+<br />
 
 <details>
-<summary><b>🔍 View Full Global & Asian Benchmark Tables (Click to Expand)</b></summary>
+<summary><b>View Full 43-Market &amp; 1,000-Track CJK Benchmark Tables</b></summary>
 
-<br>
+<br />
 
-### 🌍 Global Top 50 Benchmark Results
+### Global Top 50 Benchmark Results
 
 Results from automated test runs across major Spotify Top 50 country charts:
 
@@ -181,7 +246,7 @@ Results from automated test runs across major Spotify Top 50 country charts:
 
 ---
 
-### 🗾 Rigorous CJK Deep Stress-Test (Top 500 Tracks Each)
+### Rigorous CJK Deep Stress-Test (Top 500 Tracks Each)
 
 Non-Latin scripts (Japanese Kanji/Kana, Korean Hangul) often confuse lyric finders due to mixed scripts, romanization, or anime soundtrack tags. We ran a deep **1,000-track stress test** against all-time streaming totals in Japan and South Korea:
 
@@ -192,60 +257,123 @@ Non-Latin scripts (Japanese Kanji/Kana, Korean Hangul) often confuse lyric finde
 | **Total CJK Deep Benchmark** | **99.6%** | **996** | **4** | **0** | **~1,635ms** | **672 / 252 / 72** |
 
 > [!NOTE]
-> **Want to verify the numbers yourself?** The benchmark runner is open-source and included in this repository. Run `npm run benchmark` or `npm run benchmark:cjk` inside [`tools/benchmark`](./tools/benchmark) to execute the test suite live on your machine.
+> **Want to verify the numbers yourself?** Run `npm run benchmark` or `npm run benchmark:cjk` inside [`tools/benchmark`](./tools/benchmark) to execute the suite live on your machine.
 
 </details>
 
 ---
 
-## ❓ Frequently Asked Questions (FAQ)
+<div align="center">
+  <p><sub><b>QUICK START</b></sub></p>
+  <h2>Ready in ten seconds.</h2>
+  <p>
+    <b>1.</b> Install for Chrome, Edge, or Firefox &nbsp;·&nbsp;
+    <b>2.</b> Play any song on <a href="https://open.spotify.com/">Spotify</a> or <a href="https://music.youtube.com/">YouTube Music</a> &nbsp;·&nbsp;
+    <b>3.</b> Click the green <code>♫ FLYING LYRICS</code> button.
+  </p>
+</div>
 
-### 🎵 Does this work with the Spotify desktop app?
-Flying Lyrics attaches to the **Spotify Web Player** ([open.spotify.com](https://open.spotify.com)) and **YouTube Music** ([music.youtube.com](https://music.youtube.com)) inside Chrome, Edge, or Firefox. However, because the floating lyrics window uses native browser Picture-in-Picture, it floats directly on top of **any desktop program, game, Discord, or fullscreen app** on your computer!
-
-### 🪟 How do I make the lyrics window stay on top of my games or apps?
-It stays on top automatically! Modern web browsers give Picture-in-Picture windows system-level priority, meaning the window will naturally sit above all other apps without needing third-party window managers.
-
-### 🎨 Can I customize the fonts and colors?
-Yes! You can:
-* Enable **Chameleon Mode** to have the lyrics window match your playing track's album cover colors automatically.
-* Pick from **30+ designer Galaxy themes** (Cyberpunk, Sunset, Orion, Solar Flare, and more).
-* Choose your favorite font from a catalog of **1,900+ Google Fonts** (featuring *Fredoka* by default).
-
-### ⏱️ What if the lyrics are slightly out of sync?
-Just tap the `-0.5s` or `+0.5s` buttons on the bottom bar of the lyrics window. Flying Lyrics will immediately adjust the timing and remember your custom offset for that specific song every time it plays.
-
-### 🔒 Is Flying Lyrics safe and private?
-**100% yes.** Flying Lyrics is completely open-source, contains zero advertisements, requires no user account, and does not collect or sell any personal data or browsing history.
-
----
-
-## 💡 Tips & Handy Shortcuts
-
-* **Auto-Launch:** Want the floating window to open by itself whenever music starts? Turn on **"Auto-Launch Lyrics"** in the extension settings.
-* **Album Art Only:** Prefer watching just the album art without text? Enable **"Album Cover Mode"** to enjoy the visuals.
-* **Manual Search:** Can't find lyrics for an obscure remix or demo? Click the search icon in the extension popup to search **LRCLIB**, **NetEase**, or **KuGou** manually.
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img width="100%" src="assets/readme/spot-btn.png" alt="Spotify Launcher Button Location" />
+      <br />
+      <sub><b>Spotify Web Player</b> — Bottom-right player bar, beside volume &amp; queue.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img width="100%" src="assets/readme/ytm-btn.png" alt="YouTube Music Launcher Button Location" />
+      <br />
+      <sub><b>YouTube Music</b> — Top-right corner of the page.</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 🙏 Credits & Acknowledgements
+<div align="center">
+  <p><sub><b>TECH SPECS</b></sub></p>
+  <h2>Designed for clarity and privacy.</h2>
+</div>
 
-Flying Lyrics is made possible thanks to these open services and APIs:
+| Specification | Details |
+| :--- | :--- |
+| **Supported Players** | [Spotify Web Player](https://open.spotify.com/) · [YouTube Music](https://music.youtube.com/) |
+| **Browsers** | Chrome, Edge, Chromium-based browsers · Firefox (Skin Mode requires Document PiP / Firefox 151+) |
+| **Window Modes** | Standard (Document PiP) · Skin (Live CSS) · Borderless (Video PiP) · Pop-out Window |
+| **Romanization** | Japanese (Romaji) · Korean (Romaja) · Mandarin Chinese (Pinyin) |
+| **Translations** | 29 languages via Google Translate, MyMemory &amp; NetEase community fallbacks |
+| **Privacy** | 100% open-source · Zero ads · No user account · No personal browsing data sold |
 
-* **[LRCLIB](https://lrclib.net/)** — Free, community-driven synchronized lyrics database.
-* **[NetEase Cloud Music](https://music.163.com/)** — Auxiliary synchronized lyric search & community timestamps.
-* **[KuGou](https://www.kugou.com/)** — Extensive Asian & CJK synchronized lyrics database.
-* **[MyMemory](https://translated.net/)** & **Google Translate** — Multi-language lyric translation waterfall.
-* **[Google Fonts](https://fonts.google.com/)** — Typography engine (featuring *Fredoka*).
+<br />
+
+<details>
+<summary><b>Frequently Asked Questions &amp; Handy Tips</b></summary>
+
+<br />
+
+- **Does this work with the Spotify desktop app?**
+  Flying Lyrics attaches to **Spotify Web Player** and **YouTube Music** inside Chrome, Edge, or Firefox. Because the floating window uses native Picture-in-Picture, it sits directly on top of **any desktop app, game, or Discord window** on your computer.
+- **Which browsers support Skin Mode?**
+  **Standard** and **Skin** modes use Document Picture-in-Picture (supported on Chrome, Edge, Chromium browsers, and Firefox 151+). Older Firefox versions automatically fall back to **Borderless** Video PiP.
+- **How do I make the lyrics window stay on top?**
+  It happens automatically—modern browsers give Picture-in-Picture windows system-level always-on-top priority without third-party window managers.
+- **What if the lyrics are slightly out of sync?**
+  Tap `-0.5s` or `+0.5s` on the floating bar or adjust the offset in the popup. Flying Lyrics saves your adjustment per song automatically.
+- **Handy shortcuts:** Turn on **Auto-Launch Lyrics** in Settings to open the window whenever music starts, enable **Album Cover Mode** for distraction-free artwork, or click **Search** in the popup to query **LRCLIB**, **NetEase**, or **KuGou** manually.
+
+</details>
 
 ---
 
-## 💖 Support the Project
+<div align="center">
+  <p><sub><b>ACKNOWLEDGEMENTS</b></sub></p>
+  <h2>Powered by open communities.</h2>
+  <p>
+    Flying Lyrics is made possible thanks to these open lyric databases, translation engines, and typography services.
+  </p>
+</div>
 
-Made with 💖 by **Kaleksanan Bagus**
-
-If you enjoy Flying Lyrics, consider buying me a coffee ☕ to support development:
-* [Saweria](https://saweria.co/curlyzed)
-* [Ko-fi](https://ko-fi.com/curlyzed)
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <b><a href="https://lrclib.net/">LRCLIB</a></b><br />
+      <sub>Free, community-driven synchronized lyrics database.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <b><a href="https://music.163.com/">NetEase Cloud Music</a></b><br />
+      <sub>Auxiliary synchronized lyric search &amp; community timestamps.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b><a href="https://www.kugou.com/">KuGou</a></b><br />
+      <sub>Extensive Asian &amp; CJK synchronized lyrics database.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <b><a href="https://translated.net/">MyMemory</a> &amp; Google Translate</b><br />
+      <sub>Multi-language lyric translation waterfall &amp; romanization fallback.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top">
+      <b><a href="https://fonts.google.com/">Google Fonts</a></b> — <sub>1,900+ typefaces powering customizable floating lyrics (featuring <em>Fredoka</em> by default).</sub>
+    </td>
+  </tr>
+</table>
 
 ---
+
+<div align="center">
+  <h3>Support the Project</h3>
+  <p>
+    Made with 💖 by <a href="https://kaleksananbagus.com/"><b>Kaleksanan Bagus</b></a><br />
+    If Flying Lyrics makes your music better, consider buying me a coffee ☕
+  </p>
+  <p>
+    <a href="https://saweria.co/curlyzed"><b>Saweria ↗</b></a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="https://ko-fi.com/curlyzed"><b>Ko-fi ↗</b></a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="https://flyinglyrics.kaleksananbagus.com/"><b>Website ↗</b></a>
+  </p>
+</div>
