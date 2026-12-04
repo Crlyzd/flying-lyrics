@@ -179,12 +179,12 @@ When the user requests creating release notes:
 1. **Artifact Destination Only**: **NEVER** write release notes in the project source folder (`src/`, root, `CHANGELOG.md`). **ALWAYS** write into a dedicated markdown artifact in `<appDataDir>\brain\<conversation-id>/release_notes_v<version>.md`.
 2. **Formatting Prohibitions & Delta-Only Scope**:
    - **NEVER use `>` blockquotes** under any circumstances.
-   - **NEVER include download links** (no store links, repository download links, etc.).
+   - **Mandatory Browser Webstore Download Links**: **ALWAYS** include download links for all supported browser webstores (Chrome Web Store, Microsoft Edge Add-ons, and Firefox Add-ons) using the verified store URLs in `README.md`.
    - **Deduplication (Delta-Only)**: Inspect git history since the previous release tag (`git log <prev_tag>..HEAD --oneline`) and never include changes already covered in previous release notes or changelogs.
 3. **Dual-Audience Tone**:
    - **Summary**: Write for casual / non-pro users using engaging README-style bullet points with feature icons (`🎵`, `✨`, `⚡`, etc.) highlighting everyday benefits in plain language (no internal file names or engineering jargon).
    - **Target & Detailed Changes**: Use strictly professional, objective technical language with **zero emojis** and no hype. More technical depth is preferred (internal APIs, state handling, DOM/injection mechanics, performance).
-4. **Mandatory 4-Part Format Template**:
+4. **Mandatory Format Template**:
    ```markdown
    # [Project] vX.Y.Z Release Notes
 
@@ -193,6 +193,11 @@ When the user requests creating release notes:
 
    ## Summary
    [Casual/non-pro README-style overview with bullet points and feature icons]
+
+   ## Download
+   - [Chrome Web Store](https://chromewebstore.google.com/detail/ehjobcjhlmgmpaikciicipmlpknipikd)
+   - [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/flying-lyrics-romanize-/ipcakmeelnooilncnjinnfjcodejbcoa)
+   - [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/flying-lyrics/)
 
    ## Detailed Changes
    - [What changed and why it was made]
