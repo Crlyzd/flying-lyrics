@@ -158,9 +158,8 @@
   <p>
     Backed by an open-source automated benchmark suite (<a href="./tools/benchmark"><code>tools/benchmark</code></a>) tested directly against official Spotify Top 50 playlists worldwide.
   </p>
-</div>
 
-<table width="100%">
+<table>
   <tr>
     <td width="25%" align="center" valign="top">
       <h1><b>97.3%</b></h1>
@@ -180,6 +179,7 @@
     </td>
   </tr>
 </table>
+</div>
 
 <br />
 
@@ -331,35 +331,14 @@ Non-Latin scripts (Japanese Kanji/Kana, Korean Hangul) often confuse lyric finde
   <p>
     Flying Lyrics is made possible thanks to these open lyric databases, translation engines, and typography services.
   </p>
+  <p>
+    <b><a href="https://lrclib.net/">LRCLIB</a></b> — Free, community-driven synchronized lyrics database.<br />
+    <b><a href="https://music.163.com/">NetEase Cloud Music</a></b> — Auxiliary synchronized lyric search &amp; community timestamps.<br />
+    <b><a href="https://www.kugou.com/">KuGou</a></b> — Extensive Asian &amp; CJK synchronized lyrics database.<br />
+    <b><a href="https://translated.net/">MyMemory</a> &amp; Google Translate</b> — Multi-language lyric translation waterfall &amp; romanization fallback.<br />
+    <b><a href="https://fonts.google.com/">Google Fonts</a></b> — 1,900+ typefaces powering customizable floating lyrics (featuring <em>Fredoka</em> by default).
+  </p>
 </div>
-
-<table width="100%">
-  <tr>
-    <td width="50%" valign="top">
-      <b><a href="https://lrclib.net/">LRCLIB</a></b><br />
-      <sub>Free, community-driven synchronized lyrics database.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <b><a href="https://music.163.com/">NetEase Cloud Music</a></b><br />
-      <sub>Auxiliary synchronized lyric search &amp; community timestamps.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <b><a href="https://www.kugou.com/">KuGou</a></b><br />
-      <sub>Extensive Asian &amp; CJK synchronized lyrics database.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <b><a href="https://translated.net/">MyMemory</a> &amp; Google Translate</b><br />
-      <sub>Multi-language lyric translation waterfall &amp; romanization fallback.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center" valign="top">
-      <b><a href="https://fonts.google.com/">Google Fonts</a></b> — <sub>1,900+ typefaces powering customizable floating lyrics (featuring <em>Fredoka</em> by default).</sub>
-    </td>
-  </tr>
-</table>
 
 ---
 
