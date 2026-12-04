@@ -88,18 +88,20 @@
     };
 
     /**
-     * Extracts optional `@name` and `@preview` metadata comments from a .css skin header.
+     * Extracts optional `@name`, `@author`, and `@preview` metadata comments from a .css skin header.
      *
      * @param {string} rawCss
-     * @returns {{ name: string, preview: string }}
+     * @returns {{ name: string, author: string, preview: string }}
      */
     fl.parseSkinCssMetadata = function (rawCss) {
-        if (typeof rawCss !== 'string') return { name: '', preview: '' };
+        if (typeof rawCss !== 'string') return { name: '', author: '', preview: '' };
         const nameMatch = rawCss.match(/\/\*\s*@name:\s*([^*\n\r]{1,48})\s*\*\//i);
+        const authorMatch = rawCss.match(/\/\*\s*@author:\s*([^*\n\r]{1,48})\s*\*\//i);
         const previewMatch = rawCss.match(/\/\*\s*@preview:\s*(data:image\/(?:jpeg|png|webp|svg\+xml);base64,[a-z0-9+/=]+)\s*\*\//i);
         const preview = previewMatch && previewMatch[1].length <= 65536 ? previewMatch[1] : '';
         return {
             name: nameMatch ? nameMatch[1].trim() : '',
+            author: authorMatch ? authorMatch[1].trim() : '',
             preview
         };
     };
