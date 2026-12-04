@@ -185,12 +185,12 @@ body.fl-skin-root {
 .fl-lyrics-viewport {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
     padding: 14px 10px;
     border-radius: 8px;
     border: 1px solid var(--fl-border);
     background: var(--fl-surface);
-    scrollbar-width: thin;
 }
 
 .fl-lyrics-list {

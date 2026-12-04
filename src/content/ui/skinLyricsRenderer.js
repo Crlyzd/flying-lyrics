@@ -48,10 +48,13 @@
     function scrollActiveLine(viewport, activeNode) {
         if (!viewport || !activeNode) return;
         const targetTop = activeNode.offsetTop - (viewport.clientHeight / 2) + (activeNode.offsetHeight / 2);
-        viewport.scrollTo({
-            top: Math.max(0, targetTop),
-            behavior: fl.ecoMode ? 'auto' : 'smooth'
-        });
+        const scrollOpts = { top: Math.max(0, targetTop) };
+        if (fl.fluidScrolling) {
+            scrollOpts.behavior = 'smooth';
+        } else if (fl.ecoMode) {
+            scrollOpts.behavior = 'auto';
+        }
+        viewport.scrollTo(scrollOpts);
     }
 
     fl.resetSkinLyricsCache = function () {
