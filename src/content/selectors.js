@@ -28,6 +28,44 @@
         return cachedMedia;
     };
 
+    const findSpotifyShuffleBtn = () => {
+        const selectors = [
+            '[data-testid="control-button-shuffle"]',
+            '[data-testid="player-controls"] [data-testid*="shuffle" i], footer [data-testid*="shuffle" i]',
+            '[data-testid="player-controls"] button[aria-label*="shuffle" i], footer button[aria-label*="shuffle" i]'
+        ];
+        for (const sel of selectors) {
+            const el = document.querySelector(sel);
+            if (el) return el;
+        }
+        const skipBack = document.querySelector('[data-testid="control-button-skip-back"]');
+        const prev = skipBack?.previousElementSibling;
+        return prev?.tagName === 'BUTTON' ? prev : null;
+    };
+
+    const findSpotifyLikeBtn = () => {
+        const selectors = [
+            '[data-testid="now-playing-widget"] [data-testid="add-button"]',
+            '[data-testid="control-button-heart"]',
+            '[data-testid="add-button"]'
+        ];
+        for (const sel of selectors) {
+            const el = document.querySelector(sel);
+            if (el) return el;
+        }
+        let scope = document.querySelector('[data-testid="cover-art-button"]')?.parentElement;
+        for (let i = 0; i < 4 && scope && !scope.querySelector('[data-testid="control-button-playpause"]'); i++) {
+            const toggle = scope.querySelector('button[aria-checked], button[aria-pressed]');
+            if (toggle) return toggle;
+            const iconBtn = Array.from(scope.querySelectorAll('button')).find(b =>
+                b.dataset.testid !== 'cover-art-button' && !b.querySelector('img') && b.querySelector('svg')
+            );
+            if (iconBtn) return iconBtn;
+            scope = scope.parentElement;
+        }
+        return null;
+    };
+
     // --- PLATFORM ADAPTERS ---
     fl.adapters = {
         spotify: {
@@ -137,11 +175,12 @@
                 return { title, artist, album };
             },
             clickShuffle: () => {
-                document.querySelector('[data-testid="control-button-shuffle"]')?.click();
+                findSpotifyShuffleBtn()?.click();
             },
             getShuffleState: () => {
-                const btn = document.querySelector('[data-testid="control-button-shuffle"]');
-                return btn ? btn.getAttribute('aria-checked') === 'true' : null;
+                const btn = findSpotifyShuffleBtn();
+                if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return null;
+                return btn.getAttribute('aria-checked') === 'true' || btn.getAttribute('aria-pressed') === 'true';
             },
             clickRepeat: () => {
                 document.querySelector('[data-testid="control-button-repeat"]')?.click();
@@ -154,12 +193,20 @@
                 return checked === 'true' ? 'all' : 'off';
             },
             clickLike: () => {
-                const btn = document.querySelector('[data-testid="now-playing-widget"] [data-testid="add-button"], [data-testid="control-button-heart"]');
-                btn?.click();
+                findSpotifyLikeBtn()?.click();
             },
             getLikeState: () => {
-                const btn = document.querySelector('[data-testid="now-playing-widget"] [data-testid="add-button"], [data-testid="control-button-heart"]');
-                return btn ? btn.getAttribute('aria-checked') === 'true' : null;
+                const btn = findSpotifyLikeBtn();
+                if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return null;
+                const checked = btn.getAttribute('aria-checked');
+                const pressed = btn.getAttribute('aria-pressed');
+                if (checked !== null || pressed !== null) {
+                    return checked === 'true' || pressed === 'true';
+                }
+                const label = (btn.getAttribute('aria-label') || '').toLowerCase();
+                if (label.includes('remove') || label.includes('saved')) return true;
+                if (label.includes('add') || label.includes('save')) return false;
+                return false;
             }
         },
         ytmusic: {
