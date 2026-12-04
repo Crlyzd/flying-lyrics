@@ -133,7 +133,33 @@
                 } else if (artistContainer) {
                     artist = artistContainer.textContent.trim();
                 }
-                return { title, artist };
+                const album = navigator.mediaSession?.metadata?.album || '';
+                return { title, artist, album };
+            },
+            clickShuffle: () => {
+                document.querySelector('[data-testid="control-button-shuffle"]')?.click();
+            },
+            getShuffleState: () => {
+                const btn = document.querySelector('[data-testid="control-button-shuffle"]');
+                return btn ? btn.getAttribute('aria-checked') === 'true' : null;
+            },
+            clickRepeat: () => {
+                document.querySelector('[data-testid="control-button-repeat"]')?.click();
+            },
+            getRepeatState: () => {
+                const btn = document.querySelector('[data-testid="control-button-repeat"]');
+                if (!btn) return null;
+                const checked = btn.getAttribute('aria-checked');
+                if (checked === 'mixed') return 'one';
+                return checked === 'true' ? 'all' : 'off';
+            },
+            clickLike: () => {
+                const btn = document.querySelector('[data-testid="now-playing-widget"] [data-testid="add-button"], [data-testid="control-button-heart"]');
+                btn?.click();
+            },
+            getLikeState: () => {
+                const btn = document.querySelector('[data-testid="now-playing-widget"] [data-testid="add-button"], [data-testid="control-button-heart"]');
+                return btn ? btn.getAttribute('aria-checked') === 'true' : null;
             }
         },
         ytmusic: {
@@ -193,7 +219,47 @@
                 } else if (subtitleEl) {
                     artist = subtitleEl.textContent.split('•')[0].trim();
                 }
-                return { title, artist };
+                let album = navigator.mediaSession?.metadata?.album || '';
+                if (!album && subtitleEl) {
+                    const parts = subtitleEl.textContent.split('•').map(s => s.trim()).filter(Boolean);
+                    if (parts.length >= 2) album = parts[1];
+                }
+                return { title, artist, album };
+            },
+            clickShuffle: () => {
+                document.querySelector('ytmusic-player-bar .shuffle')?.click();
+            },
+            getShuffleState: () => {
+                const btn = document.querySelector('ytmusic-player-bar .shuffle');
+                if (!btn) return null;
+                return btn.getAttribute('aria-pressed') === 'true' || btn.classList.contains('active');
+            },
+            clickRepeat: () => {
+                document.querySelector('ytmusic-player-bar .repeat')?.click();
+            },
+            getRepeatState: () => {
+                const bar = document.querySelector('ytmusic-player-bar');
+                const mode = bar?.getAttribute('repeat-mode_');
+                if (mode === 'ONE') return 'one';
+                if (mode === 'ALL') return 'all';
+                if (mode === 'NONE') return 'off';
+                const btn = document.querySelector('ytmusic-player-bar .repeat');
+                if (!btn) return null;
+                const label = (btn.getAttribute('aria-label') || '').toLowerCase();
+                if (label.includes('one')) return 'one';
+                return label.includes('off') ? 'off' : 'all';
+            },
+            clickLike: () => {
+                document.querySelector('ytmusic-player-bar ytmusic-like-button-renderer #button-shape-like button, ytmusic-player-bar ytmusic-like-button-renderer tp-yt-paper-icon-button.like')?.click();
+            },
+            getLikeState: () => {
+                const likeRenderer = document.querySelector('ytmusic-player-bar ytmusic-like-button-renderer');
+                if (likeRenderer) {
+                    const status = likeRenderer.getAttribute('like-status');
+                    if (status) return status === 'LIKE';
+                }
+                const btn = document.querySelector('ytmusic-player-bar ytmusic-like-button-renderer #button-shape-like button');
+                return btn ? btn.getAttribute('aria-pressed') === 'true' : null;
             }
         }
     };

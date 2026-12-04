@@ -40,6 +40,11 @@
     fl.userLineSpacing = fl.defaults.lineSpacing;
     fl.userVerticalAnchor = fl.defaults.verticalAnchor;
     fl.albumCoverMode = fl.defaults.albumCoverMode;
+    fl.skinPreset = fl.defaults.skinPreset;
+    fl.skinCustomOverrides = fl.defaults.skinCustomOverrides;
+    fl.skinFontScale = fl.defaults.skinFontScale;
+    fl.customSkinCss = fl.defaults.customSkinCss;
+    fl.savedCustomSkins = fl.defaults.savedCustomSkins;
     fl.popupBgAnimation = fl.defaults.popupBgAnimation;
     fl.popupColor1 = fl.defaults.popupColor1;
     fl.popupColor2 = fl.defaults.popupColor2;
@@ -115,6 +120,11 @@
         fl.userLineSpacing = items.lineSpacing;
         fl.userVerticalAnchor = items.verticalAnchor;
         fl.albumCoverMode = items.albumCoverMode;
+        fl.skinPreset = items.skinPreset || 'cyberpunk';
+        fl.skinCustomOverrides = items.skinCustomOverrides || fl.defaults.skinCustomOverrides;
+        fl.skinFontScale = typeof items.skinFontScale === 'number' ? items.skinFontScale : 1.0;
+        fl.customSkinCss = items.customSkinCss || '';
+        fl.savedCustomSkins = Array.isArray(items.savedCustomSkins) ? items.savedCustomSkins : [];
         fl.popupBgAnimation = items.popupBgAnimation;
         fl.popupColor1 = items.popupColor1;
         fl.popupColor2 = items.popupColor2;

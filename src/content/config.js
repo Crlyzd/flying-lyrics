@@ -75,6 +75,19 @@ window.FLYING_LYRICS.defaults = {
     pipMode: 'document',
     lastPipWidth: 200,
     lastPipHeight: 250,
+
+    // Skin Mode Settings
+    skinPreset: 'cyberpunk',
+    skinCustomOverrides: {
+        enabled: false,
+        bg: '',
+        accent: '',
+        lyricActive: '',
+        lyricInactive: ''
+    },
+    skinFontScale: 1.0,
+    customSkinCss: '',
+    savedCustomSkins: [],
     
     // Popup Visuals Settings
     popupBgAnimation: false,

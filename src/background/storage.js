@@ -33,7 +33,10 @@
             'galaxyMode',
             'fluidScrolling',
             'ecoMode',
-            'themeAccent'
+            'themeAccent',
+            'skinPreset',
+            'skinCustomOverrides',
+            'skinFontScale'
         ]),
 
         get(keys, callback) {
