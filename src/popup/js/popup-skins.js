@@ -47,6 +47,26 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         }, 800);
     }
 
+    function createGalleryGroup(label) {
+        const group = document.createElement('div');
+        group.className = 'skin-gallery-group';
+        const heading = document.createElement('span');
+        heading.className = 'skin-gallery-group-label';
+        heading.textContent = label;
+        group.appendChild(heading);
+        return group;
+    }
+
+    function sortSavedSkinsAlphabetically(skins) {
+        return [...skins].sort((a, b) =>
+            (a?.name || 'Saved Skin').localeCompare(
+                b?.name || 'Saved Skin',
+                undefined,
+                { sensitivity: 'base', numeric: true }
+            )
+        );
+    }
+
     window.FLYING_LYRICS.popup.initSkinsUI = function (initialItems) {
         const popup = window.FLYING_LYRICS.popup;
         const el = popup.el;
@@ -57,6 +77,37 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         let savedSkins = Array.isArray(initialItems.savedCustomSkins) ? [...initialItems.savedCustomSkins] : [];
         let customCss = initialItems.customSkinCss || '';
         let activeBannerData = '';
+        let installedBannerObserver = null;
+        let searchQuery = '';
+
+        function matchesSkinQuery(query, ...fields) {
+            const needle = (query || '').trim().toLowerCase();
+            if (!needle) return true;
+            return fields.some(val => (val || '').toLowerCase().includes(needle));
+        }
+
+        function resetInstalledBannerObserver() {
+            if (installedBannerObserver) {
+                installedBannerObserver.disconnect();
+                installedBannerObserver = null;
+            }
+            if (typeof IntersectionObserver !== 'function' || !el.skinGalleryInstalled) return;
+            installedBannerObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const banner = entry.target.dataset.banner;
+                    if (banner) {
+                        entry.target.style.backgroundImage = `url("${banner}")`;
+                        delete entry.target.dataset.banner;
+                    }
+                    obs.unobserve(entry.target);
+                });
+            }, {
+                root: el.skinGalleryInstalled,
+                rootMargin: '120px 0px',
+                threshold: 0.01
+            });
+        }
 
         function showWarn(warnings) {
             if (!el.skinSanitizerWarn) return;
@@ -73,7 +124,11 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             const tile = document.createElement('button');
             tile.type = 'button';
             tile.className = `skin-banner-tile${opts.active ? ' active' : ''}`;
-            if (opts.bgImage) tile.style.backgroundImage = `url("${opts.bgImage}")`;
+            if (opts.bgImage?.startsWith('https://') && typeof IntersectionObserver === 'function') {
+                tile.dataset.banner = opts.bgImage;
+            } else if (opts.bgImage) {
+                tile.style.backgroundImage = `url("${opts.bgImage}")`;
+            }
             if (opts.dashed) tile.style.borderStyle = 'dashed';
 
             const scrim = document.createElement('div');
@@ -115,65 +170,51 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             return tile;
         }
 
-        function renderInstalledGallery() {
-            if (!el.skinGalleryInstalled) return;
-            el.skinGalleryInstalled.replaceChildren();
+        function selectSavedSkin(slot) {
+            activePreset = 'custom';
+            customCss = slot.css || '';
+            if (!slot.sourceUrl) {
+                activeBannerData = slot.preview || '';
+                if (el.skinCustomName) el.skinCustomName.value = slot.name || 'My Custom Skin';
+                if (el.skinCssInput) el.skinCssInput.value = customCss;
+            }
+            popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: customCss });
+            renderInstalledGallery();
+            updateDrawerVisibility();
+        }
 
-            (popup.SKIN_PRESETS || []).forEach(preset => {
-                el.skinGalleryInstalled.appendChild(createTile({
-                    name: preset.name,
-                    sub: preset.sub,
-                    bgImage: preset.asset,
-                    active: activePreset === preset.id,
-                    onSelect: () => {
-                        activePreset = preset.id;
-                        popup.saveAndNotify({ skinPreset: preset.id });
-                        renderInstalledGallery();
-                        updateDrawerVisibility();
-                    }
-                }));
+        function deleteSavedSkin(slot) {
+            const wasActive = activePreset === 'custom' && customCss === slot.css;
+            savedSkins = savedSkins.filter(s => s.id !== slot.id);
+            if (!wasActive) {
+                popup.saveAndNotify({ savedCustomSkins: savedSkins });
+            } else {
+                activePreset = 'cyberpunk';
+                customCss = '';
+                if (!slot.sourceUrl) {
+                    activeBannerData = '';
+                    if (el.skinCssInput) el.skinCssInput.value = '';
+                    if (el.skinCustomName) el.skinCustomName.value = '';
+                }
+                popup.saveAndNotify({ savedCustomSkins: savedSkins, skinPreset: 'cyberpunk', customSkinCss: '' });
+            }
+            renderInstalledGallery();
+            updateDrawerVisibility();
+        }
+
+        function buildSavedSkinTile(slot) {
+            return createTile({
+                name: slot.name || 'Saved Skin',
+                sub: slot.author ? `by ${slot.author}` : (slot.sourceUrl ? 'Community Skin' : 'Custom Skin'),
+                bgImage: slot.preview || '',
+                active: activePreset === 'custom' && customCss === slot.css,
+                onSelect: () => selectSavedSkin(slot),
+                onDelete: () => deleteSavedSkin(slot)
             });
+        }
 
-            savedSkins.forEach(slot => {
-                el.skinGalleryInstalled.appendChild(createTile({
-                    name: slot.name || 'Saved Skin',
-                    sub: slot.author ? `by ${slot.author}` : (slot.sourceUrl ? 'Community Skin' : 'Custom Skin'),
-                    bgImage: slot.preview || '',
-                    active: activePreset === 'custom' && customCss === slot.css,
-                    onSelect: () => {
-                        activePreset = 'custom';
-                        customCss = slot.css || '';
-                        if (!slot.sourceUrl) {
-                            activeBannerData = slot.preview || '';
-                            if (el.skinCustomName) el.skinCustomName.value = slot.name || 'My Custom Skin';
-                            if (el.skinCssInput) el.skinCssInput.value = customCss;
-                        }
-                        popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: customCss });
-                        renderInstalledGallery();
-                        updateDrawerVisibility();
-                    },
-                    onDelete: () => {
-                        const wasActive = activePreset === 'custom' && customCss === slot.css;
-                        savedSkins = savedSkins.filter(s => s.id !== slot.id);
-                        if (wasActive) {
-                            activePreset = 'cyberpunk';
-                            customCss = '';
-                            if (!slot.sourceUrl) {
-                                activeBannerData = '';
-                                if (el.skinCssInput) el.skinCssInput.value = '';
-                                if (el.skinCustomName) el.skinCustomName.value = '';
-                            }
-                            popup.saveAndNotify({ savedCustomSkins: savedSkins, skinPreset: 'cyberpunk', customSkinCss: '' });
-                        } else {
-                            popup.saveAndNotify({ savedCustomSkins: savedSkins });
-                        }
-                        renderInstalledGallery();
-                        updateDrawerVisibility();
-                    }
-                }));
-            });
-
-            el.skinGalleryInstalled.appendChild(createTile({
+        function buildCustomCssTile() {
+            return createTile({
                 name: '+ Custom CSS Skin',
                 sub: 'Paste .css & upload banner',
                 badge: '.css',
@@ -181,15 +222,66 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 dashed: true,
                 active: activePreset === 'custom' && !savedSkins.some(s => s.css === customCss),
                 onSelect: () => {
-                    if (isDownloadedSkinActive()) {
-                        customCss = el.skinCssInput?.value || '';
-                    }
+                    if (isDownloadedSkinActive()) customCss = el.skinCssInput?.value || '';
                     activePreset = 'custom';
                     popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: customCss });
                     renderInstalledGallery();
                     updateDrawerVisibility();
                 }
-            }));
+            });
+        }
+
+        function renderInstalledGallery() {
+            if (!el.skinGalleryInstalled) return;
+            el.skinGalleryInstalled.replaceChildren();
+            resetInstalledBannerObserver();
+
+            const matchedPresets = (popup.SKIN_PRESETS || []).filter(p => matchesSkinQuery(searchQuery, p.name, p.sub));
+            if (matchedPresets.length > 0) {
+                const presetsGroup = createGalleryGroup('Presets');
+                matchedPresets.forEach(preset => {
+                    presetsGroup.appendChild(createTile({
+                        name: preset.name,
+                        sub: preset.sub,
+                        bgImage: preset.asset,
+                        active: activePreset === preset.id,
+                        onSelect: () => {
+                            activePreset = preset.id;
+                            popup.saveAndNotify({ skinPreset: preset.id });
+                            renderInstalledGallery();
+                            updateDrawerVisibility();
+                        }
+                    }));
+                });
+                el.skinGalleryInstalled.appendChild(presetsGroup);
+            }
+
+            const matchedSaved = sortSavedSkinsAlphabetically(savedSkins)
+                .filter(slot => matchesSkinQuery(searchQuery, slot.name, slot.author));
+            if (matchedSaved.length > 0) {
+                const savedGroup = createGalleryGroup('Installed & Custom');
+                matchedSaved.forEach(slot => {
+                    const tile = buildSavedSkinTile(slot);
+                    savedGroup.appendChild(tile);
+                    if (installedBannerObserver && tile.dataset.banner) {
+                        installedBannerObserver.observe(tile);
+                    }
+                });
+                el.skinGalleryInstalled.appendChild(savedGroup);
+            }
+
+            if (searchQuery.trim() && matchedPresets.length === 0 && matchedSaved.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'skin-banner-sub';
+                empty.style.padding = '8px 4px';
+                empty.textContent = `No installed skins matching "${searchQuery.trim()}"`;
+                el.skinGalleryInstalled.appendChild(empty);
+                return;
+            }
+
+            if (!searchQuery.trim()) {
+                el.skinGalleryInstalled.appendChild(buildCustomCssTile());
+            }
         }
 
         function isDownloadedSkinActive() {
@@ -227,6 +319,58 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             getSavedSkins: () => savedSkins
         });
         community.bindEvents();
+
+        function applySearchQuery(query) {
+            searchQuery = query || '';
+            if (el.skinGallerySearchClear) {
+                el.skinGallerySearchClear.classList.toggle('hidden', !searchQuery);
+            }
+            renderInstalledGallery();
+            community.setSearchQuery(searchQuery);
+        }
+
+        function setSearchOpen(open) {
+            el.skinGallerySearchRow?.classList.toggle('hidden', !open);
+            el.skinGallerySearchBtn?.classList.toggle('active', open);
+            if (open) {
+                el.skinGallerySearchInput?.focus();
+            } else {
+                if (el.skinGallerySearchInput) el.skinGallerySearchInput.value = '';
+                applySearchQuery('');
+            }
+        }
+
+        if (el.skinGallerySearchBtn && el.skinGallerySearchRow) {
+            el.skinGallerySearchBtn.addEventListener('click', () => {
+                const isHidden = el.skinGallerySearchRow.classList.contains('hidden');
+                setSearchOpen(isHidden);
+            });
+        }
+
+        if (el.skinGallerySearchInput) {
+            el.skinGallerySearchInput.addEventListener('input', (e) => {
+                applySearchQuery(e.target.value);
+            });
+            el.skinGallerySearchInput.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                if (el.skinGallerySearchInput.value) {
+                    el.skinGallerySearchInput.value = '';
+                    applySearchQuery('');
+                } else {
+                    setSearchOpen(false);
+                }
+            });
+        }
+
+        if (el.skinGallerySearchClear) {
+            el.skinGallerySearchClear.addEventListener('click', () => {
+                if (el.skinGallerySearchInput) {
+                    el.skinGallerySearchInput.value = '';
+                    el.skinGallerySearchInput.focus();
+                }
+                applySearchQuery('');
+            });
+        }
 
         if (el.skinGalleryInstalledBtn && el.skinGalleryCommunityBtn) {
             const switchGallery = (tab) => {

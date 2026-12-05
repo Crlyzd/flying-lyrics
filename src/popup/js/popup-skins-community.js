@@ -20,11 +20,34 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         }
     }
 
+    function sortEntriesAlphabetically(entries) {
+        return [...entries].sort((a, b) =>
+            (a?.name || 'Community Skin').localeCompare(
+                b?.name || 'Community Skin',
+                undefined,
+                { sensitivity: 'base', numeric: true }
+            )
+        );
+    }
+
+    function filterEntriesByQuery(entries, query) {
+        const needle = (query || '').trim().toLowerCase();
+        if (!needle) return entries;
+        return entries.filter(entry =>
+            (entry?.name || '').toLowerCase().includes(needle) ||
+            (entry?.author || '').toLowerCase().includes(needle)
+        );
+    }
+
     function buildCommunityTile(entry, isInstalled, allowedHosts, onInstall) {
         const tile = document.createElement('div');
         tile.className = 'skin-banner-tile';
         if (entry.banner && isAllowedUrl(entry.banner, allowedHosts)) {
-            tile.style.backgroundImage = `url("${entry.banner}")`;
+            if (typeof IntersectionObserver === 'function') {
+                tile.dataset.banner = entry.banner;
+            } else {
+                tile.style.backgroundImage = `url("${entry.banner}")`;
+            }
         }
 
         const scrim = document.createElement('div');
@@ -60,6 +83,32 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         const sanitize = window.FLYING_LYRICS.sanitizeSkinCss;
         const parseMeta = window.FLYING_LYRICS.parseSkinCssMetadata;
         const allowedHosts = popup.ALLOWED_SKIN_URL_HOSTS || ['crlyzd.github.io', 'raw.githubusercontent.com', 'gist.githubusercontent.com'];
+        let bannerObserver = null;
+        let currentEntries = [];
+        let searchQuery = '';
+
+        function resetBannerObserver() {
+            if (bannerObserver) {
+                bannerObserver.disconnect();
+                bannerObserver = null;
+            }
+            if (typeof IntersectionObserver !== 'function' || !el.skinCommunityList) return;
+            bannerObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const banner = entry.target.dataset.banner;
+                    if (banner) {
+                        entry.target.style.backgroundImage = `url("${banner}")`;
+                        delete entry.target.dataset.banner;
+                    }
+                    obs.unobserve(entry.target);
+                });
+            }, {
+                root: el.skinCommunityList,
+                rootMargin: '120px 0px',
+                threshold: 0.01
+            });
+        }
 
         function setStatus(msg) {
             if (el.skinCommunityStatus) el.skinCommunityStatus.textContent = msg;
@@ -101,18 +150,28 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             }
         }
 
+        function renderEmptyMessage(text) {
+            const empty = document.createElement('div');
+            empty.className = 'skin-banner-sub';
+            empty.style.padding = '8px 4px';
+            empty.textContent = text;
+            el.skinCommunityList.appendChild(empty);
+        }
+
         function renderList(entries) {
             if (!el.skinCommunityList) return;
             el.skinCommunityList.replaceChildren();
+            resetBannerObserver();
             if (!Array.isArray(entries) || entries.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'skin-banner-sub';
-                empty.style.padding = '8px 4px';
-                empty.textContent = 'No community skins published yet. Paste a raw GitHub / Gist .css URL above!';
-                el.skinCommunityList.appendChild(empty);
+                renderEmptyMessage('No community skins published yet. Paste a raw GitHub / Gist .css URL above!');
                 return;
             }
-            entries.forEach(entry => {
+            const filtered = filterEntriesByQuery(entries, searchQuery);
+            if (filtered.length === 0) {
+                renderEmptyMessage(`No community skins matching "${searchQuery.trim()}"`);
+                return;
+            }
+            sortEntriesAlphabetically(filtered).forEach(entry => {
                 if (!entry?.cssUrl || !isAllowedUrl(entry.cssUrl, allowedHosts)) return;
                 const installed = ctx.getSavedSkins().some(s => s.id === entry.id || s.sourceUrl === entry.cssUrl);
                 const tile = buildCommunityTile(entry, installed, allowedHosts, async (item, btn) => {
@@ -128,6 +187,9 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                     }
                 });
                 el.skinCommunityList.appendChild(tile);
+                if (bannerObserver && tile.dataset.banner) {
+                    bannerObserver.observe(tile);
+                }
             });
         }
 
@@ -136,7 +198,8 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             chrome.storage.local.get({ communitySkinsCache: null }, async ({ communitySkinsCache }) => {
                 const now = Date.now();
                 if (!forceRefresh && communitySkinsCache && (now - communitySkinsCache.ts < CACHE_TTL_MS)) {
-                    renderList(communitySkinsCache.items);
+                    currentEntries = communitySkinsCache.items || [];
+                    renderList(currentEntries);
                     setStatus('Hosted free on GitHub Pages');
                     return;
                 }
@@ -145,14 +208,21 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const data = await res.json();
                     const items = Array.isArray(data) ? data : (Array.isArray(data?.skins) ? data.skins : []);
+                    currentEntries = items;
                     chrome.storage.local.set({ communitySkinsCache: { ts: now, items } });
-                    renderList(items);
+                    renderList(currentEntries);
                     setStatus('Hosted free on GitHub Pages');
                 } catch {
-                    renderList(communitySkinsCache?.items || []);
+                    currentEntries = communitySkinsCache?.items || [];
+                    renderList(currentEntries);
                     setStatus('Offline or index not published yet');
                 }
             });
+        }
+
+        function setSearchQuery(query) {
+            searchQuery = query || '';
+            renderList(currentEntries);
         }
 
         function bindEvents() {
@@ -161,12 +231,23 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             }
             if (el.skinUrlFetchBtn && el.skinUrlInput) {
                 el.skinUrlFetchBtn.addEventListener('click', async () => {
+                    el.skinUrlFetchBtn.disabled = true;
                     const ok = await installFromCssUrl(el.skinUrlInput.value);
-                    if (ok) el.skinUrlInput.value = '';
+                    el.skinUrlFetchBtn.disabled = false;
+                    if (ok) {
+                        el.skinUrlInput.value = '';
+                        if (el.skinSanitizerWarn) {
+                            el.skinSanitizerWarn.textContent = '';
+                            el.skinSanitizerWarn.classList.remove('visible');
+                        }
+                    } else if (el.skinSanitizerWarn && el.skinCommunityStatus?.textContent) {
+                        el.skinSanitizerWarn.textContent = el.skinCommunityStatus.textContent;
+                        el.skinSanitizerWarn.classList.add('visible');
+                    }
                 });
             }
         }
 
-        return { loadIndex, bindEvents };
+        return { loadIndex, bindEvents, setSearchQuery };
     };
 })();

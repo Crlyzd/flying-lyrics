@@ -416,19 +416,28 @@
                         <div class="control-group">
                             <div class="skin-gallery-header">
                                 <label>Skin Gallery</label>
-                                <div class="skin-gallery-tabs">
-                                    <button type="button" class="skin-gallery-tab-btn active" id="skin-gal-installed-btn">Installed</button>
-                                    <button type="button" class="skin-gallery-tab-btn" id="skin-gal-community-btn">Community</button>
+                                <div class="skin-gallery-header-actions">
+                                    <button type="button" class="skin-gallery-search-btn" id="skin-gal-search-btn" title="Search skins" aria-label="Search skins">
+                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="11" cy="11" r="7"></circle>
+                                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                        </svg>
+                                    </button>
+                                    <div class="skin-gallery-tabs">
+                                        <button type="button" class="skin-gallery-tab-btn active" id="skin-gal-installed-btn">Installed</button>
+                                        <button type="button" class="skin-gallery-tab-btn" id="skin-gal-community-btn">Community</button>
+                                    </div>
                                 </div>
+                            </div>
+
+                            <div class="skin-gallery-search-row hidden" id="skin-gallery-search-row">
+                                <input type="text" class="search-input" id="skin-gallery-search-input" placeholder="Search skins by name or author...">
+                                <button type="button" class="skin-gallery-search-clear hidden" id="skin-gallery-search-clear" title="Clear search" aria-label="Clear search">✕</button>
                             </div>
 
                             <div class="skin-preset-island" id="skin-gallery-installed"></div>
 
                             <div class="skin-community-pane hidden" id="skin-gallery-community">
-                                <div class="skin-comm-url-row">
-                                    <input type="text" class="search-input" id="skin-url-input" placeholder="Raw GitHub / Gist .css URL...">
-                                    <button type="button" class="search-btn" id="skin-url-fetch-btn">Fetch</button>
-                                </div>
                                 <div class="skin-preset-island" id="skin-community-list"></div>
                                 <div class="skin-comm-footer">
                                     <span id="skin-community-status">Hosted free on GitHub Pages</span>
@@ -439,6 +448,10 @@
 
                         <!-- Custom CSS Skin Editor -->
                         <div class="control-group skin-custom-drawer hidden" id="skin-custom-drawer">
+                            <div class="skin-comm-url-row">
+                                <input type="text" class="search-input" id="skin-url-input" placeholder="Import raw GitHub / Gist .css URL...">
+                                <button type="button" class="search-btn" id="skin-url-fetch-btn">Fetch</button>
+                            </div>
                             <div class="skin-custom-top-row">
                                 <input type="text" class="search-input" id="skin-custom-name" placeholder="Skin name..." value="My Custom Skin">
                                 <label class="skin-banner-upload-label">
