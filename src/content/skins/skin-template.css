@@ -13,11 +13,13 @@
        .fl-track-artist, .fl-track-album, .fl-btn-like,
        .fl-lyrics-viewport, .fl-lyrics-list, .fl-lyric-line,
        .fl-lyric-line.is-past, .fl-lyric-line.is-active, .fl-lyric-line.is-future,
+       .fl-lyric-line.is-waiting-quote,
        .fl-lyric-romaji, .fl-lyric-text, .fl-lyric-trans,
        .fl-controls-deck, .fl-progress-row, .fl-seeker-track, .fl-seeker-fill,
        .fl-utility-row, .fl-controls-row,
        .fl-btn-font-dec, .fl-btn-font-inc, .fl-btn-mute, .fl-btn-cc,
        .fl-btn-shuffle, .fl-btn-prev, .fl-btn-play, .fl-btn-next, .fl-btn-repeat
+       (.fl-lyric-line.is-waiting-quote appears on the active quote line when no track is playing)
        (.fl-cover-art.is-empty is active when no track/cover is loaded; override background /
         background-image + opacity: 1 + @keyframes on .fl-cover-art.is-empty to customize or animate it,
         or use .fl-track-card::before under body[data-fl-state="waiting"] since <img> ignores ::before/::after)

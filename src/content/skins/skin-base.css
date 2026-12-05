@@ -222,6 +222,10 @@ body.fl-skin-root {
     font-weight: 700;
 }
 
+:where(.fl-lyric-line.is-waiting-quote) {
+    animation: fl-waiting-fade 0.35s ease;
+}
+
 .fl-lyric-romaji {
     font-size: calc(11px * var(--fl-font-scale));
     font-style: italic;
@@ -427,6 +431,10 @@ body[data-fl-eco="true"] *::after {
     transition-duration: 0.01ms !important;
 }
 
+body[data-fl-eco="true"] .fl-lyric-line.is-waiting-quote {
+    animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -438,4 +446,9 @@ body[data-fl-eco="true"] *::after {
 
 @keyframes fl-spin {
     to { transform: rotate(360deg); }
+}
+
+@keyframes fl-waiting-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

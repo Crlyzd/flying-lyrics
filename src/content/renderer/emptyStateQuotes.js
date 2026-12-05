@@ -83,6 +83,15 @@
         return item.text;
     };
 
+    fl.EMPTY_STATE_CYCLE_MS = 30000;
+
+    fl.getWaitingStateQuote = function (nowMs) {
+        const totalMs = Number.isFinite(nowMs) ? nowMs : performance.now();
+        const quotesCount = EMPTY_STATE_TEXTS.length || 30;
+        const index = Math.floor(totalMs / fl.EMPTY_STATE_CYCLE_MS) % quotesCount;
+        return { index, text: fl.getResolvedText(index) };
+    };
+
     fl.EMPTY_STATE_TEXTS = EMPTY_STATE_TEXTS;
 
 })();

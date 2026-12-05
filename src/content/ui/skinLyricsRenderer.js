@@ -5,21 +5,24 @@
     let lastActiveIndex = -1;
     let lastShowTranslation = null;
 
-    function computeSignature(lines) {
-        if (!Array.isArray(lines) || lines.length === 0) return 'empty';
+    function computeSignature(lines, isWaitingState) {
+        const mode = isWaitingState ? 'w' : 'l';
+        if (!Array.isArray(lines) || lines.length === 0) return `${mode}|empty`;
         const first = lines[0];
         const last = lines[lines.length - 1];
-        return `${lines.length}|${first?.text}|${first?.romaji}|${first?.translation}|${last?.text}|${last?.translation}`;
+        return `${mode}|${lines.length}|${first?.text}|${first?.romaji}|${first?.translation}|${last?.text}|${last?.translation}`;
     }
 
-    function buildLineNode(doc, line, idx) {
+    function buildLineNode(doc, line, idx, isWaitingState) {
         const row = doc.createElement('div');
-        row.className = 'fl-lyric-line is-future';
+        row.className = line.isWaitingQuote
+            ? 'fl-lyric-line is-future is-waiting-quote'
+            : 'fl-lyric-line is-future';
         row.dataset.index = String(idx);
 
         const romajiEl = doc.createElement('div');
         romajiEl.className = 'fl-lyric-romaji';
-        romajiEl.textContent = line.romaji || '';
+        romajiEl.textContent = isWaitingState ? '' : (line.romaji || '');
 
         const textEl = doc.createElement('div');
         textEl.className = 'fl-lyric-text';
@@ -27,7 +30,7 @@
 
         const transEl = doc.createElement('div');
         transEl.className = 'fl-lyric-trans';
-        if (fl.showTranslation && line.translation) {
+        if (!isWaitingState && fl.showTranslation && line.translation) {
             transEl.textContent = `(${line.translation})`;
         }
 
@@ -72,14 +75,19 @@
         const viewport = fl._els?.skinLyricsViewport || doc.getElementById('skin-lyrics-viewport');
         if (!listEl) return;
 
-        const lines = fl.lyricLines || [];
-        const sig = computeSignature(lines);
+        const waitingQuote = isWaitingState && typeof fl.getWaitingStateQuote === 'function'
+            ? fl.getWaitingStateQuote().text
+            : 'Waiting for music...';
+        const lines = isWaitingState
+            ? [{ time: 0, text: waitingQuote, romaji: '', translation: '', isWaitingQuote: true }]
+            : (fl.lyricLines || []);
+        const sig = computeSignature(lines, isWaitingState);
         const needsRebuild = forceRebuild || sig !== lastLinesSignature || lastShowTranslation !== fl.showTranslation;
 
         if (needsRebuild) {
             const frag = doc.createDocumentFragment();
             for (let i = 0; i < lines.length; i++) {
-                frag.appendChild(buildLineNode(doc, lines[i], i));
+                frag.appendChild(buildLineNode(doc, lines[i], i, isWaitingState));
             }
             listEl.replaceChildren(frag);
             lastLinesSignature = sig;

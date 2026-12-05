@@ -6,7 +6,7 @@
     // ─────────────────────────────────────────────────────────────────────────────
 
     fl.drawWaitingState = function (w, h, vmin, maxWidth, anchorOffset) {
-        const cycleTimeMs = 30000;
+        const cycleTimeMs = fl.EMPTY_STATE_CYCLE_MS || 30000;
         const totalMs = performance.now();
         const cycleIndex = Math.floor(totalMs / cycleTimeMs);
         const quotesCount = fl.EMPTY_STATE_TEXTS?.length || 30;
