@@ -5,6 +5,7 @@
    - Google Fonts v2 @import (https://fonts.googleapis.com/css2?...) is allowed.
    - All external url() calls are stripped; inline SVG/image data URIs <= 96 KB work (max CSS 160 KB).
    - Pair inline background images with background-size: contain, cover, or explicit CSS units (avoid auto) so optional client-side downscaling preserves layout.
+   - Performance tip: Keep stacked backdrop-filter: blur() panels, chained filter: drop-shadow() passes on large portraits, and continuous @keyframes light so skins stay smooth during playback; body[data-fl-eco="true"] pauses CSS animations automatically in Eco Mode.
    - Available DOM classes:
        .fl-skin-root, .fl-skin-shell, .fl-deco-1, .fl-deco-2,
        .fl-header, .fl-brand, .fl-sync-badge, .fl-back-btn,

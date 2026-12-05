@@ -209,11 +209,13 @@
         shell.append(deco1, deco2, header, card, viewport, deckRefs.deck);
 
         const sizeWarning = makeEl(doc, 'div', 'fl-size-warning', 'size-warning');
-        const warnTitle = makeEl(doc, 'strong');
+        const warnPill = makeEl(doc, 'div', 'fl-size-warning-pill');
+        const warnTitle = makeEl(doc, 'span');
         warnTitle.textContent = 'Window too small';
-        const warnSub = makeEl(doc, 'span');
-        warnSub.textContent = 'Resize to view Skin Mode lyrics.';
-        sizeWarning.append(warnTitle, warnSub);
+        warnPill.appendChild(warnTitle);
+        const warnSub = makeEl(doc, 'div', 'fl-size-warning-sub');
+        warnSub.textContent = 'Please resize the window to view lyrics properly.';
+        sizeWarning.append(warnPill, warnSub);
 
         const tooltip = makeEl(doc, 'div', 'fl-seeker-tooltip', 'seeker-tooltip');
         doc.body.replaceChildren(shell, sizeWarning, tooltip);
