@@ -8,6 +8,7 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
 
 1. **Isolation & Clean Codebase**:
    - Agent customizations, rules, and skills reside strictly inside `.agents/` (tracked in Git; keep machine-specific overrides in `.agents/local/`).
+   - For sibling repository paths across different machines (e.g. home vs. work PC), always check `.agents/local/paths.md` first before falling back to relative sibling directories like `../flying-lyrics-skins`.
    - Do NOT create arbitrary files outside `src/`, `assets/`, or root configuration (`manifest.json`, `build.bat`, `README.md`, `history.md`).
 2. **Vanilla JavaScript & Modern Web APIs**:
    - The extension uses modern **Vanilla JavaScript (ES6+ Modules / MV3 Scripts)** without external bundling frameworks.
@@ -142,7 +143,7 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
 ### E. Skin Mode & Community Skin Repo Synchronization
 - Whenever Skin Mode DOM classes (`skinDomBuilder.js`, `skinLyricsRenderer.js`), CSS variables (`skin-base.css`), sanitizer rules/limits (`skinSanitizer.js`), or community gallery URL/schema rules (`popup-skins-community.js`, `popup-constants.js`) change in the main extension:
   1. Update `src/content/skins/skin-template.css` in the main repository.
-  2. Sync those changes to `skin-template.css` and `README.md` in the sibling community skins repository (`../flying-lyrics-skins` → `Crlyzd/flying-lyrics-skins`) and push or notify the user.
+  2. Resolve the community skins repository path from `.agents/local/paths.md` (falling back to `../flying-lyrics-skins` → `Crlyzd/flying-lyrics-skins`), sync those changes to `skin-template.css` and `README.md`, and push or notify the user.
 
 ---
 

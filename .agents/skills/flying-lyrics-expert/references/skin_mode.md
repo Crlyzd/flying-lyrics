@@ -128,9 +128,9 @@ All built-in presets and user `.css` skins target this frozen semantic DOM tree:
 
 ## 4. MV3 Security & CSS Sanitizer (`skinSanitizer.js`)
 
-- **Size Cap:** 65,536 characters (64 KB).
+- **Size Cap:** 163,840 characters (160 KB).
 - **`@import` Allowlist:** Only `@import` rules pointing to `https://fonts.googleapis.com/css2?...` are preserved; all other `@import` and `@charset` rules are stripped.
-- **`url()` Policy:** External `url(http/https/...)` references are stripped (except allowlisted Google Fonts `@import` URLs). Inline `data:image/(svg+xml|png|webp|jpeg)` data URIs are allowed up to 32 KB.
+- **`url()` Policy:** External `url(http/https/...)` references are stripped (except allowlisted Google Fonts `@import` URLs). Inline `data:image/(svg+xml|png|webp|jpeg)` data URIs are allowed up to 96 KB (`98,304` chars).
 - **Legacy Vector Stripping:** Blocks `expression(`, `-moz-binding`, `behavior:`, and `</style>`.
 - **Optional `.css` Header Metadata:** `/* @name: ... */` and `/* @preview: data:image/... */` (parsed by `fl.parseSkinCssMetadata`).
 - **AMO Compliance:** Zero `innerHTML` usage across all Skin Mode JS files.
