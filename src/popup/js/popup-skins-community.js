@@ -86,6 +86,8 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         let bannerObserver = null;
         let currentEntries = [];
         let searchQuery = '';
+        let isInstalling = false;
+        let activeInstallId = 0;
 
         function resetBannerObserver() {
             if (bannerObserver) {
@@ -114,22 +116,37 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             if (el.skinCommunityStatus) el.skinCommunityStatus.textContent = msg;
         }
 
+        async function maybeOptimizeCss(rawCss) {
+            if (!ctx.isLowQualityAssetsEnabled?.() || typeof popup.optimizeSkinCssAssets !== 'function') {
+                return { css: rawCss, savedBytes: 0 };
+            }
+            setStatus('Optimizing skin images...');
+            return popup.optimizeSkinCssAssets(rawCss);
+        }
+
         async function installFromCssUrl(url, metaOverrides = {}) {
+            if (isInstalling) return false;
             if (!isAllowedUrl(url, allowedHosts)) {
                 setStatus('Only GitHub / Gist HTTPS URLs are allowed.');
                 return false;
             }
+            const installId = ++activeInstallId;
+            isInstalling = true;
             setStatus('Downloading skin...');
             try {
                 const res = await fetch(url.trim());
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const rawCss = await res.text();
-                const { css, warnings } = sanitize ? sanitize(rawCss) : { css: rawCss, warnings: [] };
+                if (installId !== activeInstallId) return false;
+                const opt = await maybeOptimizeCss(rawCss);
+                if (installId !== activeInstallId) return false;
+                const processedCss = opt.css;
+                const { css, warnings } = sanitize ? sanitize(processedCss) : { css: processedCss, warnings: [] };
                 if (!css.trim()) {
                     setStatus('Skin CSS was empty after sanitization.');
                     return false;
                 }
-                const parsed = parseMeta ? parseMeta(rawCss) : { name: '', author: '', preview: '' };
+                const parsed = parseMeta ? parseMeta(processedCss) : { name: '', author: '', preview: '' };
                 const id = metaOverrides.id || `comm-${Date.now()}`;
                 const banner = (metaOverrides.banner && isAllowedUrl(metaOverrides.banner, allowedHosts))
                     ? metaOverrides.banner
@@ -142,11 +159,21 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                     preview: banner || '',
                     sourceUrl: url.trim()
                 });
-                setStatus(warnings.length ? warnings[0] : 'Installed to Skin Gallery!');
+                const savedKb = Math.round((opt.savedBytes || 0) / 1024);
+                const okMsg = savedKb > 0
+                    ? `Installed to Skin Gallery! (trimmed ${savedKb} KB)`
+                    : 'Installed to Skin Gallery!';
+                setStatus(warnings.length ? warnings[0] : okMsg);
                 return true;
             } catch (err) {
-                setStatus(`Fetch failed: ${err.message}`);
+                if (installId === activeInstallId) {
+                    setStatus(`Fetch failed: ${err.message}`);
+                }
                 return false;
+            } finally {
+                if (installId === activeInstallId) {
+                    isInstalling = false;
+                }
             }
         }
 
@@ -175,15 +202,20 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 if (!entry?.cssUrl || !isAllowedUrl(entry.cssUrl, allowedHosts)) return;
                 const installed = ctx.getSavedSkins().some(s => s.id === entry.id || s.sourceUrl === entry.cssUrl);
                 const tile = buildCommunityTile(entry, installed, allowedHosts, async (item, btn) => {
+                    if (isInstalling) return;
                     btn.disabled = true;
                     btn.textContent = '...';
-                    const ok = await installFromCssUrl(item.cssUrl, item);
-                    if (ok) {
-                        btn.textContent = 'Installed';
-                        btn.classList.add('installed');
-                    } else {
-                        btn.disabled = false;
-                        btn.textContent = 'Get';
+                    let ok = false;
+                    try {
+                        ok = await installFromCssUrl(item.cssUrl, item);
+                    } finally {
+                        if (ok) {
+                            btn.textContent = 'Installed';
+                            btn.classList.add('installed');
+                        } else {
+                            btn.disabled = false;
+                            btn.textContent = 'Get';
+                        }
                     }
                 });
                 el.skinCommunityList.appendChild(tile);
@@ -231,9 +263,14 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             }
             if (el.skinUrlFetchBtn && el.skinUrlInput) {
                 el.skinUrlFetchBtn.addEventListener('click', async () => {
+                    if (isInstalling) return;
                     el.skinUrlFetchBtn.disabled = true;
-                    const ok = await installFromCssUrl(el.skinUrlInput.value);
-                    el.skinUrlFetchBtn.disabled = false;
+                    let ok = false;
+                    try {
+                        ok = await installFromCssUrl(el.skinUrlInput.value);
+                    } finally {
+                        el.skinUrlFetchBtn.disabled = false;
+                    }
                     if (ok) {
                         el.skinUrlInput.value = '';
                         if (el.skinSanitizerWarn) {

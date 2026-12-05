@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
         needsOnboardingTour: false, onboardingTourStep: 0,
         skinPreset: 'cyberpunk',
         skinFontScale: 1.0,
+        skinLowQualityAssets: false,
         customSkinCss: '',
         savedCustomSkins: [],
         
@@ -51,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
             popup.selectVisualSubTab(items.pipMode === 'skin' ? 'skins' : 'pip');
         }
         if (popup.initSkinsUI) popup.initSkinsUI(items);
+        if (el.toggleSkinLowQuality) el.toggleSkinLowQuality.checked = !!items.skinLowQualityAssets;
         if (el.toggleEcoMode) el.toggleEcoMode.checked = items.ecoMode;
         if (el.toggleFluidScrolling) el.toggleFluidScrolling.checked = items.fluidScrolling;
         if (el.toggleCloudSync) el.toggleCloudSync.checked = items.cloudSyncEnabled;

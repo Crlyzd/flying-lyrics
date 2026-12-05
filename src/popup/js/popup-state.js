@@ -166,6 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
         skinImportCssFile:    document.getElementById('skin-import-css-file'),
         btnSkinExportCss:     document.getElementById('btn-skin-export-css'),
         btnSkinTemplateCss:   document.getElementById('btn-skin-template-css'),
+        toggleSkinLowQuality: document.getElementById('toggle-skin-low-quality'),
 
         // ── HSL Sliders & Swatches (Galaxy customizer) ────────
         hslHueSlider:         document.getElementById('hsl-hue'),

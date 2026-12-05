@@ -11,42 +11,6 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
     const MAX_SAVED_SKINS = 30;
     const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 
-    function compressBannerFile(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onerror = reject;
-            reader.onload = () => {
-                const img = new Image();
-                img.onerror = reject;
-                img.onload = () => {
-                    const maxW = 360;
-                    const scale = Math.min(1, maxW / img.width);
-                    const canvas = document.createElement('canvas');
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                    resolve(canvas.toDataURL('image/jpeg', 0.72));
-                };
-                img.src = reader.result;
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    function triggerDownload(text, filename) {
-        const blob = new Blob([text], { type: 'text/css' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-            URL.revokeObjectURL(url);
-            a.remove();
-        }, 800);
-    }
-
     function createGalleryGroup(label) {
         const group = document.createElement('div');
         group.className = 'skin-gallery-group';
@@ -79,6 +43,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         let activeBannerData = '';
         let installedBannerObserver = null;
         let searchQuery = '';
+        let activeImportOpId = 0;
 
         function matchesSkinQuery(query, ...fields) {
             const needle = (query || '').trim().toLowerCase();
@@ -171,6 +136,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         }
 
         function selectSavedSkin(slot) {
+            activeImportOpId++;
             activePreset = 'custom';
             customCss = slot.css || '';
             if (!slot.sourceUrl) {
@@ -246,6 +212,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                         bgImage: preset.asset,
                         active: activePreset === preset.id,
                         onSelect: () => {
+                            activeImportOpId++;
                             activePreset = preset.id;
                             popup.saveAndNotify({ skinPreset: preset.id });
                             renderInstalledGallery();
@@ -295,6 +262,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         }
 
         function upsertSavedSkin(skinObj) {
+            activeImportOpId++;
             const idx = savedSkins.findIndex(s => s.id === skinObj.id || (skinObj.sourceUrl && s.sourceUrl === skinObj.sourceUrl));
             if (idx >= 0) {
                 savedSkins[idx] = skinObj;
@@ -314,9 +282,20 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             updateDrawerVisibility();
         }
 
+        function isLowQualityAssetsEnabled() {
+            return Boolean(el.toggleSkinLowQuality?.checked);
+        }
+
+        if (el.toggleSkinLowQuality) {
+            el.toggleSkinLowQuality.addEventListener('change', () => {
+                popup.saveAndNotify({ skinLowQualityAssets: el.toggleSkinLowQuality.checked });
+            });
+        }
+
         const community = popup.createCommunityGalleryController({
             upsertSavedSkin,
-            getSavedSkins: () => savedSkins
+            getSavedSkins: () => savedSkins,
+            isLowQualityAssetsEnabled
         });
         community.bindEvents();
 
@@ -416,6 +395,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 
         if (el.btnSkinClearCss) {
             el.btnSkinClearCss.addEventListener('click', () => {
+                activeImportOpId++;
                 customCss = '';
                 activeBannerData = '';
                 activePreset = 'cyberpunk';
@@ -432,12 +412,41 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         if (el.skinBannerFile) {
             el.skinBannerFile.addEventListener('change', async (e) => {
                 const file = e.target.files?.[0];
+                e.target.value = '';
                 if (!file) return;
                 try {
-                    activeBannerData = await compressBannerFile(file);
+                    activeBannerData = await popup.compressBannerFile(file);
                     renderInstalledGallery();
                 } catch {}
             });
+        }
+
+        async function handleImportCssFile(file) {
+            const opId = ++activeImportOpId;
+            try {
+                const raw = await popup.readSkinCssFile(file);
+                if (opId !== activeImportOpId) return;
+                const opt = isLowQualityAssetsEnabled() && typeof popup.optimizeSkinCssAssets === 'function'
+                    ? await popup.optimizeSkinCssAssets(raw)
+                    : { css: raw };
+                if (opId !== activeImportOpId) return;
+                const processedCss = opt.css;
+                const meta = parseMeta ? parseMeta(processedCss) : { name: '', preview: '' };
+                const { css, warnings } = sanitize ? sanitize(processedCss) : { css: processedCss, warnings: [] };
+                showWarn(warnings);
+                if (meta.name && el.skinCustomName) el.skinCustomName.value = meta.name;
+                if (meta.preview) activeBannerData = meta.preview;
+                if (el.skinCssInput) el.skinCssInput.value = css;
+                customCss = css;
+                activePreset = 'custom';
+                popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: css });
+                renderInstalledGallery();
+                updateDrawerVisibility();
+            } catch (err) {
+                if (opId === activeImportOpId) {
+                    showWarn([err?.message || 'Failed to import CSS file.']);
+                }
+            }
         }
 
         if (el.btnSkinImportCss && el.skinImportCssFile) {
@@ -446,23 +455,8 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             });
             el.skinImportCssFile.addEventListener('change', (e) => {
                 const file = e.target.files?.[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                    const raw = String(reader.result || '');
-                    const meta = parseMeta ? parseMeta(raw) : { name: '', preview: '' };
-                    const { css, warnings } = sanitize ? sanitize(raw) : { css: raw, warnings: [] };
-                    showWarn(warnings);
-                    if (meta.name && el.skinCustomName) el.skinCustomName.value = meta.name;
-                    if (meta.preview) activeBannerData = meta.preview;
-                    if (el.skinCssInput) el.skinCssInput.value = css;
-                    customCss = css;
-                    activePreset = 'custom';
-                    popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: css });
-                    renderInstalledGallery();
-                    updateDrawerVisibility();
-                };
-                reader.readAsText(file);
+                e.target.value = '';
+                if (file) handleImportCssFile(file);
             });
         }
 
@@ -472,7 +466,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 const header = [`/* @name: ${name} */`];
                 if (activeBannerData) header.push(`/* @preview: ${activeBannerData} */`);
                 const content = `${header.join('\n')}\n${el.skinCssInput.value}`;
-                triggerDownload(content, `${name.toLowerCase().replace(/[^a-z0-9-_]+/g, '-') || 'skin'}.css`);
+                popup.triggerCssDownload(content, `${name.toLowerCase().replace(/[^a-z0-9-_]+/g, '-') || 'skin'}.css`);
             });
         }
 
@@ -481,7 +475,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 try {
                     const res = await fetch(chrome.runtime.getURL('src/content/skins/skin-template.css'));
                     const text = await res.text();
-                    triggerDownload(text, 'flying-lyrics-skin-template.css');
+                    popup.triggerCssDownload(text, 'flying-lyrics-skin-template.css');
                 } catch {}
             });
         }
