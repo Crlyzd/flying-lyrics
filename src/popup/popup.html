@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="css/controls-buttons.css">
     <link rel="stylesheet" href="css/controls-misc.css">
     <link rel="stylesheet" href="css/controls-skins.css">
+    <link rel="stylesheet" href="css/controls-skins-drawer.css">
     <link rel="stylesheet" href="css/controls-dev.css">
     <link rel="stylesheet" href="css/controls.css">
     <link rel="stylesheet" href="css/lyrics-search.css">
@@ -435,6 +436,14 @@
                                 <button type="button" class="skin-gallery-search-clear hidden" id="skin-gallery-search-clear" title="Clear search" aria-label="Clear search">✕</button>
                             </div>
 
+                            <div class="skin-limit-banner" id="skin-limit-banner" role="status">
+                                <span class="skin-limit-banner-text" id="skin-limit-banner-text"></span>
+                                <div class="skin-limit-banner-actions">
+                                    <button type="button" class="skin-limit-manage-btn" id="skin-limit-manage-btn">Manage</button>
+                                    <button type="button" class="skin-limit-dismiss-btn" id="skin-limit-dismiss-btn" title="Dismiss" aria-label="Dismiss">✕</button>
+                                </div>
+                            </div>
+
                             <div class="skin-preset-island" id="skin-gallery-installed"></div>
 
                             <div class="skin-community-pane hidden" id="skin-gallery-community">
@@ -823,6 +832,7 @@
     <script src="js/popup-visuals.js"></script>
     <script src="js/popup-skins-assets.js"></script>
     <script src="js/popup-skins-community.js"></script>
+    <script src="js/popup-skins-gallery.js"></script>
     <script src="js/popup-skins.js"></script>
     <script src="js/popup-settings.js"></script>
     <script src="js/popup-backup.js"></script>

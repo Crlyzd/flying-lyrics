@@ -210,8 +210,78 @@
     color: #ffffff;
 }
 
+/* Gallery-Full / Storage Quota Banner */
+.skin-limit-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+    background: rgba(245, 158, 11, 0.13);
+    border: 1px solid rgba(245, 158, 11, 0.38);
+    color: #fde68a;
+    font-size: 10.5px;
+    line-height: 1.35;
+}
+
+.skin-limit-banner.visible {
+    display: flex;
+}
+
+.skin-limit-banner-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.skin-limit-banner-actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.skin-limit-manage-btn {
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 5px;
+    background: rgba(245, 158, 11, 0.22);
+    color: #fef3c7;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.skin-limit-manage-btn:hover {
+    background: rgba(245, 158, 11, 0.36);
+    color: #ffffff;
+}
+
+.skin-limit-manage-btn.hidden {
+    display: none;
+}
+
+.skin-limit-dismiss-btn {
+    border: none;
+    background: transparent;
+    color: #fcd34d;
+    font-size: 11px;
+    line-height: 1;
+    padding: 3px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.skin-limit-dismiss-btn:hover {
+    background: rgba(245, 158, 11, 0.2);
+    color: #ffffff;
+}
+
 /* Vertically Scrollable Island of Long Horizontal Banner Tiles */
 .skin-preset-island {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -230,6 +300,14 @@
     border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+.skin-gallery-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+}
+
 .skin-gallery-group-label {
     font-size: 9.5px;
     font-weight: 700;
@@ -237,6 +315,28 @@
     text-transform: uppercase;
     color: #9fa0ad;
     padding: 0 2px;
+}
+
+.skin-gallery-group-header .skin-gallery-group-label {
+    padding: 0;
+}
+
+.skin-gallery-count {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #d4d4d8;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.skin-gallery-count.is-full {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fde68a;
 }
 
 .skin-preset-island.hidden,
@@ -365,18 +465,7 @@
     cursor: default;
 }
 
-/* Community URL Bar & Footer */
-.skin-comm-url-row {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 8px;
-}
-
-.skin-comm-url-row .search-input {
-    flex: 1;
-    min-width: 0;
-    width: auto;
-}
+/* Community Footer */
 
 .skin-comm-footer {
     display: flex;
@@ -397,100 +486,3 @@
     padding: 0;
 }
 
-/* Custom CSS Drawer */
-.skin-custom-top-row {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 8px;
-}
-
-.skin-custom-top-row .search-input {
-    flex: 1;
-    min-width: 0;
-    width: auto;
-}
-
-.skin-banner-upload-label {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 9px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #f4f4f5;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.skin-css-textarea {
-    width: 100%;
-    min-height: 82px;
-    resize: vertical;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 6px;
-    color: #e4e4e7;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    padding: 7px;
-    margin-bottom: 8px;
-}
-
-.skin-sanitizer-warn {
-    display: none;
-    font-size: 10px;
-    color: #fcd34d;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.3);
-    border-radius: 6px;
-    padding: 5px 8px;
-    margin-bottom: 8px;
-}
-
-.skin-sanitizer-warn.visible {
-    display: block;
-}
-
-.skin-btn-row-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: 6px;
-    margin-bottom: 6px;
-}
-
-.skin-btn-row-3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-}
-
-.skin-action-btn {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.08);
-    color: #f4f4f5;
-    border-radius: 6px;
-    padding: 6px 4px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.skin-action-btn.primary {
-    background: var(--accent);
-    color: var(--accent-contrast);
-    border-color: transparent;
-}
-
-/* Smaller Skin Images Toggle Card */
-.skin-low-quality-card { margin-bottom: 12px; }
-.skin-low-quality-card .row > label:first-child { font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.skin-low-quality-card .control-desc {
-    font-size: 10.5px;
-    color: #9fa0ad;
-    margin-top: 6px;
-    line-height: 1.38;
-}

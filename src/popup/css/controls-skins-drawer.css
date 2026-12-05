@@ -1,0 +1,112 @@
+/* =========================================================
+ *  CONTROLS: CUSTOM CSS SKIN DRAWER & ASSET OPTIMIZER CARD
+ * ========================================================= */
+
+.skin-comm-url-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.skin-comm-url-row .search-input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+.skin-custom-top-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.skin-custom-top-row .search-input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+.skin-banner-upload-label {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 9px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4f4f5;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.skin-css-textarea {
+    width: 100%;
+    min-height: 82px;
+    resize: vertical;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #e4e4e7;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 7px;
+    margin-bottom: 8px;
+}
+
+.skin-sanitizer-warn {
+    display: none;
+    font-size: 10px;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 6px;
+    padding: 5px 8px;
+    margin-bottom: 8px;
+}
+
+.skin-sanitizer-warn.visible {
+    display: block;
+}
+
+.skin-btn-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.skin-btn-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.skin-action-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4f4f5;
+    border-radius: 6px;
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.skin-action-btn.primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: transparent;
+}
+
+/* Smaller Skin Images Toggle Card */
+.skin-low-quality-card { margin-bottom: 12px; }
+.skin-low-quality-card .row > label:first-child { font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.skin-low-quality-card .control-desc {
+    font-size: 10.5px;
+    color: #9fa0ad;
+    margin-top: 6px;
+    line-height: 1.38;
+}

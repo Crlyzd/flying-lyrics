@@ -95,6 +95,7 @@ Object.assign(window.FLYING_LYRICS.popup, {
         savedCustomSkins:    []
     },
 
+    MAX_SAVED_SKINS: 30,
     COMMUNITY_SKINS_URL: 'https://crlyzd.github.io/flying-lyrics-skins/skins.json',
     ALLOWED_SKIN_URL_HOSTS: ['crlyzd.github.io', 'raw.githubusercontent.com', 'gist.githubusercontent.com'],
     SKIN_PRESETS: [

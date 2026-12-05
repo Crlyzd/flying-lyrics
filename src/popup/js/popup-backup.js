@@ -126,7 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         if (key === 'savedCustomSkins') {
                             if (Array.isArray(val)) {
-                                cleanSettings[key] = val.slice(0, 30).filter(s => s && typeof s.id === 'string' && typeof s.css === 'string').map(s => ({
+                                const maxSavedSkins = popup.MAX_SAVED_SKINS || 30;
+                                cleanSettings[key] = val.slice(0, maxSavedSkins).filter(s => s && typeof s.id === 'string' && typeof s.css === 'string').map(s => ({
                                     id: s.id,
                                     name: typeof s.name === 'string' ? s.name : 'Saved Skin',
                                     css: s.css.slice(0, 163840),

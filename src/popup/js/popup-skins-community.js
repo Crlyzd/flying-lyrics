@@ -94,22 +94,10 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 bannerObserver.disconnect();
                 bannerObserver = null;
             }
-            if (typeof IntersectionObserver !== 'function' || !el.skinCommunityList) return;
-            bannerObserver = new IntersectionObserver((entries, obs) => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-                    const banner = entry.target.dataset.banner;
-                    if (banner) {
-                        entry.target.style.backgroundImage = `url("${banner}")`;
-                        delete entry.target.dataset.banner;
-                    }
-                    obs.unobserve(entry.target);
-                });
-            }, {
-                root: el.skinCommunityList,
-                rootMargin: '120px 0px',
-                threshold: 0.01
-            });
+            const createObserver = popup.skinGallery?.createBannerObserver;
+            bannerObserver = typeof createObserver === 'function'
+                ? createObserver(el.skinCommunityList)
+                : null;
         }
 
         function setStatus(msg) {
@@ -124,9 +112,48 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             return popup.optimizeSkinCssAssets(rawCss);
         }
 
+        async function fetchAndPrepareSkinCss(trimmedUrl, installId) {
+            const res = await fetch(trimmedUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const rawCss = await res.text();
+            if (installId !== activeInstallId) return null;
+            const opt = await maybeOptimizeCss(rawCss);
+            if (installId !== activeInstallId) return null;
+            const processedCss = opt.css;
+            const { css, warnings } = sanitize ? sanitize(processedCss) : { css: processedCss, warnings: [] };
+            return { processedCss, css, warnings, savedBytes: opt.savedBytes || 0 };
+        }
+
+        function buildInstalledSkinPayload(prepared, trimmedUrl, metaOverrides) {
+            const parsed = parseMeta ? parseMeta(prepared.processedCss) : { name: '', author: '', preview: '' };
+            const banner = (metaOverrides.banner && isAllowedUrl(metaOverrides.banner, allowedHosts))
+                ? metaOverrides.banner
+                : parsed.preview;
+            return {
+                id: metaOverrides.id || `comm-${Date.now()}`,
+                name: metaOverrides.name || parsed.name || 'Community Skin',
+                author: metaOverrides.author || parsed.author || '',
+                css: prepared.css,
+                preview: banner || '',
+                sourceUrl: trimmedUrl
+            };
+        }
+
+        function getSaveFailedStatus() {
+            const maxSkins = popup.MAX_SAVED_SKINS || 30;
+            if (el.skinLimitBanner?.classList.contains('visible') && el.skinLimitBannerText?.textContent) {
+                return el.skinLimitBannerText.textContent;
+            }
+            if (ctx.getSavedSkins().length >= maxSkins) {
+                return `Gallery full (${maxSkins}/${maxSkins}). Remove a skin in Installed first.`;
+            }
+            return 'Could not save skin — storage limit reached or save in progress.';
+        }
+
         async function installFromCssUrl(url, metaOverrides = {}) {
             if (isInstalling) return false;
-            if (!isAllowedUrl(url, allowedHosts)) {
+            const trimmedUrl = (url || '').trim();
+            if (!isAllowedUrl(trimmedUrl, allowedHosts)) {
                 setStatus('Only GitHub / Gist HTTPS URLs are allowed.');
                 return false;
             }
@@ -134,46 +161,30 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             isInstalling = true;
             setStatus('Downloading skin...');
             try {
-                const res = await fetch(url.trim());
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const rawCss = await res.text();
-                if (installId !== activeInstallId) return false;
-                const opt = await maybeOptimizeCss(rawCss);
-                if (installId !== activeInstallId) return false;
-                const processedCss = opt.css;
-                const { css, warnings } = sanitize ? sanitize(processedCss) : { css: processedCss, warnings: [] };
-                if (!css.trim()) {
+                const prepared = await fetchAndPrepareSkinCss(trimmedUrl, installId);
+                if (!prepared) return false;
+                if (!prepared.css.trim()) {
                     setStatus('Skin CSS was empty after sanitization.');
                     return false;
                 }
-                const parsed = parseMeta ? parseMeta(processedCss) : { name: '', author: '', preview: '' };
-                const id = metaOverrides.id || `comm-${Date.now()}`;
-                const banner = (metaOverrides.banner && isAllowedUrl(metaOverrides.banner, allowedHosts))
-                    ? metaOverrides.banner
-                    : parsed.preview;
-                ctx.upsertSavedSkin({
-                    id,
-                    name: metaOverrides.name || parsed.name || 'Community Skin',
-                    author: metaOverrides.author || parsed.author || '',
-                    css,
-                    preview: banner || '',
-                    sourceUrl: url.trim()
-                });
-                const savedKb = Math.round((opt.savedBytes || 0) / 1024);
+                const saved = await ctx.upsertSavedSkin(
+                    buildInstalledSkinPayload(prepared, trimmedUrl, metaOverrides)
+                );
+                if (!saved) {
+                    setStatus(getSaveFailedStatus());
+                    return false;
+                }
+                const savedKb = Math.round(prepared.savedBytes / 1024);
                 const okMsg = savedKb > 0
                     ? `Installed to Skin Gallery! (trimmed ${savedKb} KB)`
                     : 'Installed to Skin Gallery!';
-                setStatus(warnings.length ? warnings[0] : okMsg);
+                setStatus(prepared.warnings.length ? prepared.warnings[0] : okMsg);
                 return true;
             } catch (err) {
-                if (installId === activeInstallId) {
-                    setStatus(`Fetch failed: ${err.message}`);
-                }
+                if (installId === activeInstallId) setStatus(`Fetch failed: ${err.message}`);
                 return false;
             } finally {
-                if (installId === activeInstallId) {
-                    isInstalling = false;
-                }
+                if (installId === activeInstallId) isInstalling = false;
             }
         }
 
@@ -183,6 +194,38 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             empty.style.padding = '8px 4px';
             empty.textContent = text;
             el.skinCommunityList.appendChild(empty);
+        }
+
+        async function handleTileInstallClick(item, btn) {
+            if (isInstalling) return;
+            btn.disabled = true;
+            btn.textContent = '...';
+            let ok = false;
+            try {
+                ok = await installFromCssUrl(item.cssUrl, item);
+            } finally {
+                if (ok) {
+                    btn.textContent = 'Installed';
+                    btn.classList.add('installed');
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = 'Get';
+                }
+            }
+        }
+
+        function appendCommunityTile(entry) {
+            if (!entry?.cssUrl || !isAllowedUrl(entry.cssUrl, allowedHosts)) return;
+            const installed = ctx.getSavedSkins().some(s => s.id === entry.id || s.sourceUrl === entry.cssUrl);
+            const tile = buildCommunityTile(entry, installed, allowedHosts, handleTileInstallClick);
+            el.skinCommunityList.appendChild(tile);
+            if (!tile.dataset.banner) return;
+            if (bannerObserver) {
+                bannerObserver.observe(tile);
+            } else {
+                tile.style.backgroundImage = `url("${tile.dataset.banner}")`;
+                delete tile.dataset.banner;
+            }
         }
 
         function renderList(entries) {
@@ -198,31 +241,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 renderEmptyMessage(`No community skins matching "${searchQuery.trim()}"`);
                 return;
             }
-            sortEntriesAlphabetically(filtered).forEach(entry => {
-                if (!entry?.cssUrl || !isAllowedUrl(entry.cssUrl, allowedHosts)) return;
-                const installed = ctx.getSavedSkins().some(s => s.id === entry.id || s.sourceUrl === entry.cssUrl);
-                const tile = buildCommunityTile(entry, installed, allowedHosts, async (item, btn) => {
-                    if (isInstalling) return;
-                    btn.disabled = true;
-                    btn.textContent = '...';
-                    let ok = false;
-                    try {
-                        ok = await installFromCssUrl(item.cssUrl, item);
-                    } finally {
-                        if (ok) {
-                            btn.textContent = 'Installed';
-                            btn.classList.add('installed');
-                        } else {
-                            btn.disabled = false;
-                            btn.textContent = 'Get';
-                        }
-                    }
-                });
-                el.skinCommunityList.appendChild(tile);
-                if (bannerObserver && tile.dataset.banner) {
-                    bannerObserver.observe(tile);
-                }
-            });
+            sortEntriesAlphabetically(filtered).forEach(appendCommunityTile);
         }
 
         async function loadIndex(forceRefresh = false) {
@@ -257,34 +276,36 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             renderList(currentEntries);
         }
 
+        async function handleUrlFetchClick() {
+            if (isInstalling) return;
+            el.skinUrlFetchBtn.disabled = true;
+            let ok = false;
+            try {
+                ok = await installFromCssUrl(el.skinUrlInput.value);
+            } finally {
+                el.skinUrlFetchBtn.disabled = false;
+            }
+            if (ok) {
+                el.skinUrlInput.value = '';
+                if (el.skinSanitizerWarn) {
+                    el.skinSanitizerWarn.textContent = '';
+                    el.skinSanitizerWarn.classList.remove('visible');
+                }
+            } else if (el.skinSanitizerWarn && el.skinCommunityStatus?.textContent) {
+                el.skinSanitizerWarn.textContent = el.skinCommunityStatus.textContent;
+                el.skinSanitizerWarn.classList.add('visible');
+            }
+        }
+
         function bindEvents() {
             if (el.skinCommunityRefresh) {
                 el.skinCommunityRefresh.addEventListener('click', () => loadIndex(true));
             }
             if (el.skinUrlFetchBtn && el.skinUrlInput) {
-                el.skinUrlFetchBtn.addEventListener('click', async () => {
-                    if (isInstalling) return;
-                    el.skinUrlFetchBtn.disabled = true;
-                    let ok = false;
-                    try {
-                        ok = await installFromCssUrl(el.skinUrlInput.value);
-                    } finally {
-                        el.skinUrlFetchBtn.disabled = false;
-                    }
-                    if (ok) {
-                        el.skinUrlInput.value = '';
-                        if (el.skinSanitizerWarn) {
-                            el.skinSanitizerWarn.textContent = '';
-                            el.skinSanitizerWarn.classList.remove('visible');
-                        }
-                    } else if (el.skinSanitizerWarn && el.skinCommunityStatus?.textContent) {
-                        el.skinSanitizerWarn.textContent = el.skinCommunityStatus.textContent;
-                        el.skinSanitizerWarn.classList.add('visible');
-                    }
-                });
+                el.skinUrlFetchBtn.addEventListener('click', handleUrlFetchClick);
             }
         }
 
-        return { loadIndex, bindEvents, setSearchQuery };
+        return { loadIndex, bindEvents, setSearchQuery, refreshList: () => renderList(currentEntries) };
     };
 })();
