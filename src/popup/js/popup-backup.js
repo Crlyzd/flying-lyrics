@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 cleanSettings[key] = val.slice(0, 30).filter(s => s && typeof s.id === 'string' && typeof s.css === 'string').map(s => ({
                                     id: s.id,
                                     name: typeof s.name === 'string' ? s.name : 'Saved Skin',
-                                    css: s.css.slice(0, 65536),
+                                    css: s.css.slice(0, 163840),
                                     preview: typeof s.preview === 'string' ? s.preview : '',
                                     sourceUrl: typeof s.sourceUrl === 'string' ? s.sourceUrl : ''
                                 }));

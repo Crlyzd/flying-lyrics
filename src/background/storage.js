@@ -224,7 +224,12 @@
                     });
                 }
                 if (hasLocal) {
-                    chrome.storage.local.set(localItems, decrement);
+                    chrome.storage.local.set(localItems, () => {
+                        if (chrome.runtime.lastError) {
+                            console.warn('[Flying Lyrics] chrome.storage.local.set failed:', chrome.runtime.lastError);
+                        }
+                        decrement();
+                    });
                 }
             });
         },

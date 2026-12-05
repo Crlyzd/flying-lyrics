@@ -2,8 +2,8 @@
     const globalScope = typeof globalThis !== 'undefined' ? globalThis : window;
     const fl = globalScope.FLYING_LYRICS = globalScope.FLYING_LYRICS || {};
 
-    const MAX_SKIN_CSS_LENGTH = 65536;
-    const MAX_INLINE_DATA_URI_LENGTH = 32768;
+    const MAX_SKIN_CSS_LENGTH = 163840;
+    const MAX_INLINE_DATA_URI_LENGTH = 98304;
     const GOOGLE_FONT_IMPORT_RE = /^@import\s+(?:url\(\s*(['"]?)(https:\/\/fonts\.googleapis\.com\/css2\?[^)'"\s;]+)\1\s*\)|(['"])(https:\/\/fonts\.googleapis\.com\/css2\?[^'"\s;]+)\3)\s*;?$/i;
     const ALLOWED_DATA_URI_RE = /^data:image\/(?:svg\+xml|png|webp|jpeg);base64,[a-z0-9+/=]+$/i;
     const ALLOWED_SVG_UTF8_RE = /^data:image\/svg\+xml[;,]/i;
@@ -79,7 +79,7 @@
         let css = rawCss;
         if (css.length > MAX_SKIN_CSS_LENGTH) {
             css = css.slice(0, MAX_SKIN_CSS_LENGTH);
-            warnings.push('CSS exceeded the 64 KB cap and was truncated.');
+            warnings.push('CSS exceeded the 160 KB cap and was truncated.');
         }
         css = stripLegacyVectors(css, warnings);
         css = sanitizeAtRules(css, warnings);
@@ -98,7 +98,7 @@
         const nameMatch = rawCss.match(/\/\*\s*@name:\s*([^*\n\r]{1,48})\s*\*\//i);
         const authorMatch = rawCss.match(/\/\*\s*@author:\s*([^*\n\r]{1,48})\s*\*\//i);
         const previewMatch = rawCss.match(/\/\*\s*@preview:\s*(data:image\/(?:jpeg|png|webp|svg\+xml);base64,[a-z0-9+/=]+)\s*\*\//i);
-        const preview = previewMatch && previewMatch[1].length <= 65536 ? previewMatch[1] : '';
+        const preview = previewMatch && previewMatch[1].length <= MAX_INLINE_DATA_URI_LENGTH ? previewMatch[1] : '';
         return {
             name: nameMatch ? nameMatch[1].trim() : '',
             author: authorMatch ? authorMatch[1].trim() : '',
