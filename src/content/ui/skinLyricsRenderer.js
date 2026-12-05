@@ -1,16 +1,45 @@
 (() => {
     const fl = window.FLYING_LYRICS;
 
-    let lastLinesSignature = '';
+    let renderedSnapshot = [];
+    let lastIsWaitingState = null;
     let lastActiveIndex = -1;
-    let lastShowTranslation = null;
 
-    function computeSignature(lines, isWaitingState) {
-        const mode = isWaitingState ? 'w' : 'l';
-        if (!Array.isArray(lines) || lines.length === 0) return `${mode}|empty`;
-        const first = lines[0];
-        const last = lines[lines.length - 1];
-        return `${mode}|${lines.length}|${first?.text}|${first?.romaji}|${first?.translation}|${last?.text}|${last?.translation}`;
+    function formatRomajiText(line, isWaitingState) {
+        return isWaitingState ? '' : (line?.romaji || '');
+    }
+
+    function formatTransText(line, isWaitingState) {
+        return (!isWaitingState && fl.showTranslation && line?.translation)
+            ? `(${line.translation})`
+            : '';
+    }
+
+    function hasStructureChanged(listEl, lines, isWaitingState) {
+        if (isWaitingState !== lastIsWaitingState) return true;
+        if (lines.length !== renderedSnapshot.length) return true;
+        if (listEl.children.length !== lines.length) return true;
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const prev = renderedSnapshot[i];
+            if ((line?.text || '') !== prev.text) return true;
+            if (Boolean(line?.isWaitingQuote) !== prev.isWaitingQuote) return true;
+        }
+        return false;
+    }
+
+    function captureSnapshot(lines, isWaitingState) {
+        const snapshot = new Array(lines.length);
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            snapshot[i] = {
+                text: line?.text || '',
+                romaji: formatRomajiText(line, isWaitingState),
+                translation: formatTransText(line, isWaitingState),
+                isWaitingQuote: Boolean(line?.isWaitingQuote)
+            };
+        }
+        return snapshot;
     }
 
     function buildLineNode(doc, line, idx, isWaitingState) {
@@ -22,7 +51,7 @@
 
         const romajiEl = doc.createElement('div');
         romajiEl.className = 'fl-lyric-romaji';
-        romajiEl.textContent = isWaitingState ? '' : (line.romaji || '');
+        romajiEl.textContent = formatRomajiText(line, isWaitingState);
 
         const textEl = doc.createElement('div');
         textEl.className = 'fl-lyric-text';
@@ -30,12 +59,42 @@
 
         const transEl = doc.createElement('div');
         transEl.className = 'fl-lyric-trans';
-        if (!isWaitingState && fl.showTranslation && line.translation) {
-            transEl.textContent = `(${line.translation})`;
-        }
+        transEl.textContent = formatTransText(line, isWaitingState);
 
         row.append(romajiEl, textEl, transEl);
         return row;
+    }
+
+    function syncRowSublayer(row, childIdx, expectedClass, nextValue) {
+        const child = row?.children?.[childIdx];
+        if (!child || !child.classList.contains(expectedClass)) return;
+        child.textContent = nextValue;
+    }
+
+    function patchLineEnrichments(listEl, lines, isWaitingState, safeIdx) {
+        let shouldRecenter = false;
+        const children = listEl.children;
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const prev = renderedSnapshot[i];
+            const row = children[i];
+            const nextRomaji = formatRomajiText(line, isWaitingState);
+            const nextTrans = formatTransText(line, isWaitingState);
+
+            if (nextRomaji !== prev.romaji) {
+                syncRowSublayer(row, 0, 'fl-lyric-romaji', nextRomaji);
+                prev.romaji = nextRomaji;
+                if (i <= safeIdx) shouldRecenter = true;
+            }
+            if (nextTrans !== prev.translation) {
+                syncRowSublayer(row, 2, 'fl-lyric-trans', nextTrans);
+                prev.translation = nextTrans;
+                if (i <= safeIdx) shouldRecenter = true;
+            }
+        }
+
+        return shouldRecenter;
     }
 
     function updateActiveClasses(listEl, activeIdx) {
@@ -55,14 +114,15 @@
     }
 
     fl.resetSkinLyricsCache = function () {
-        lastLinesSignature = '';
+        renderedSnapshot = [];
+        lastIsWaitingState = null;
         lastActiveIndex = -1;
-        lastShowTranslation = null;
     };
 
     /**
      * Renders read-only semantic DOM lyrics for Skin Mode.
-     * Diffs line content and active index to ensure zero per-frame DOM churn.
+     * Rebuilds only on structural line changes and patches romaji/translation
+     * enrichments in place to ensure zero unnecessary DOM churn.
      *
      * @param {number} activeIdx
      * @param {boolean} isWaitingState
@@ -81,8 +141,8 @@
         const lines = isWaitingState
             ? [{ time: 0, text: waitingQuote, romaji: '', translation: '', isWaitingQuote: true }]
             : (fl.lyricLines || []);
-        const sig = computeSignature(lines, isWaitingState);
-        const needsRebuild = forceRebuild || sig !== lastLinesSignature || lastShowTranslation !== fl.showTranslation;
+        const safeIdx = isWaitingState ? 0 : Math.max(0, Math.min(lines.length - 1, activeIdx));
+        const needsRebuild = forceRebuild || hasStructureChanged(listEl, lines, isWaitingState);
 
         if (needsRebuild) {
             const frag = doc.createDocumentFragment();
@@ -90,12 +150,13 @@
                 frag.appendChild(buildLineNode(doc, lines[i], i, isWaitingState));
             }
             listEl.replaceChildren(frag);
-            lastLinesSignature = sig;
-            lastShowTranslation = fl.showTranslation;
+            renderedSnapshot = captureSnapshot(lines, isWaitingState);
+            lastIsWaitingState = isWaitingState;
             lastActiveIndex = -1;
+        } else if (patchLineEnrichments(listEl, lines, isWaitingState, safeIdx) && safeIdx === lastActiveIndex) {
+            scrollActiveLine(viewport, listEl.children[safeIdx]);
         }
 
-        const safeIdx = isWaitingState ? 0 : Math.max(0, Math.min(lines.length - 1, activeIdx));
         if (safeIdx !== lastActiveIndex) {
             updateActiveClasses(listEl, safeIdx);
             scrollActiveLine(viewport, listEl.children[safeIdx]);
