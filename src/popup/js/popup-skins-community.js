@@ -45,7 +45,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `skin-comm-get-btn${isInstalled ? ' installed' : ''}`;
-        btn.textContent = isInstalled ? 'Installed ✓' : 'Get';
+        btn.textContent = isInstalled ? 'Installed' : 'Get';
         btn.disabled = isInstalled;
         btn.addEventListener('click', () => onInstall(entry, btn));
         actions.appendChild(btn);
@@ -120,7 +120,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                     btn.textContent = '...';
                     const ok = await installFromCssUrl(item.cssUrl, item);
                     if (ok) {
-                        btn.textContent = 'Installed ✓';
+                        btn.textContent = 'Installed';
                         btn.classList.add('installed');
                     } else {
                         btn.disabled = false;
