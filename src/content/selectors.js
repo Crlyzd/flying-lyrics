@@ -12,6 +12,8 @@
     };
 
     let cachedMedia = null;
+    let lastYtmShuffleCheckMs = 0;
+    let lastYtmShuffleComputed = 'off';
     const getSpotifyMedia = () => {
         // Query audio elements specifically to avoid canvas/artist loop video elements
         const audioEls = Array.from(document.querySelectorAll('audio'));
@@ -282,6 +284,7 @@
                 return { title, artist, album };
             },
             clickShuffle: () => {
+                lastYtmShuffleCheckMs = 0;
                 document.querySelector('ytmusic-player-bar .shuffle')?.click();
             },
             getShuffleState: () => {
@@ -308,14 +311,28 @@
                 if (label.includes('turn off') || label.includes('disable')) return 'on';
                 if (label.includes('turn on') || label.includes('enable')) return 'off';
 
+                const dur = fl.adapters.ytmusic.getDuration();
+                if (!dur || isNaN(dur) || dur <= 0) return 'off';
+
+                const now = performance.now();
+                if (now - lastYtmShuffleCheckMs < 1500) return lastYtmShuffleComputed;
+                lastYtmShuffleCheckMs = now;
+
                 const icon = btn.querySelector('svg, yt-icon, #icon') || btn;
                 const style = window.getComputedStyle(icon);
-                if (parseFloat(style.opacity || '1') < 0.85) return 'off';
+                if (parseFloat(style.opacity || '1') < 0.85) {
+                    lastYtmShuffleComputed = 'off';
+                    return 'off';
+                }
                 const m = (style.color || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-                if (!m) return 'off';
+                if (!m) {
+                    lastYtmShuffleComputed = 'off';
+                    return 'off';
+                }
                 const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
                 const isBright = alpha >= 0.85 && +m[1] >= 220 && +m[2] >= 220 && +m[3] >= 220;
-                return isBright ? 'on' : 'off';
+                lastYtmShuffleComputed = isBright ? 'on' : 'off';
+                return lastYtmShuffleComputed;
             },
             clickRepeat: () => {
                 document.querySelector('ytmusic-player-bar .repeat')?.click();

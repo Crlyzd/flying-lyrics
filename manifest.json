@@ -83,6 +83,7 @@
         "src/content/renderer/emptyStateQuotes.js",
         "src/content/renderer/pipBadge.js",
         "src/content/renderer/pipSync.js",
+        "src/content/renderer/skinTick.js",
         "src/content/renderer/textDrawer.js",
         "src/content/renderer.js"
       ],

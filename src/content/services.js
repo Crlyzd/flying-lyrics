@@ -45,6 +45,7 @@
     };
 
     let lastPlayerNotFoundLog = 0;
+    let lastEmptyMediaScanMs = 0;
     fl.getPlayerState = function () {
         let currentTime = 0;
         let duration = 1;
@@ -76,14 +77,18 @@
         }
 
         if (!fl._mediaEl || fl._mediaEl.readyState < 1 || fl._mediaEl.id === 'fl-video-pip-element') {
-            const mediaElements = typeof fl.queryMediaAll === 'function' ? fl.queryMediaAll('video, audio') : [];
-            const audioEls = mediaElements.filter(m => m.tagName === 'AUDIO');
-            const videoEls = mediaElements.filter(m => m.tagName === 'VIDEO');
-            const pool = audioEls.length > 0 ? audioEls : videoEls;
+            const nowScan = performance.now();
+            if (nowScan - lastEmptyMediaScanMs >= 1000) {
+                lastEmptyMediaScanMs = nowScan;
+                const mediaElements = typeof fl.queryMediaAll === 'function' ? fl.queryMediaAll('video, audio') : [];
+                const audioEls = mediaElements.filter(m => m.tagName === 'AUDIO');
+                const videoEls = mediaElements.filter(m => m.tagName === 'VIDEO');
+                const pool = audioEls.length > 0 ? audioEls : videoEls;
 
-            fl._mediaEl = pool.find(m => m.readyState >= 2 && !m.paused)
-                || pool.find(m => m.readyState >= 2)
-                || null;
+                fl._mediaEl = pool.find(m => m.readyState >= 2 && !m.paused)
+                    || pool.find(m => m.readyState >= 2)
+                    || null;
+            }
         }
 
         const activeMedia = fl._mediaEl;

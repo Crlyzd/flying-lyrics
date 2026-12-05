@@ -10,6 +10,7 @@
     //    - renderer/emptyStateQuotes.js (Dynamic waiting state quotes & stats text)
     //    - renderer/pipBadge.js         (Video PiP status pills & waiting state overlays)
     //    - renderer/pipSync.js          (PiP controls, playback state & volume synchronization)
+    //    - renderer/skinTick.js         (Skin Mode render tick, small-window sleep & Eco pacing)
     //    - renderer/textDrawer.js       (Canvas lyric lines, shaders & glow rendering)
     // ─────────────────────────────────────────────────────────────────────────────
 
@@ -36,6 +37,7 @@
     fl._els = null;
 
     fl._refreshEls = function () {
+        if (typeof fl.resetPipSyncCache === 'function') fl.resetPipSyncCache();
         if (!fl.pipWin) { fl._els = null; return; }
         const doc = fl.pipWin.document;
         fl._els = {
@@ -236,16 +238,9 @@
             shouldShowLoadingPlaceholder;
 
         if (fl.activePipType === 'skin') {
-            if (typeof fl.syncPipControls === 'function') fl.syncPipControls(state, isWaitingState);
-            if (typeof fl.updateSkinTrackCard === 'function') {
-                fl.updateSkinTrackCard({ title: nowTitle, artist: nowArtist, album: trackMeta?.album || navigator.mediaSession?.metadata?.album || '' }, nowTitle ? art : '');
+            if (typeof fl.runSkinTick === 'function') {
+                fl.runSkinTick(state, isWaitingState, trackMeta, nowTitle, nowArtist, art);
             }
-            let skinActiveIdx = fl.lyricLines.findIndex((l, i) =>
-                state.currentTime >= l.time && (!fl.lyricLines[i + 1] || state.currentTime < fl.lyricLines[i + 1].time)
-            );
-            if (skinActiveIdx === -1) skinActiveIdx = 0;
-            if (typeof fl.renderSkinLyrics === 'function') fl.renderSkinLyrics(skinActiveIdx, isWaitingState);
-            fl.pipWin.setTimeout(() => fl.queueNextFrame(fl.renderLoop), state.paused ? 250 : 100);
             return;
         }
 
