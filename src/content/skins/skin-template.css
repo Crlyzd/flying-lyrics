@@ -3,11 +3,11 @@
 /* ==========================================================================
    FLYING LYRICS — STARTER SKIN TEMPLATE (100% Standard W3C CSS)
    - Google Fonts v2 @import (https://fonts.googleapis.com/css2?...) is allowed.
-   - All external url() calls are stripped; inline SVG data URIs <= 32KB work.
+   - All external url() calls are stripped; inline SVG/image data URIs <= 96 KB work (max CSS 160 KB).
    - Available DOM classes:
        .fl-skin-root, .fl-skin-shell, .fl-deco-1, .fl-deco-2,
        .fl-header, .fl-brand, .fl-sync-badge, .fl-back-btn,
-       .fl-track-card, .fl-cover-art, .fl-track-meta, .fl-track-title,
+       .fl-track-card, .fl-cover-art, .fl-cover-art.is-empty, .fl-track-meta, .fl-track-title,
        .fl-track-artist, .fl-track-album, .fl-btn-like,
        .fl-lyrics-viewport, .fl-lyrics-list, .fl-lyric-line,
        .fl-lyric-line.is-past, .fl-lyric-line.is-active, .fl-lyric-line.is-future,
@@ -16,6 +16,9 @@
        .fl-utility-row, .fl-controls-row,
        .fl-btn-font-dec, .fl-btn-font-inc, .fl-btn-mute, .fl-btn-cc,
        .fl-btn-shuffle, .fl-btn-prev, .fl-btn-play, .fl-btn-next, .fl-btn-repeat
+       (.fl-cover-art.is-empty is active when no track/cover is loaded; override background /
+        background-image + opacity: 1 + @keyframes on .fl-cover-art.is-empty to customize or animate it,
+        or use .fl-track-card::before under body[data-fl-state="waiting"] since <img> ignores ::before/::after)
        (.fl-btn-shuffle also exposes data-shuffle="off" | "on" | "smart" and aria-pressed="true" when active)
        (.fl-btn-repeat also exposes data-repeat="off" | "all" | "one" and aria-pressed="true" when active)
    ========================================================================== */
