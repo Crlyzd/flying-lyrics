@@ -238,7 +238,7 @@
         if (fl.activePipType === 'skin') {
             if (typeof fl.syncPipControls === 'function') fl.syncPipControls(state, isWaitingState);
             if (typeof fl.updateSkinTrackCard === 'function') {
-                fl.updateSkinTrackCard({ title: nowTitle, artist: nowArtist, album: trackMeta?.album || navigator.mediaSession?.metadata?.album || '' }, art);
+                fl.updateSkinTrackCard({ title: nowTitle, artist: nowArtist, album: trackMeta?.album || navigator.mediaSession?.metadata?.album || '' }, nowTitle ? art : '');
             }
             let skinActiveIdx = fl.lyricLines.findIndex((l, i) =>
                 state.currentTime >= l.time && (!fl.lyricLines[i + 1] || state.currentTime < fl.lyricLines[i + 1].time)

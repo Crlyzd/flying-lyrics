@@ -52,10 +52,24 @@
         return { header, backBtn };
     }
 
+    function markCoverEmpty(img) {
+        if (!img) return;
+        img.removeAttribute('src');
+        img.classList.add('is-empty');
+    }
+
     function buildTrackCard(doc) {
         const card = makeEl(doc, 'section', 'fl-track-card');
-        const art = makeEl(doc, 'img', 'fl-cover-art', 'skin-cover-art');
+        const art = makeEl(doc, 'img', 'fl-cover-art is-empty', 'skin-cover-art');
         art.alt = '';
+        art.addEventListener('error', () => markCoverEmpty(art));
+        art.addEventListener('load', () => {
+            if (art.naturalWidth <= 1 && art.naturalHeight <= 1) {
+                markCoverEmpty(art);
+            } else {
+                art.classList.remove('is-empty');
+            }
+        });
 
         const meta = makeEl(doc, 'div', 'fl-track-meta');
         const title = makeEl(doc, 'div', 'fl-track-title', 'skin-track-title');

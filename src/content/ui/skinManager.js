@@ -64,10 +64,11 @@
     fl.updateSkinTrackCard = function (meta, coverArtUrl) {
         if (!fl.pipWin || fl.pipWin.closed || fl.activePipType !== 'skin') return;
         const doc = fl.pipWin.document;
-        const title = meta?.title || 'Waiting for music...';
+        const hasTitle = Boolean(meta?.title);
+        const title = hasTitle ? meta.title : 'Waiting for music...';
         const artist = meta?.artist || 'Flying Lyrics';
         const album = meta?.album || '';
-        const art = coverArtUrl || '';
+        const art = hasTitle && coverArtUrl ? coverArtUrl : '';
 
         const key = `${title}|${artist}|${album}|${art}`;
         if (key === lastCardKey) return;
@@ -81,6 +82,14 @@
         if (titleEl) titleEl.textContent = title;
         if (artistEl) artistEl.textContent = artist;
         if (albumEl) albumEl.textContent = album;
-        if (artEl) artEl.src = art;
+        if (artEl) {
+            if (art) {
+                if (artEl.getAttribute('src') !== art) artEl.src = art;
+                if (artEl.complete && artEl.naturalWidth > 1) artEl.classList.remove('is-empty');
+            } else {
+                artEl.classList.add('is-empty');
+                artEl.removeAttribute('src');
+            }
+        }
     };
 })();
