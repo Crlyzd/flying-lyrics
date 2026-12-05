@@ -93,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         backupIncludeCache:  'boolean',
         skinPreset:          'string',
         skinFontScale:       'number',
+        skinLowQualityAssets: 'boolean',
         customSkinCss:       'string',
         savedCustomSkins:    'object',
         recentFonts:         'object',

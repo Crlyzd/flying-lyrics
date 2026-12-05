@@ -35,7 +35,8 @@
             'ecoMode',
             'themeAccent',
             'skinPreset',
-            'skinFontScale'
+            'skinFontScale',
+            'skinLowQualityAssets'
         ]),
 
         get(keys, callback) {

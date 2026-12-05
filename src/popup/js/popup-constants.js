@@ -90,6 +90,7 @@ Object.assign(window.FLYING_LYRICS.popup, {
         backupIncludeCache:  false,
         skinPreset:          'cyberpunk',
         skinFontScale:       1.0,
+        skinLowQualityAssets: false,
         customSkinCss:       '',
         savedCustomSkins:    []
     },
