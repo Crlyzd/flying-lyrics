@@ -77,7 +77,7 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
       - `skinSanitizer.js`: User CSS sanitizer (`https://fonts.googleapis.com/css2?...` `@import` allowlist) and metadata comment parser.
       - `skinDomBuilder.js`: Semantic Skin Mode Document PiP shell builder (zero `innerHTML`, Shuffle/Repeat/Like/Album, `A-`/`A+` zoom).
       - `skinLyricsRenderer.js`: Detached read-only DOM lyric renderer and auto-scroll manager for Skin Mode.
-      - `skinManager.js`: Preset/custom CSS injection, no-code overrides, and track card diff-updater.
+      - `skinManager.js`: Preset/custom CSS injection and track card diff-updater (`.is-empty` cover handling).
     - `skins/`:
       - `skin-base.css`, `skin-template.css`: Minimal Skin Mode structural reset and self-documented user starter template.
       - `presets/*.css` & `assets/*.jpg`: 10 built-in presets (`cyberpunk`, `gta6`, `eink`, `arcade`, `retro-hifi`, `winamp-classic`, `frutiger-aero`, `walkman`, `lofi-rain`, `liquid-glass`) and compressed artwork.
@@ -86,7 +86,8 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
       - `layout.js`: Canvas layout calculations, dynamic line heights, and scroll coordinates.
       - `emptyStateQuotes.js`: Inspirational lyric quotes for idle/empty player states.
       - `pipBadge.js`: PiP indicator badges and floating status overlays.
-      - `pipSync.js`: Audio playback synchronization, mute handling, and volume event latches.
+      - `pipSync.js`: Audio playback synchronization, mute handling, diff-guarded Skin controls, and volume event latches.
+      - `skinTick.js`: Skin Mode render tick coordinator, `< 180×220` small-window sleep, and Eco Mode idle/active pacing.
       - `textDrawer.js`: Canvas typography, active line glow, font scaling, and multi-layer rendering.
 - **`src/popup/`**: Extension Action Popup:
   - `popup.html`, `popup.js`, `fonts.js`.
@@ -96,17 +97,17 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
     - `galaxy-mesh.css`, `galaxy-picker.css`, `galaxy-theme.css`: Galaxy Mode animated canvas and picker styles.
     - `lyrics-preview.css`, `lyrics-search.css`: Lyric panel, active highlight, and manual search modal styles.
     - `controls.css`: Barrel stylesheet aggregating all control components.
-    - `controls-buttons.css`, `controls-inputs.css`, `controls-sliders.css`, `controls-toggles.css`, `controls-misc.css`, `controls-skins.css`: Component styles (including Window Mode & Skin Studio).
+    - `controls-buttons.css`, `controls-inputs.css`, `controls-sliders.css`, `controls-toggles.css`, `controls-misc.css`, `controls-skins.css`, `controls-skins-drawer.css`: Component styles (including Window Mode, Skin Gallery, and Custom CSS drawer).
     - `controls-dev.css`: Developer tools panel styles (stripped in production builds).
     - `tour.css`: Onboarding tour overlay and spotlight styles.
   - `js/`: Modular popup controllers:
     - `popup-constants.js`: Shared DOM IDs, storage keys, and constant tokens.
     - `popup-state.js`, `popup-ui.js`, `popup-lyrics.js`, `popup-lyrics-search.js`: Lyric handling and manual search dialogs.
     - `popup-visuals.js`, `popup-visuals-colors.js`, `popup-visuals-fonts.js`: Visual styling, HSL palettes, typography, and symmetric Floating/Skins lock.
-    - `popup-skins.js`, `popup-skins-community.js`: Skin Gallery (Installed presets/slots & GitHub Pages Community fetch), Quick Color Overrides, and Custom CSS `.css` I/O.
+    - `popup-skins.js`, `popup-skins-gallery.js`, `popup-skins-community.js`, `popup-skins-assets.js`: Skin Gallery (`Presets` & `Installed & Custom` with `N / 30` counter, full-gallery banner, search, A-Z sorting, lazy banners), GitHub Pages Community fetch, optional client-side WebP asset downscaling (`Smaller Skin Images`), and Custom CSS `.css` I/O.
     - `popup-tour.js`, `popup-tour-steps.js`: Interactive multi-step onboarding tour.
     - `popup-backup.js`, `popup-settings.js`, `popup-dev.js`, `presets.js`: Configuration sync, options, and dev tools.
-- **`src/pages/`**: Onboarding (`welcome.html`/`.js`), Synced Lyrics Editor (`editor.html`/`.js`), Document PiP standalone page (`pip.html`/`pip.js`).
+- **`src/pages/`**: Onboarding (`welcome.html`/`.js`), Synced Lyrics Editor (`editor.html`/`.js`), Firefox `.fly` backup import helper (`import.html`/`.js`), Document PiP standalone page (`pip.html`/`pip.js`).
 - **`tools/`**:
   - `build.js`: Cross-browser packaging pipeline generating production zip bundles in `dist/` with dev tools stripped.
   - `bump-version.js`: Atomic SemVer version bumping utility across Chromium, Firefox, active manifests, and tooling fallbacks.

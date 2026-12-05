@@ -10,7 +10,7 @@ The floating lyric window is rendered using an offscreen/onscreen 2D Canvas pipe
 - `renderer/layout.js`: Calculates line dimensions, padding, wrap boundaries, and kinetic scroll offsets.
 - `renderer/textDrawer.js`: Renders individual lyric lines with active aura glows, custom fonts, and drop shadows.
 - `renderer/effects.js`: Renders dynamic galaxy blobs, star twinkle systems, and album background blur.
-- `renderer/pipBadge.js` & `renderer/pipSync.js`: Manages overlay status badges and audio/volume synchronization.
+- `renderer/pipBadge.js`, `renderer/emptyStateQuotes.js`, & `renderer/pipSync.js`: Manages overlay status badges, rotating waiting quotes, and audio/volume synchronization (while `renderer/skinTick.js` coordinates Skin Mode's detached DOM tick).
 
 ### Rendering Architecture
 ```
