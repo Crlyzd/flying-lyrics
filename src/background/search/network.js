@@ -5,7 +5,7 @@
 const DEFAULT_TIMEOUT_MS = 5000;
 
 const EXTENSION_VERSION = (typeof chrome !== 'undefined' && chrome.runtime?.getManifest)
-    ? (chrome.runtime.getManifest()?.version || '6.0.1') : '6.0.1';
+    ? (chrome.runtime.getManifest()?.version || '6.1.0') : '6.1.0';
 
 const LRCLIB_CLIENT_HEADERS = {
     'Lrclib-Client': `FlyingLyrics/${EXTENSION_VERSION} (https://github.com/Crlyzd/flying-lyrics)`,
