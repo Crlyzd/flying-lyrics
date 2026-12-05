@@ -47,9 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function saveAndNotify(changes) {
-        storage.set(changes, () => {
-            notifyTab(changes);
+    function saveAndNotify(changes, callback) {
+        storage.set(changes, (err) => {
+            if (!err) notifyTab(changes);
+            if (typeof callback === 'function') callback(err || null);
         });
     }
 

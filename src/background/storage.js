@@ -4,6 +4,45 @@
     const globalScope = typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : window);
     globalScope.FLYING_LYRICS = globalScope.FLYING_LYRICS || {};
 
+    function partitionSetItems(items, syncKeys, cloudSync) {
+        const syncItems = {};
+        const localItems = {};
+        let hasSync = false;
+        let hasLocal = false;
+
+        for (const [key, val] of Object.entries(items)) {
+            if (key !== 'cloudSyncEnabled' && cloudSync && syncKeys.has(key)) {
+                syncItems[key] = val;
+                hasSync = true;
+            } else {
+                localItems[key] = val;
+                hasLocal = true;
+            }
+        }
+        return { syncItems, localItems, hasSync, hasLocal };
+    }
+
+    function writeLocalItems(localItems, done) {
+        chrome.storage.local.set(localItems, () => {
+            const err = chrome.runtime.lastError || null;
+            if (err) {
+                console.warn('[Flying Lyrics] chrome.storage.local.set failed:', err);
+            }
+            done(err);
+        });
+    }
+
+    function writeSyncWithFallback(syncItems, done) {
+        chrome.storage.sync.set(syncItems, () => {
+            if (!chrome.runtime.lastError) {
+                done(null);
+                return;
+            }
+            console.warn('[Flying Lyrics] chrome.storage.sync.set failed, falling back to local:', chrome.runtime.lastError);
+            writeLocalItems(syncItems, done);
+        });
+    }
+
     const storage = {
         // List of keys to store in chrome.storage.sync
         syncKeys: new Set([
@@ -182,56 +221,24 @@
 
         set(items, callback) {
             chrome.storage.local.get('cloudSyncEnabled', (syncStatus) => {
-                const cloudSync = syncStatus.cloudSyncEnabled !== false;
-                const syncItems = {};
-                const localItems = {};
-                let hasSync = false;
-                let hasLocal = false;
-
-                for (const [key, val] of Object.entries(items)) {
-                    if (key === 'cloudSyncEnabled') {
-                        localItems[key] = val;
-                        hasLocal = true;
-                    } else if (cloudSync && this.syncKeys.has(key)) {
-                        syncItems[key] = val;
-                        hasSync = true;
-                    } else {
-                        localItems[key] = val;
-                        hasLocal = true;
-                    }
-                }
+                const cloudSync = syncStatus?.cloudSyncEnabled !== false;
+                const { syncItems, localItems, hasSync, hasLocal } = partitionSetItems(items, this.syncKeys, cloudSync);
 
                 let pending = (hasSync ? 1 : 0) + (hasLocal ? 1 : 0);
                 if (pending === 0) {
-                    if (callback) callback();
+                    if (callback) callback(null);
                     return;
                 }
 
-                const decrement = () => {
+                let setError = null;
+                const done = (err) => {
+                    if (err && !setError) setError = err;
                     pending--;
-                    if (pending === 0 && callback) {
-                        callback();
-                    }
+                    if (pending === 0 && callback) callback(setError);
                 };
 
-                if (hasSync) {
-                    chrome.storage.sync.set(syncItems, () => {
-                        if (chrome.runtime.lastError) {
-                            console.warn('[Flying Lyrics] chrome.storage.sync.set failed, falling back to local:', chrome.runtime.lastError);
-                            chrome.storage.local.set(syncItems, decrement);
-                        } else {
-                            decrement();
-                        }
-                    });
-                }
-                if (hasLocal) {
-                    chrome.storage.local.set(localItems, () => {
-                        if (chrome.runtime.lastError) {
-                            console.warn('[Flying Lyrics] chrome.storage.local.set failed:', chrome.runtime.lastError);
-                        }
-                        decrement();
-                    });
-                }
+                if (hasSync) writeSyncWithFallback(syncItems, done);
+                if (hasLocal) writeLocalItems(localItems, done);
             });
         },
 
