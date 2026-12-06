@@ -74,6 +74,8 @@ document.addEventListener('DOMContentLoaded', () => {
         popupSlides:          document.getElementById('popup-slides'),
         popupWindowContainer: document.querySelector('.popup-window-container'),
         btnOpenHelp:          document.getElementById('btn-open-help'),
+        corePermBanner:       document.getElementById('core-perm-banner'),
+        btnGrantCorePerms:    document.getElementById('btn-grant-core-perms'),
 
         // ── Font controls ─────────────────────────────────────
         fontFamilySelect:     document.getElementById('font-family-select'),
@@ -153,6 +155,8 @@ document.addEventListener('DOMContentLoaded', () => {
         skinLimitDismissBtn:     document.getElementById('skin-limit-dismiss-btn'),
         skinGalleryInstalled: document.getElementById('skin-gallery-installed'),
         skinGalleryCommunity: document.getElementById('skin-gallery-community'),
+        commPermBanner:       document.getElementById('comm-perm-banner'),
+        btnGrantCommPerms:    document.getElementById('btn-grant-comm-perms'),
         skinCommunityList:    document.getElementById('skin-community-list'),
         skinCommunityStatus:  document.getElementById('skin-community-status'),
         skinCommunityRefresh: document.getElementById('skin-community-refresh'),

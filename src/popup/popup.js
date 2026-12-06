@@ -6,6 +6,37 @@
 //  Loads last, after popup-state, ui, lyrics, visuals, settings.
 // =========================================================
 
+function initCorePermissionBanner(el, popup) {
+    const perms = window.FLYING_LYRICS?.permissions;
+    if (!perms || !el.corePermBanner || !el.btnGrantCorePerms) return;
+
+    perms.hasOrigins(perms.CORE_ORIGINS).then((granted) => {
+        el.corePermBanner.classList.toggle('visible', !granted);
+    });
+
+    el.btnGrantCorePerms.addEventListener('click', () => {
+        // Must invoke requestOriginsSync synchronously before any await for Firefox gesture token
+        const reqPromise = perms.requestOriginsSync(perms.CORE_ORIGINS);
+        el.btnGrantCorePerms.disabled = true;
+        reqPromise.then((res) => {
+            const label = el.corePermBanner.querySelector('span');
+            if (res?.granted) {
+                el.btnGrantCorePerms.disabled = false;
+                el.corePermBanner.classList.remove('visible');
+                const activeMode = el.pipModeGroup?.querySelector('.pip-mode-btn.selected')?.dataset?.mode || 'document';
+                if (typeof popup.initPipModeSelector === 'function') popup.initPipModeSelector(activeMode);
+                return;
+            }
+            el.btnGrantCorePerms.disabled = Boolean(res?.unsupported);
+            if (label) {
+                label.textContent = res?.unsupported
+                    ? 'Enable site access in extension settings.'
+                    : 'Permission denied — click Allow to retry.';
+            }
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const popup   = window.FLYING_LYRICS.popup;
     const el      = popup.el;
@@ -13,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox')) {
         document.body.classList.add('is-firefox');
     }
+    initCorePermissionBanner(el, popup);
 
     // Fallbacks if config.js somehow isn't loaded yet into the background context
     const fallbackDefaults = {

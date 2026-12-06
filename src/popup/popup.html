@@ -105,6 +105,12 @@
                     Help, how to use Flying Lyrics ??
                 </button>
 
+                <!-- CORE PERMISSION NOTICE (Sky Blue / Conditional) -->
+                <div class="skin-lock-banner perm-banner" id="core-perm-banner" role="status">
+                    <span>Site access needed for Spotify, YT Music &amp; lyrics.</span>
+                    <button type="button" class="skin-enable-btn" id="btn-grant-core-perms">Allow</button>
+                </div>
+
                 <!-- SEARCH & SELECT LYRIC VERSION -->
                 <div class="control-group">
                     <label>Manual Lyric Search</label>
@@ -447,6 +453,10 @@
                             <div class="skin-preset-island" id="skin-gallery-installed"></div>
 
                             <div class="skin-community-pane hidden" id="skin-gallery-community">
+                                <div class="skin-lock-banner perm-banner" id="comm-perm-banner" role="status">
+                                    <span>Allow GitHub access to load Community Skins.</span>
+                                    <button type="button" class="skin-enable-btn" id="btn-grant-comm-perms">Allow</button>
+                                </div>
                                 <div class="skin-preset-island" id="skin-community-list"></div>
                                 <div class="skin-comm-footer">
                                     <span id="skin-community-status">Hosted free on GitHub Pages</span>
@@ -823,6 +833,7 @@
     <!-- Modular JS — loaded in dependency order -->
     <script src="js/presets.js"></script>
     <script src="js/popup-constants.js"></script>
+    <script src="js/popup-permissions.js"></script>
     <script src="js/popup-state.js"></script>
     <script src="js/popup-ui.js"></script>
     <script src="js/popup-lyrics.js"></script>
