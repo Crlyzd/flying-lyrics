@@ -62,6 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
         skinLowQualityAssets: false,
         customSkinCss: '',
         savedCustomSkins: [],
+        lastPopupTab: 'lyrics',
+        lastVisualSubTab: '',
+        lastSkinGalleryTab: 'installed',
         
         themeAccent: 'galaxy',
         popupBgAnimation: false,
@@ -82,10 +85,30 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el.toggleAutolaunch) el.toggleAutolaunch.checked = items.autoLaunch;
         if (popup.initPipModeSelector) popup.initPipModeSelector(items.pipMode);
         if (popup.applySkinModeLockState) popup.applySkinModeLockState(items.pipMode);
+
+        const validStaticTabs = ['lyrics', 'visuals', 'settings', 'system'];
+        const validVisualSubTabs = ['pip', 'skins', 'popup'];
+        const resolvedSubTab = validVisualSubTabs.includes(items.lastVisualSubTab)
+            ? items.lastVisualSubTab
+            : (items.pipMode === 'skin' ? 'skins' : 'pip');
+        const activeStaticTab = validStaticTabs.includes(items.lastPopupTab)
+            ? items.lastPopupTab
+            : 'lyrics';
+
         if (popup.selectVisualSubTab) {
-            popup.selectVisualSubTab(items.pipMode === 'skin' ? 'skins' : 'pip');
+            popup.selectVisualSubTab(resolvedSubTab, { persist: false });
         }
-        if (popup.initSkinsUI) popup.initSkinsUI(items);
+        if (popup.switchTab) {
+            popup.switchTab(activeStaticTab, { persist: false });
+        }
+        popup.state.pendingTab = (items.lastPopupTab === 'dev' && !items.needsOnboardingTour)
+            ? 'dev'
+            : null;
+        if (popup.initSkinsUI) {
+            popup.initSkinsUI(items, {
+                isSkinsViewVisible: activeStaticTab === 'visuals' && resolvedSubTab === 'skins'
+            });
+        }
         if (el.toggleSkinLowQuality) el.toggleSkinLowQuality.checked = !!items.skinLowQualityAssets;
         if (el.toggleEcoMode) el.toggleEcoMode.checked = items.ecoMode;
         if (el.toggleFluidScrolling) el.toggleFluidScrolling.checked = items.fluidScrolling;

@@ -594,7 +594,7 @@
                     if (isHidden) {
                         helpBtn.classList.remove('hidden');
                         if (typeof popup.switchTab === 'function') {
-                            popup.switchTab('lyrics');
+                            popup.switchTab('lyrics', { persist: false });
                         }
                         showToast('Help banner revealed on Lyrics tab');
                     } else {
@@ -853,6 +853,13 @@
                 }
             });
         });
+
+        if (popup.state?.pendingTab === 'dev' && !document.getElementById('tour-overlay')) {
+            popup.state.pendingTab = null;
+            if (typeof popup.switchTab === 'function') {
+                popup.switchTab('dev', { persist: false });
+            }
+        }
 
         // Initial setup & start polling if dev tab is currently visible
         if (devTabBtn.classList.contains('active') || document.getElementById('tab-dev')?.classList.contains('active')) {

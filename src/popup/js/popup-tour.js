@@ -104,19 +104,12 @@
 
         // 1. Programmatically navigate to target tab
         if (step.tab && typeof popup.switchTab === 'function') {
-            popup.switchTab(step.tab);
+            popup.switchTab(step.tab, { persist: false });
         }
 
         // 2. Programmatically navigate to target visuals sub-tab if applicable
-        if (step.subTab) {
-            const el = popup.el;
-            if (step.subTab === 'pip' && el.subTabPipBtn) {
-                el.subTabPipBtn.click();
-            } else if (step.subTab === 'skins' && el.subTabSkinsBtn) {
-                el.subTabSkinsBtn.click();
-            } else if (step.subTab === 'popup' && el.subTabPopupBtn) {
-                el.subTabPopupBtn.click();
-            }
+        if (step.subTab && typeof popup.selectVisualSubTab === 'function') {
+            popup.selectVisualSubTab(step.subTab, { persist: false });
         }
 
         // Wait a brief moment for DOM layouts to settle after tab-switches

@@ -10,9 +10,10 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 (() => {
     const isFirefox = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 
-    window.FLYING_LYRICS.popup.initSkinsUI = function (initialItems) {
+    window.FLYING_LYRICS.popup.initSkinsUI = function (initialItems, options = {}) {
         const popup = window.FLYING_LYRICS.popup;
         const el = popup.el;
+        const storage = window.FLYING_LYRICS.storage;
         const gallery = popup.skinGallery;
         const sanitize = window.FLYING_LYRICS.sanitizeSkinCss;
         const parseMeta = window.FLYING_LYRICS.parseSkinCssMetadata;
@@ -26,6 +27,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         let searchQuery = '';
         let activeImportOpId = 0;
         let isSavingSkin = false;
+        let hasLoadedCommunity = false;
 
         const isCommunityTabActive = () => Boolean(el.skinGalleryCommunityBtn?.classList.contains('active'));
         const isDownloadedSkinActive = () => activePreset === 'custom' && savedSkins.some(s => !!s.sourceUrl && s.css === customCss);
@@ -208,15 +210,29 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             applySearchQuery('');
         }
 
-        function switchGallery(tab) {
+        function switchGallery(tab, opts = {}) {
+            const { persist = true, shouldLoad = true } = opts;
             const isComm = tab === 'community';
             el.skinGalleryInstalled?.classList.toggle('hidden', isComm);
             el.skinGalleryCommunity?.classList.toggle('hidden', !isComm);
             el.skinGalleryInstalledBtn?.classList.toggle('active', !isComm);
             el.skinGalleryCommunityBtn?.classList.toggle('active', isComm);
             gallery.syncLimitBannerManageBtn(el, isComm);
-            if (isComm) community.loadIndex(false);
+            if (persist && storage) {
+                storage.set({ lastSkinGalleryTab: isComm ? 'community' : 'installed' });
+            }
+            if (isComm && shouldLoad) {
+                hasLoadedCommunity = true;
+                community.loadIndex(false);
+            }
         }
+
+        popup.ensureCommunitySkinsLoaded = function () {
+            if (isCommunityTabActive() && !hasLoadedCommunity) {
+                hasLoadedCommunity = true;
+                community.loadIndex(false);
+            }
+        };
 
         async function handleImportCssFile(file) {
             const opId = ++activeImportOpId;
@@ -371,5 +387,10 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         if (el.skinCssInput) el.skinCssInput.value = isDownloadedSkinActive() ? '' : customCss;
         renderGallery();
         updateDrawerVisibility();
+        const initialGalleryTab = initialItems.lastSkinGalleryTab === 'community' ? 'community' : 'installed';
+        switchGallery(initialGalleryTab, {
+            persist: false,
+            shouldLoad: Boolean(options.isSkinsViewVisible)
+        });
     };
 })();

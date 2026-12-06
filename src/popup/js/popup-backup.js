@@ -231,6 +231,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (items.communitySkinsCache) delete items.communitySkinsCache;
                 if (items.welcomeTabId) delete items.welcomeTabId;
                 if (items.anonymousClientId) delete items.anonymousClientId;
+                delete items.lastPopupTab;
+                delete items.lastVisualSubTab;
+                delete items.lastSkinGalleryTab;
 
                 const envelope = {
                     __app: "flying-lyrics",

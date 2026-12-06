@@ -96,7 +96,10 @@ Object.assign(window.FLYING_LYRICS.popup, {
         skinFontScale:       1.0,
         skinLowQualityAssets: false,
         customSkinCss:       '',
-        savedCustomSkins:    []
+        savedCustomSkins:    [],
+        lastPopupTab:        'lyrics',
+        lastVisualSubTab:    '',
+        lastSkinGalleryTab:  'installed'
     },
 
     MAX_SAVED_SKINS: 30,

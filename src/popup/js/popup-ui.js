@@ -248,13 +248,30 @@ document.addEventListener('DOMContentLoaded', () => {
      * tab button as active. All other tabs are deactivated.
      * @param {string} tabId  The data-tab value (e.g. "lyrics", "visuals")
      */
-    function switchTab(tabId) {
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.tab === tabId);
+    function switchTab(tabId, options = {}) {
+        const { persist = true } = options;
+        const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+        const targetBtn = tabBtns.find(btn => btn.dataset.tab === tabId);
+        const targetPane = tabId ? document.getElementById(`tab-${tabId}`) : null;
+        const resolvedTab = (targetBtn && targetPane) ? tabId : 'lyrics';
+
+        tabBtns.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === resolvedTab);
         });
         document.querySelectorAll('.tab-pane').forEach(pane => {
-            pane.classList.toggle('active', pane.id === `tab-${tabId}`);
+            pane.classList.toggle('active', pane.id === `tab-${resolvedTab}`);
         });
+
+        if (persist) {
+            if (popup.state) popup.state.pendingTab = null;
+            if (resolvedTab === tabId) {
+                storage.set({ lastPopupTab: resolvedTab });
+            }
+        }
+
+        if (resolvedTab === 'visuals' && el.subTabSkinsPane?.classList.contains('active')) {
+            popup.ensureCommunitySkinsLoaded?.();
+        }
     }
     popup.switchTab = switchTab;
 
@@ -341,7 +358,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Expose switchTab globally so other modules (e.g. popup-lyrics.js)
-    // can programmatically navigate to a specific tab if needed.
-    popup.switchTab = switchTab;
 });

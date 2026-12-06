@@ -136,17 +136,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================
     let currentPipModeLock = 'document';
 
-    function selectVisualSubTab(tabName) {
+    function selectVisualSubTab(tabName, options = {}) {
+        const { persist = true } = options;
         const map = {
             pip: { btn: el.subTabPipBtn, pane: el.subTabPipPane },
             skins: { btn: el.subTabSkinsBtn, pane: el.subTabSkinsPane },
             popup: { btn: el.subTabPopupBtn, pane: el.subTabPopupPane }
         };
+        if (!Object.prototype.hasOwnProperty.call(map, tabName)) return;
+
         Object.entries(map).forEach(([key, pair]) => {
             const active = key === tabName;
             if (pair.btn) pair.btn.classList.toggle('active', active);
             if (pair.pane) pair.pane.classList.toggle('active', active);
         });
+
+        if (persist) {
+            storage.set({ lastVisualSubTab: tabName });
+        }
+
+        const visualsPane = document.getElementById('tab-visuals');
+        if (tabName === 'skins' && visualsPane?.classList.contains('active')) {
+            popup.ensureCommunitySkinsLoaded?.();
+        }
     }
     popup.selectVisualSubTab = selectVisualSubTab;
 

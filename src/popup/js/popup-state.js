@@ -21,7 +21,8 @@ window.FLYING_LYRICS.popup.state = {
     activeSource:          null,
     activeSearchQuery:     '',
     currentlyAppliedFont:  '',
-    currentlyLoadingFont:  ''
+    currentlyLoadingFont:  '',
+    pendingTab:            null
 };
 
 window.FLYING_LYRICS.popup.el = null;
