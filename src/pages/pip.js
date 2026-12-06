@@ -140,32 +140,50 @@
         const dpr = window.devicePixelRatio || 1;
         const w = window.innerWidth;
         const h = window.innerHeight;
+        const targetW = Math.max(1, Math.round(w * dpr));
+        const targetH = Math.max(1, Math.round(h * dpr));
 
-        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+            canvas.width = targetW;
+            canvas.height = targetH;
             canvas.style.width = `${w}px`;
             canvas.style.height = `${h}px`;
-            if (ctx) ctx.scale(dpr, dpr);
+            if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
+    }
+
+    let resizeTimer = null;
+    let lastDpr = window.devicePixelRatio || 1;
+    let ignoreSaveUntil = 0;
+
+    function saveWindowSize() {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            resizeTimer = null;
+            const w = window.outerWidth;
+            const h = window.outerHeight;
+            if (w < 200 || h < 200) return;
+            if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+                chrome.storage.local.set({ lastWindowPipWidth: w, lastWindowPipHeight: h });
+            }
+        }, 500);
     }
 
     window.addEventListener('resize', () => {
         resizeCanvas();
+        const currentDpr = window.devicePixelRatio || 1;
+        if (Math.abs(currentDpr - lastDpr) > 0.01) {
+            lastDpr = currentDpr;
+            ignoreSaveUntil = performance.now() + 1000;
+            if (resizeTimer) {
+                clearTimeout(resizeTimer);
+                resizeTimer = null;
+            }
+            return;
+        }
+        if (performance.now() < ignoreSaveUntil) return;
         saveWindowSize();
     });
-
-    let resizeTimer = null;
-    function saveWindowSize() {
-        if (resizeTimer) clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            const w = window.outerWidth;
-            const h = window.outerHeight;
-            if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-                chrome.storage.local.set({ lastPipWidth: w, lastPipHeight: h });
-            }
-        }, 500);
-    }
 
     // ── Kinetic Render Loop ───────────────────────────────────────────────────
     function getInterpolatedTime() {
