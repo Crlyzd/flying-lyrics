@@ -25,6 +25,10 @@
     fl.fluidScrolling = fl.defaults.fluidScrolling;
     fl.lastPipWidth = fl.defaults.lastPipWidth;
     fl.lastPipHeight = fl.defaults.lastPipHeight;
+    fl.lastSkinPipWidth = fl.defaults.lastSkinPipWidth;
+    fl.lastSkinPipHeight = fl.defaults.lastSkinPipHeight;
+    fl.lastWindowPipWidth = fl.defaults.lastWindowPipWidth;
+    fl.lastWindowPipHeight = fl.defaults.lastWindowPipHeight;
 
     // Visual Settings
     fl.userFontFamily = fl.defaults.customFont;
@@ -104,6 +108,10 @@
         fl.fluidScrolling = items.fluidScrolling;
         fl.lastPipWidth = items.lastPipWidth;
         fl.lastPipHeight = items.lastPipHeight;
+        fl.lastSkinPipWidth = items.lastSkinPipWidth;
+        fl.lastSkinPipHeight = items.lastSkinPipHeight;
+        fl.lastWindowPipWidth = items.lastWindowPipWidth;
+        fl.lastWindowPipHeight = items.lastWindowPipHeight;
 
         // Visual
         fl.userFontFamily = items.customFont;

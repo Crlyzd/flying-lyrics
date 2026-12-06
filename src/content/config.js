@@ -75,6 +75,10 @@ window.FLYING_LYRICS.defaults = {
     pipMode: 'document',
     lastPipWidth: 200,
     lastPipHeight: 250,
+    lastSkinPipWidth: 320,
+    lastSkinPipHeight: 460,
+    lastWindowPipWidth: 360,
+    lastWindowPipHeight: 480,
 
     // Skin Mode Settings
     skinPreset: 'cyberpunk',

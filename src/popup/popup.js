@@ -54,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
         lineSpacing: 4, verticalAnchor: 5, albumCoverMode: false, telemetryConsent: true,
         pipMode: 'document', cloudSyncEnabled: true, ecoMode: true, fluidScrolling: false,
         lastPipWidth: 200, lastPipHeight: 250,
+        lastSkinPipWidth: 320, lastSkinPipHeight: 460,
+        lastWindowPipWidth: 360, lastWindowPipHeight: 480,
         needsOnboardingTour: false, onboardingTourStep: 0,
         skinPreset: 'cyberpunk',
         skinFontScale: 1.0,

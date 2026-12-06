@@ -21,6 +21,18 @@
         if (p.lastPipHeight !== undefined) {
             fl.lastPipHeight = p.lastPipHeight;
         }
+        if (p.lastSkinPipWidth !== undefined) {
+            fl.lastSkinPipWidth = p.lastSkinPipWidth;
+        }
+        if (p.lastSkinPipHeight !== undefined) {
+            fl.lastSkinPipHeight = p.lastSkinPipHeight;
+        }
+        if (p.lastWindowPipWidth !== undefined) {
+            fl.lastWindowPipWidth = p.lastWindowPipWidth;
+        }
+        if (p.lastWindowPipHeight !== undefined) {
+            fl.lastWindowPipHeight = p.lastWindowPipHeight;
+        }
         if (p.pipMode !== undefined) {
             if (fl.pipMode !== p.pipMode) {
                 fl.pipMode = p.pipMode;

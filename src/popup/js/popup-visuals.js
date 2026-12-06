@@ -258,7 +258,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     customFont: "'Fredoka', sans-serif", fontSize: 26, bgBlur: 2, bgDarkness: 40,
                     coverMode: 'fill', glowEnabled: false, glowStyle: 'theme', spotlightEnabled: false, lyricShadowEnabled: true, lyricAlignment: 'center',
                     lineSpacing: 4, verticalAnchor: 5, albumCoverMode: false,
-                    lastPipWidth: 200, lastPipHeight: 250
+                    lastPipWidth: 200, lastPipHeight: 250,
+                    lastSkinPipWidth: 320, lastSkinPipHeight: 460,
+                    lastWindowPipWidth: 360, lastWindowPipHeight: 480
                 };
 
                 if (el.fontFamilySelect) el.fontFamilySelect.value = pipDefaults.customFont;
