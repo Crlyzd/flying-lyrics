@@ -5,6 +5,61 @@
     //  FLYING LYRICS — NATIVE VIDEO PIP (BORDERLESS CANVAS STREAM DRIVER)
     // ─────────────────────────────────────────────────────────────────────────────
 
+    const VIDEO_RESIZE_DEBOUNCE_MS = 180;
+    let videoResizeTimer = null;
+    let pendingVideoDim = null;
+
+    function clearVideoResizeTimer() {
+        if (videoResizeTimer) {
+            clearTimeout(videoResizeTimer);
+            videoResizeTimer = null;
+        }
+        pendingVideoDim = null;
+    }
+
+    /**
+     * Synchronizes Video PiP's captureStream canvas as a debounced 1:1 square so
+     * rounding or cross-monitor DPI steps never alter aspect ratio and trigger browser resizes.
+     */
+    fl.syncVideoPipCanvasSize = function (rawW, rawH) {
+        if (!fl.canvas || rawW <= 0 || rawH <= 0) return null;
+        const rawDim = Math.round(Math.min(rawW, rawH));
+        const clampedDim = Math.max(100, fl.ecoMode ? Math.min(480, rawDim) : rawDim);
+
+        if (fl.lastW === -1 || fl.lastH === -1) {
+            clearVideoResizeTimer();
+            fl.canvas.width = clampedDim;
+            fl.canvas.height = clampedDim;
+            fl.lastW = clampedDim;
+            fl.lastH = clampedDim;
+            fl.needsLayoutUpdate = true;
+            return { w: clampedDim, h: clampedDim };
+        }
+
+        if (clampedDim === fl.lastW && clampedDim === fl.lastH) {
+            clearVideoResizeTimer();
+            return { w: fl.canvas.width, h: fl.canvas.height };
+        }
+
+        if (pendingVideoDim !== clampedDim) {
+            clearVideoResizeTimer();
+            pendingVideoDim = clampedDim;
+            videoResizeTimer = setTimeout(() => {
+                videoResizeTimer = null;
+                pendingVideoDim = null;
+                if (!fl.pipWin || fl.activePipType !== 'video' || !fl.canvas) return;
+                fl.canvas.width = clampedDim;
+                fl.canvas.height = clampedDim;
+                fl.lastW = clampedDim;
+                fl.lastH = clampedDim;
+                fl.needsLayoutUpdate = true;
+                fl.needsVideoFramePush = true;
+            }, VIDEO_RESIZE_DEBOUNCE_MS);
+        }
+
+        return { w: fl.canvas.width, h: fl.canvas.height };
+    };
+
     fl.prepareVideoPip = function () {
         if (fl.pipWin && fl.activePipType === 'video') return; // Already running video pip
 
@@ -201,6 +256,7 @@
 
             // Handle Exit
             const onLeave = () => {
+                clearVideoResizeTimer();
                 pipWin.removeEventListener('resize', onResize);
                 video.removeEventListener('leavepictureinpicture', onLeave);
                 video.removeEventListener('play', onPlay);

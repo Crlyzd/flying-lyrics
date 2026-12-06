@@ -2,26 +2,83 @@
     const fl = window.FLYING_LYRICS;
 
     let resizeTimeout = null;
-    function saveWindowSize(win, w, h) {
-        if (resizeTimeout) clearTimeout(resizeTimeout);
+    const MIN_VALID_PIP_DIM = 120;
+    const DPI_CHANGE_COOLDOWN_MS = 1000;
+
+    function clearPendingResizeSave() {
+        if (resizeTimeout) {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = null;
+        }
+    }
+
+    /**
+     * Persists the latest user-chosen viewport dimensions for the active PiP mode.
+     */
+    function saveWindowSize(win, mode, w, h) {
+        if (w < MIN_VALID_PIP_DIM || h < MIN_VALID_PIP_DIM) return;
+        clearPendingResizeSave();
         resizeTimeout = setTimeout(() => {
+            resizeTimeout = null;
             if (!win || win.closed || win !== fl.pipWin) return;
-            fl.lastPipWidth = w;
-            fl.lastPipHeight = h;
+            const widthKey = mode === 'skin' ? 'lastSkinPipWidth' : 'lastPipWidth';
+            const heightKey = mode === 'skin' ? 'lastSkinPipHeight' : 'lastPipHeight';
+            fl[widthKey] = w;
+            fl[heightKey] = h;
             if (typeof FLYING_LYRICS?.storage?.set === 'function') {
-                FLYING_LYRICS.storage.set({
-                    lastPipWidth: w,
-                    lastPipHeight: h
-                });
+                FLYING_LYRICS.storage.set({ [widthKey]: w, [heightKey]: h });
             }
         }, 500);
     }
 
-    function getSavedSize() {
+    /**
+     * Returns saved dimensions isolated per PiP mode so larger modes never inflate Standard Mode.
+     */
+    function getSavedSize(mode) {
+        if (mode === 'skin') {
+            return {
+                pipWidth: Math.max(fl.lastSkinPipWidth || 320, 320),
+                pipHeight: Math.max(fl.lastSkinPipHeight || 460, 460)
+            };
+        }
+        if (mode === 'window') {
+            return {
+                pipWidth: Math.max(fl.lastWindowPipWidth || 360, 280),
+                pipHeight: Math.max(fl.lastWindowPipHeight || 480, 300)
+            };
+        }
         return {
             pipWidth: fl.lastPipWidth || 200,
             pipHeight: fl.lastPipHeight || 250
         };
+    }
+
+    /**
+     * Attaches a resize listener after initial window setup while ignoring cross-monitor DPI changes.
+     */
+    function attachPipResizeWatcher(activeWin, mode) {
+        let lastDpr = activeWin.devicePixelRatio || 1;
+        let ignoreUntil = 0;
+
+        const onResize = () => {
+            if (fl.pipWin !== activeWin || activeWin.closed) return;
+            const currentDpr = activeWin.devicePixelRatio || 1;
+            if (Math.abs(currentDpr - lastDpr) > 0.01) {
+                lastDpr = currentDpr;
+                ignoreUntil = performance.now() + DPI_CHANGE_COOLDOWN_MS;
+                clearPendingResizeSave();
+                return;
+            }
+            if (performance.now() < ignoreUntil) return;
+            saveWindowSize(activeWin, mode, activeWin.innerWidth, activeWin.innerHeight);
+        };
+
+        // Keep 2000ms settle delay so initial browser-chrome setup sizes are never saved
+        setTimeout(() => {
+            if (fl.pipWin === activeWin && !activeWin.closed) {
+                activeWin.addEventListener('resize', onResize);
+            }
+        }, 2000);
     }
 
     fl.launchPip = async function () {
@@ -38,7 +95,7 @@
     };
 
     fl.launchWindowPip = async function () {
-        const size = getSavedSize();
+        const size = getSavedSize('window');
         try {
             chrome.runtime.sendMessage({
                 type: 'OPEN_PIP_WINDOW',
@@ -64,7 +121,7 @@
 
         try {
             fl.pipLaunchTime = performance.now();
-            const size = getSavedSize();
+            const size = getSavedSize('document');
             fl.pipWin = await window.documentPictureInPicture.requestWindow({
                 width: size.pipWidth,
                 height: size.pipHeight,
@@ -126,21 +183,11 @@
                 fl.extractPalette(preWarmArt);
             }
 
-            // Capture the specific window instance created in this launch cycle
             const activeWin = fl.pipWin;
-
-            // Delay registering the resize listener to avoid capturing initial layout/browser-chrome setup sizes
-            setTimeout(() => {
-                if (fl.pipWin === activeWin && !activeWin.closed) {
-                    activeWin.addEventListener('resize', () => {
-                        if (fl.pipWin === activeWin && !activeWin.closed) {
-                            saveWindowSize(activeWin, activeWin.innerWidth, activeWin.innerHeight);
-                        }
-                    });
-                }
-            }, 2000);
+            attachPipResizeWatcher(activeWin, 'document');
 
             fl.pipWin.addEventListener('pagehide', () => {
+                clearPendingResizeSave();
                 fl.pipWin = null;
                 fl.activePipType = null;
                 fl.canvas = null;
@@ -187,10 +234,10 @@
 
         try {
             fl.pipLaunchTime = performance.now();
-            const size = getSavedSize();
+            const size = getSavedSize('skin');
             fl.pipWin = await window.documentPictureInPicture.requestWindow({
-                width: Math.max(size.pipWidth, 320),
-                height: Math.max(size.pipHeight, 460),
+                width: size.pipWidth,
+                height: size.pipHeight,
                 preferInitialWindowPlacement: true
             });
             fl.activePipType = 'skin';
@@ -202,17 +249,10 @@
             fl._mediaEl = null;
 
             const activeWin = fl.pipWin;
-            setTimeout(() => {
-                if (fl.pipWin === activeWin && !activeWin.closed) {
-                    activeWin.addEventListener('resize', () => {
-                        if (fl.pipWin === activeWin && !activeWin.closed) {
-                            saveWindowSize(activeWin, activeWin.innerWidth, activeWin.innerHeight);
-                        }
-                    });
-                }
-            }, 2000);
+            attachPipResizeWatcher(activeWin, 'skin');
 
             fl.pipWin.addEventListener('pagehide', () => {
+                clearPendingResizeSave();
                 fl.pipWin = null;
                 fl.activePipType = null;
                 fl._els = null;

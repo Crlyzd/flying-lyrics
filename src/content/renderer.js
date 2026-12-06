@@ -77,6 +77,30 @@
         }
     };
 
+    function resolveCanvasSize() {
+        if (fl.activePipType === 'video') {
+            return typeof fl.syncVideoPipCanvasSize === 'function'
+                ? fl.syncVideoPipCanvasSize(fl.pipWin.width, fl.pipWin.height)
+                : { w: fl.pipWin.width, h: fl.pipWin.height };
+        }
+        let w = fl.pipWin.innerWidth;
+        let h = fl.pipWin.innerHeight;
+        if (fl.ecoMode && (w > 480 || h > 480)) {
+            const scale = 480 / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+        }
+        if (w <= 0 || h <= 0) return null;
+        if (w !== fl.lastW || h !== fl.lastH) {
+            fl.canvas.width = w;
+            fl.canvas.height = h;
+            fl.lastW = w;
+            fl.lastH = h;
+            fl.needsLayoutUpdate = true;
+        }
+        return { w, h };
+    }
+
     fl.renderLoop = function () {
         if (!fl.pipWin || (fl.activePipType !== 'video' && fl.pipWin.closed)) return;
 
@@ -264,29 +288,12 @@
         }
         if (!fl.ctx) fl.ctx = fl.canvas.getContext('2d');
 
-        let w = fl.activePipType === 'video' ? fl.pipWin.width : fl.pipWin.innerWidth;
-        let h = fl.activePipType === 'video' ? fl.pipWin.height : fl.pipWin.innerHeight;
-
-        if (fl.ecoMode) {
-            const maxRes = 480;
-            if (w > maxRes || h > maxRes) {
-                const scale = maxRes / Math.max(w, h);
-                w = Math.round(w * scale);
-                h = Math.round(h * scale);
-            }
-        }
-
-        if (w <= 0 || h <= 0) {
+        const dims = resolveCanvasSize();
+        if (!dims || dims.w <= 0 || dims.h <= 0) {
             fl.queueNextFrame(fl.renderLoop);
             return;
         }
-
-        if (w !== fl.lastW || h !== fl.lastH) {
-            fl.canvas.width = w;
-            fl.canvas.height = h;
-            fl.lastW = w; fl.lastH = h;
-            fl.needsLayoutUpdate = true;
-        }
+        const { w, h } = dims;
 
         const vmin = Math.min(w, h) / 100;
         const maxWidth = w * 0.94;
