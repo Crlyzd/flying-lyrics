@@ -32,7 +32,7 @@
   <p><sub><b>WINDOW MODES</b></sub></p>
   <h2>Stays on top. Looks the part.</h2>
   <p>
-    Three distinct floating modes—<b>Standard</b>, <b>Skin</b>, and <b>Borderless</b>—plus a detached pop-out window.<br />
+    Three distinct floating modes—<b>Standard</b>, <b>Skin</b>, and <b>Borderless</b>.<br />
     Always above your browser, Discord, code editor, or fullscreen game.
   </p>
   <img width="100%" src="assets/readme/modes.png" alt="Standard, Skin, and Borderless Window Modes" />
@@ -297,7 +297,7 @@ Non-Latin scripts (Japanese Kanji/Kana, Korean Hangul) often confuse lyric finde
 | :--- | :--- |
 | **Supported Players** | [Spotify Web Player](https://open.spotify.com/) · [YouTube Music](https://music.youtube.com/) |
 | **Browsers** | Chrome, Edge, Chromium-based browsers · Firefox (Skin Mode requires Document PiP / Firefox 151+) |
-| **Window Modes** | Standard (Document PiP) · Skin (Live CSS) · Borderless (Video PiP) · Pop-out Window |
+| **Window Modes** | Standard (Document PiP) · Skin (Live CSS) · Borderless (Video PiP) |
 | **Romanization** | Japanese (Romaji) · Korean (Romaja) · Mandarin Chinese (Pinyin) |
 | **Translations** | 29 languages via Google Translate, MyMemory &amp; NetEase community fallbacks |
 | **Privacy** | 100% open-source · Zero ads · No user account · No personal browsing data sold |
