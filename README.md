@@ -238,7 +238,6 @@ Results from automated test runs across major Spotify Top 50 country charts:
 | New Zealand Top 50 | **100%** | 50 | 0 | 0 | 1141ms | 46 / 4 / 0 |
 | Nigeria Top 50 | **98%** | 49 | 1 | 0 | 1848ms | 28 / 21 / 0 |
 
-> [!NOTE]
 > **Understanding the Benchmark Metrics:**
 > * **`Success`**: Lyrics were found, retrieved, and matched within duration tolerance ($\Delta t \le 6\text{s}$) with high accuracy.
 > * **`* No Match`**: Search candidates were returned by the lyric provider databases, but none passed duration verification (e.g., alternate remixes, live cuts, or instrumental version mismatch).
@@ -256,7 +255,6 @@ Non-Latin scripts (Japanese Kanji/Kana, Korean Hangul) often confuse lyric finde
 | South Korea All-Time Top 500 | **99%** | 497 | 3 | 0 | 1571ms | 344 / 98 / 55 |
 | **Total CJK Deep Benchmark** | **99.6%** | **996** | **4** | **0** | **~1,635ms** | **672 / 252 / 72** |
 
-> [!NOTE]
 > **Want to verify the numbers yourself?** Run `npm run benchmark` or `npm run benchmark:cjk` inside [`tools/benchmark`](./tools/benchmark) to execute the suite live on your machine.
 
 </details>
