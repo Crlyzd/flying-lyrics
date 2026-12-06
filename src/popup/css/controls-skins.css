@@ -9,12 +9,13 @@
 .pip-mode-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     margin-bottom: 8px;
 }
 
 .pip-mode-header label {
     margin-bottom: 0;
+    text-align: center;
 }
 
 .pip-mode-group {
