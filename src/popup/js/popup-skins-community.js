@@ -88,6 +88,18 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         let searchQuery = '';
         let isInstalling = false;
         let activeInstallId = 0;
+        let hasCommunityPerms = true;
+
+        async function checkCommunityPerms() {
+            const perms = window.FLYING_LYRICS?.permissions;
+            if (!perms) return true;
+            hasCommunityPerms = await perms.hasOrigins(perms.COMMUNITY_ORIGINS);
+            el.commPermBanner?.classList.toggle('visible', !hasCommunityPerms);
+            if (hasCommunityPerms && el.btnGrantCommPerms) {
+                el.btnGrantCommPerms.disabled = false;
+            }
+            return hasCommunityPerms;
+        }
 
         function resetBannerObserver() {
             if (bannerObserver) {
@@ -155,6 +167,11 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             const trimmedUrl = (url || '').trim();
             if (!isAllowedUrl(trimmedUrl, allowedHosts)) {
                 setStatus('Only GitHub / Gist HTTPS URLs are allowed.');
+                return false;
+            }
+            if (!hasCommunityPerms) {
+                el.commPermBanner?.classList.add('visible');
+                setStatus('Permission needed for GitHub URLs — click Allow in Community Skins.');
                 return false;
             }
             const installId = ++activeInstallId;
@@ -246,6 +263,13 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 
         async function loadIndex(forceRefresh = false) {
             setStatus('Checking community skins...');
+            const allowed = await checkCommunityPerms();
+            if (!allowed) {
+                currentEntries = [];
+                if (el.skinCommunityList) el.skinCommunityList.replaceChildren();
+                setStatus('Permission needed to load community skins.');
+                return;
+            }
             chrome.storage.local.get({ communitySkinsCache: null }, async ({ communitySkinsCache }) => {
                 const now = Date.now();
                 if (!forceRefresh && communitySkinsCache && (now - communitySkinsCache.ts < CACHE_TTL_MS)) {
@@ -276,33 +300,98 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             renderList(currentEntries);
         }
 
-        async function handleUrlFetchClick() {
-            if (isInstalling) return;
-            el.skinUrlFetchBtn.disabled = true;
-            let ok = false;
-            try {
-                ok = await installFromCssUrl(el.skinUrlInput.value);
-            } finally {
-                el.skinUrlFetchBtn.disabled = false;
-            }
+        function updateUrlFetchFeedback(ok) {
             if (ok) {
                 el.skinUrlInput.value = '';
                 if (el.skinSanitizerWarn) {
                     el.skinSanitizerWarn.textContent = '';
                     el.skinSanitizerWarn.classList.remove('visible');
                 }
-            } else if (el.skinSanitizerWarn && el.skinCommunityStatus?.textContent) {
+                return;
+            }
+            if (el.skinSanitizerWarn && el.skinCommunityStatus?.textContent) {
                 el.skinSanitizerWarn.textContent = el.skinCommunityStatus.textContent;
                 el.skinSanitizerWarn.classList.add('visible');
             }
         }
 
+        function updateCommBannerMessage(msg) {
+            const label = el.commPermBanner?.querySelector('span');
+            if (label) label.textContent = msg;
+        }
+
+        async function resolveUrlPermission(permPromise) {
+            if (!permPromise) return true;
+            const permRes = await permPromise;
+            const granted = Boolean(permRes?.granted);
+            hasCommunityPerms = granted;
+            el.commPermBanner?.classList.toggle('visible', !granted);
+            if (!granted) {
+                const unsupported = Boolean(permRes?.unsupported);
+                if (el.btnGrantCommPerms) el.btnGrantCommPerms.disabled = unsupported;
+                const msg = unsupported
+                    ? 'Enable GitHub site access in extension settings.'
+                    : 'Permission needed for GitHub URLs — allow access to fetch skins.';
+                if (unsupported) updateCommBannerMessage(msg);
+                setStatus(msg);
+            }
+            return granted;
+        }
+
+        async function handleUrlFetchClick() {
+            if (isInstalling) return;
+            const rawUrl = el.skinUrlInput.value;
+            const perms = window.FLYING_LYRICS?.permissions;
+            const hadCommunityPerms = hasCommunityPerms;
+            // Invoke requestOriginsSync synchronously before any await for Firefox gesture token
+            const permPromise = (!hadCommunityPerms && perms && isAllowedUrl(rawUrl, allowedHosts))
+                ? perms.requestOriginsSync(perms.COMMUNITY_ORIGINS)
+                : null;
+
+            el.skinUrlFetchBtn.disabled = true;
+            let ok = false;
+            try {
+                const canFetch = await resolveUrlPermission(permPromise);
+                if (canFetch && !hadCommunityPerms && permPromise) loadIndex(true);
+                if (canFetch) ok = await installFromCssUrl(rawUrl);
+            } finally {
+                el.skinUrlFetchBtn.disabled = false;
+            }
+            updateUrlFetchFeedback(ok);
+        }
+
+        function handleGrantCommPermsClick() {
+            const perms = window.FLYING_LYRICS?.permissions;
+            if (!perms || !el.btnGrantCommPerms) return;
+            const reqPromise = perms.requestOriginsSync(perms.COMMUNITY_ORIGINS);
+            el.btnGrantCommPerms.disabled = true;
+            reqPromise.then((res) => {
+                if (res?.granted) {
+                    el.btnGrantCommPerms.disabled = false;
+                    hasCommunityPerms = true;
+                    el.commPermBanner?.classList.remove('visible');
+                    loadIndex(true);
+                    return;
+                }
+                el.btnGrantCommPerms.disabled = Boolean(res?.unsupported);
+                const msg = res?.unsupported
+                    ? 'Enable GitHub site access in extension settings.'
+                    : 'Permission denied — click Allow to retry.';
+                if (res?.unsupported) updateCommBannerMessage(msg);
+                setStatus(msg);
+            });
+        }
+
         function bindEvents() {
+            checkCommunityPerms();
             if (el.skinCommunityRefresh) {
                 el.skinCommunityRefresh.addEventListener('click', () => loadIndex(true));
             }
             if (el.skinUrlFetchBtn && el.skinUrlInput) {
                 el.skinUrlFetchBtn.addEventListener('click', handleUrlFetchClick);
+            }
+            if (el.btnGrantCommPerms) {
+                el.btnGrantCommPerms.addEventListener('click', handleGrantCommPermsClick);
             }
         }
 
