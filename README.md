@@ -43,7 +43,7 @@
 <table width="100%">
   <tr>
     <td width="52%" align="center" valign="middle">
-      <img width="100%" src="assets/readme/controls.webp" alt="Built-in Playback Controls and Sync Offset" />
+      <img width="100%" src="assets/readme/controls.png" alt="Built-in Playback Controls and Sync Offset" />
     </td>
     <td width="48%" valign="middle">
       <h3>Every control right where your lyrics live.</h3>
