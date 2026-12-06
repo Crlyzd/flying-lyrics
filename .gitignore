@@ -39,3 +39,6 @@ scratch/
 # Benchmark Tool Cache & Reports
 tools/benchmark/data/cache/
 tools/benchmark/reports/
+
+# Local raw README showcase sources
+Showcase/

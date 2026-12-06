@@ -43,7 +43,7 @@
 <table width="100%">
   <tr>
     <td width="52%" align="center" valign="middle">
-      <img width="100%" src="assets/readme/controls.png" alt="Built-in Playback Controls and Sync Offset" />
+      <img width="100%" src="assets/readme/controls.webp" alt="Built-in Playback Controls and Sync Offset" />
     </td>
     <td width="48%" valign="middle">
       <h3>Every control right where your lyrics live.</h3>
@@ -82,7 +82,7 @@
       </p>
     </td>
     <td width="52%" align="center" valign="middle">
-      <img width="100%" src="assets/readme/skin-studio.png" alt="Skin Studio and Community Gallery" />
+      <img width="100%" src="assets/readme/skin-studio.webp" alt="Skin Studio and Community Gallery" />
     </td>
   </tr>
 </table>
@@ -108,14 +108,14 @@
 <table width="100%">
   <tr>
     <td width="50%" valign="top" align="center">
-      <img width="100%" src="assets/readme/chameleon.png" alt="Chameleon Album-Art Palette and Album Cover Mode" />
+      <img width="100%" src="assets/readme/chameleon.webp" alt="Chameleon Album-Art Palette and Album Cover Mode" />
       <h3>Chameleon Color Engine</h3>
       <p>
         4-pass K-Means clustering analyzes your album art and adapts the window palette in real time—with smart contrast protection and distraction-free <b>Album Cover Mode</b>.
       </p>
     </td>
     <td width="50%" valign="top" align="center">
-      <img width="100%" src="assets/readme/galaxy.png" alt="Galaxy Mode and 1,900+ Google Fonts" />
+      <img width="100%" src="assets/readme/galaxy.webp" alt="Galaxy Mode and 1,900+ Google Fonts" />
       <h3>Galaxy Mode &amp; 1,900+ Fonts</h3>
       <p>
         Customize the interface with animated cosmic backdrops, <b>30 designer presets</b> across four collections, custom HSL sliders, and over <b>1,900 Google Fonts</b> featuring <em>Fredoka</em>.
@@ -134,7 +134,7 @@
 <table width="100%">
   <tr>
     <td width="50%" valign="top" align="center">
-      <img width="100%" src="assets/readme/editor.png" alt="Synced Lyrics Editor and Multi-Provider Search" />
+      <img width="100%" src="assets/readme/editor.webp" alt="Synced Lyrics Editor and Multi-Provider Search" />
       <h3>3-Tier Search &amp; Live Editor</h3>
       <p>
         Automatic search waterfall across <b>LRCLIB</b>, <b>NetEase</b>, and <b>KuGou</b>, local <code>.lrc</code> / <code>.txt</code> loading, and a built-in <b>Synced Lyrics Editor</b> for instant timestamp fixes.
