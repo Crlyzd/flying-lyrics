@@ -392,6 +392,60 @@
             transform: translateY(0);
         }
 
+        /* On-Demand Permission Notice Card */
+        .permission-card {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 14px;
+            background: rgba(56, 189, 248, 0.10);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #bae6fd;
+        }
+
+        .permission-card.visible {
+            display: flex;
+        }
+
+        .permission-card-header {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #e0f2fe;
+        }
+
+        .permission-card-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #bae6fd;
+        }
+
+        .btn-grant-perms {
+            width: 100%;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            border-radius: 10px;
+            padding: 10px 14px;
+            background: rgba(14, 165, 233, 0.24);
+            color: #f0f9ff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-grant-perms:hover:not(:disabled) {
+            background: rgba(14, 165, 233, 0.38);
+            border-color: rgba(56, 189, 248, 0.75);
+        }
+
+        .btn-grant-perms:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         footer {
             margin-top: 50px;
             padding: 30px;
@@ -702,6 +756,14 @@
                         </label>
                     </div>
 
+                    <div class="permission-card" id="permission-banner" role="status">
+                        <div class="permission-card-header">Website Permissions Needed</div>
+                        <p class="permission-card-text" id="permission-banner-text"></p>
+                        <button type="button" class="btn-grant-perms" id="btn-grant-permissions">
+                            Allow Permissions
+                        </button>
+                    </div>
+
                     <button class="btn-start" id="btn-close">
                         Get Started
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -738,6 +800,7 @@
     </footer>
 
     <script src="../background/storage.js"></script>
+    <script src="../popup/js/popup-permissions.js"></script>
     <script src="welcome.js"></script>
 </body>
 
