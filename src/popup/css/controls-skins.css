@@ -22,28 +22,28 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 5px;
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--surface-well);
     padding: 4px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 9999px;
+    border: 1px solid var(--border-subtle);
 }
 
 .pip-mode-btn {
     border: none;
     background: transparent;
-    color: #b4b4c0;
+    color: var(--text-secondary);
     font-family: inherit;
     font-size: 11px;
     font-weight: 600;
     padding: 6px 4px;
-    border-radius: 6px;
+    border-radius: 9999px;
     cursor: pointer;
     transition: background 0.18s ease, color 0.18s ease;
 }
 
 .pip-mode-btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.07);
-    color: #ffffff;
+    background: var(--surface-control);
+    color: var(--text-primary);
 }
 
 .pip-mode-btn.selected {
@@ -59,7 +59,7 @@
 .pip-mode-desc {
     margin-top: 6px;
     font-size: 10.5px;
-    color: #9fa0ad;
+    color: var(--text-muted);
     line-height: 1.35;
 }
 
@@ -95,23 +95,23 @@
     width: 24px;
     height: 24px;
     padding: 0;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(0, 0, 0, 0.35);
-    color: #a1a1aa;
+    border-radius: 9999px;
+    border: 1px solid var(--border-control);
+    background: var(--surface-control);
+    color: var(--text-muted);
     cursor: pointer;
     transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .skin-gallery-search-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
+    background: var(--surface-control-hover);
+    color: var(--text-primary);
 }
 
 .skin-gallery-search-btn.active {
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--accent-bg);
     border-color: var(--accent);
-    color: #ffffff;
+    color: var(--accent-foreground);
 }
 
 .skin-gallery-search-row {
@@ -136,7 +136,7 @@
     right: 6px;
     border: none;
     background: transparent;
-    color: #9ca3af;
+    color: var(--text-muted);
     font-size: 11px;
     line-height: 1;
     padding: 4px;
@@ -144,7 +144,7 @@
 }
 
 .skin-gallery-search-clear:hover {
-    color: #ffffff;
+    color: var(--text-primary);
 }
 
 .skin-gallery-tabs {
@@ -152,26 +152,27 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 3px;
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--surface-well);
     padding: 2px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    border: 1px solid var(--border-subtle);
 }
 
 .skin-gallery-tab-btn {
     border: none;
     background: transparent;
-    color: #a1a1aa;
+    color: var(--text-secondary);
     font-size: 10.5px;
     font-weight: 600;
     padding: 4px 8px;
-    border-radius: 4px;
+    border-radius: 9999px;
     cursor: pointer;
 }
 
 .skin-gallery-tab-btn.active {
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
+    background: var(--surface-card-strong);
+    color: var(--text-primary);
+    box-shadow: 0 2px 6px rgba(30, 27, 46, 0.08);
 }
 
 /* Gallery-Full / Storage Quota Banner */
@@ -183,9 +184,9 @@
     padding: 7px 9px;
     margin-bottom: 8px;
     border-radius: 7px;
-    background: rgba(245, 158, 11, 0.13);
-    border: 1px solid rgba(245, 158, 11, 0.38);
-    color: #fde68a;
+    background: var(--banner-warn-bg);
+    border: 1px solid var(--banner-warn-border);
+    color: var(--banner-warn-fg);
     font-size: 10.5px;
     line-height: 1.35;
 }
@@ -207,20 +208,19 @@
 }
 
 .skin-limit-manage-btn {
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    border-radius: 5px;
-    background: rgba(245, 158, 11, 0.22);
-    color: #fef3c7;
+    border: 1px solid var(--banner-warn-border);
+    border-radius: 9999px;
+    background: var(--banner-warn-bg);
+    color: var(--banner-warn-fg);
     font-size: 10px;
     font-weight: 700;
-    padding: 3px 7px;
+    padding: 3px 8px;
     cursor: pointer;
     white-space: nowrap;
 }
 
 .skin-limit-manage-btn:hover {
-    background: rgba(245, 158, 11, 0.36);
-    color: #ffffff;
+    filter: brightness(1.08);
 }
 
 .skin-limit-manage-btn.hidden {
@@ -230,7 +230,7 @@
 .skin-limit-dismiss-btn {
     border: none;
     background: transparent;
-    color: #fcd34d;
+    color: var(--banner-warn-fg);
     font-size: 11px;
     line-height: 1;
     padding: 3px 4px;
@@ -239,8 +239,7 @@
 }
 
 .skin-limit-dismiss-btn:hover {
-    background: rgba(245, 158, 11, 0.2);
-    color: #ffffff;
+    background: var(--banner-warn-bg);
 }
 
 /* Vertically Scrollable Island of Long Horizontal Banner Tiles */
@@ -260,8 +259,8 @@
     gap: 6px;
     padding: 7px;
     border-radius: 9px;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: var(--surface-well);
+    border: 1px solid var(--border-subtle);
 }
 
 .skin-gallery-group-header {
@@ -277,7 +276,7 @@
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #9fa0ad;
+    color: var(--text-muted);
     padding: 0 2px;
 }
 
@@ -290,17 +289,17 @@
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #d4d4d8;
+    background: var(--surface-control);
+    border: 1px solid var(--border-control);
+    color: var(--text-secondary);
     letter-spacing: 0.02em;
     white-space: nowrap;
 }
 
 .skin-gallery-count.is-full {
-    background: rgba(245, 158, 11, 0.16);
-    border-color: rgba(245, 158, 11, 0.45);
-    color: #fde68a;
+    background: var(--banner-warn-bg);
+    border-color: var(--banner-warn-border);
+    color: var(--banner-warn-fg);
 }
 
 .skin-preset-island.hidden,
@@ -419,13 +418,15 @@
 }
 
 .skin-comm-get-btn {
+    border-radius: 9999px;
     background: var(--accent);
     color: var(--accent-contrast);
 }
 
 .skin-comm-get-btn.installed {
-    background: rgba(16, 185, 129, 0.18);
-    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.28);
+    color: #ecfdf5;
+    border: 1px solid rgba(16, 185, 129, 0.45);
     cursor: default;
 }
 
@@ -437,7 +438,7 @@
     justify-content: space-between;
     margin-top: 7px;
     font-size: 10px;
-    color: #9ca3af;
+    color: var(--text-muted);
 }
 
 .skin-link-btn {

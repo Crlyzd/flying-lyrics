@@ -10,29 +10,29 @@
 .search-input {
     flex-grow: 1;
     padding: 8px 10px;
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background-color: rgba(255, 255, 255, 0.07);
-    color: white;
+    border-radius: 8px;
+    border: 1px solid var(--border-control);
+    background-color: var(--surface-input);
+    color: var(--text-primary);
     outline: none;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: inherit;
     font-size: 13px;
     transition: border-color 0.2s, background-color 0.2s;
 }
 
 .search-input:focus {
-    border-color: rgba(255, 255, 255, 0.2);
-    background-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--accent);
+    background-color: var(--input-hover-bg);
 }
 
 .search-btn {
-    padding: 6px 12px;
+    padding: 6px 14px;
     font-size: 12px;
     font-weight: 600;
     background-color: var(--accent);
     color: var(--accent-contrast);
     border: none;
-    border-radius: 4px;
+    border-radius: 9999px;
     cursor: pointer;
     transition: background-color 0.2s, transform 0.1s;
 }
@@ -57,17 +57,17 @@
 .search-results-container {
     max-height: 180px;
     overflow-y: auto;
-    background-color: var(--results-bg);
+    background-color: var(--surface-well);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
 }
 
 .result-item {
     position: relative;
     padding: 10px;
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--border-subtle);
     cursor: pointer;
     transition: background 0.2s;
     display: flex;
@@ -80,7 +80,7 @@
 }
 
 .result-item:hover {
-    background-color: #333;
+    background-color: var(--surface-control);
 }
 
 .result-left {
@@ -94,7 +94,7 @@
 .result-title {
     font-weight: bold;
     font-size: 13px;
-    color: white;
+    color: var(--text-primary);
     margin-bottom: 4px;
     white-space: nowrap;
     overflow: hidden;
@@ -103,7 +103,7 @@
 
 .result-artist {
     font-size: 11px;
-    color: #AAA;
+    color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -134,14 +134,14 @@
 .result-badge {
     background: var(--accent);
     color: var(--accent-contrast);
-    padding: 2px 5px;
-    border-radius: 3px;
+    padding: 2px 6px;
+    border-radius: 9999px;
     font-weight: bold;
     font-size: 9px;
     display: inline-block;
 }
 
-/* Provider-specific badge colours */
+/* Provider-specific badge colours (Aurora Mode default) */
 .badge-netease {
     background: var(--accent-blue) !important;
     color: var(--accent-blue-contrast) !important;
@@ -157,9 +157,25 @@
     color: var(--accent-green-contrast) !important;
 }
 
+/* Sunset Glass (Classic Mode) pill badges */
+.theme-classic .badge-lrclib {
+    background: var(--banner-info-bg) !important;
+    color: var(--banner-info-fg) !important;
+}
+
+.theme-classic .badge-netease {
+    background: var(--accent-pink-bg) !important;
+    color: var(--accent-pink-fg) !important;
+}
+
+.theme-classic .badge-kugou {
+    background: var(--accent-emerald-bg) !important;
+    color: var(--accent-emerald-fg) !important;
+}
+
 .badge-unsynced {
-    background: #555 !important;
-    color: #FFF !important;
+    background: var(--surface-control-hover) !important;
+    color: var(--text-secondary) !important;
 }
 
 .badge-empty {
@@ -169,7 +185,7 @@
 
 .result-duration {
     font-size: 11px;
-    color: #AAA;
+    color: var(--text-muted);
 }
 
 /* =========================================================
@@ -209,40 +225,21 @@
     font-weight: 900;
     line-height: 1;
     color: white;
-    background: #e74c3c;
+    background: #ef4444;
     border-radius: 50%;
-    box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
     animation: pulse-dot-failed 2s infinite;
 }
 
 @keyframes pulse-dot-failed {
     0% {
-        box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
     }
     70% {
-        box-shadow: 0 0 0 5px rgba(231, 76, 60, 0);
+        box-shadow: 0 0 0 5px rgba(239, 68, 68, 0);
     }
     100% {
-        box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
-    }
-}
-
-/* Galaxy Mode overrides (Classic mode toggled OFF) */
-.popup-window-container:not(.theme-classic) .failed-dot {
-    background: #ff3366; /* Vibrant neon red */
-    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.6);
-    animation: pulse-dot-failed-galaxy 2s infinite;
-}
-
-@keyframes pulse-dot-failed-galaxy {
-    0% {
-        box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.6);
-    }
-    70% {
-        box-shadow: 0 0 0 6px rgba(255, 51, 102, 0);
-    }
-    100% {
-        box-shadow: 0 0 0 0 rgba(255, 51, 102, 0);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
     }
 }
 
@@ -295,5 +292,5 @@
     padding: 10px;
     text-align: center;
     font-size: 12px;
-    color: #888;
+    color: var(--text-muted);
 }

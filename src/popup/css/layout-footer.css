@@ -18,10 +18,10 @@
  * ========================================================= */
 .footer {
     margin-top: 18px;
-    border-top: 1px solid #1e1e1e;
+    border-top: 1px solid var(--border-subtle);
     padding-top: 14px;
     font-size: 11px;
-    color: #888;
+    color: var(--text-muted);
     text-align: center;
     line-height: 1.5;
 }
@@ -31,7 +31,7 @@
 }
 
 .footer-tagline {
-    color: #888;
+    color: var(--text-muted);
     font-size: 10.5px;
     margin-bottom: 10px;
 }
@@ -49,7 +49,7 @@
 .star-label {
     font-size: 12px;
     font-weight: 500;
-    color: #a1a1aa;
+    color: var(--text-muted);
     text-align: center;
     min-height: 18px;
     line-height: 1.2;
@@ -69,7 +69,7 @@
 }
 
 .stars span {
-    color: #4b5563;
+    color: #cbd5e1;
     padding: 2px 2px;
     margin: 0;
     transition: color 0.15s ease, filter 0.15s ease, transform 0.15s ease;
@@ -90,13 +90,13 @@
 /* Unrated gentle golden breathing shimmer */
 @keyframes starPulse {
     0%, 100% {
-        color: #4b5563;
-        filter: drop-shadow(0 0 0 rgba(250, 204, 21, 0));
+        color: #cbd5e1;
+        filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0));
         transform: scale(1);
     }
     50% {
-        color: #eab308;
-        filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55)) drop-shadow(0 0 10px rgba(234, 179, 8, 0.3));
+        color: #f59e0b;
+        filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5)) drop-shadow(0 0 10px rgba(251, 191, 36, 0.3));
         transform: scale(1.08);
     }
 }
@@ -114,14 +114,14 @@
 /* Hover: cancel pulse immediately and light up entire strip with crisp golden glow */
 .stars:hover span {
     animation: none !important;
-    color: #ffcc00 !important;
-    filter: drop-shadow(0 0 6px rgba(255, 204, 0, 0.6)) !important;
+    color: #fbbf24 !important;
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55)) !important;
     transform: scale(1.1) !important;
 }
 
 .stars span:hover~span {
     animation: none !important;
-    color: #374151 !important;
+    color: #cbd5e1 !important;
     filter: none !important;
     transform: scale(1) !important;
 }
@@ -129,8 +129,8 @@
 /* Rated state: disable animation permanently and lock golden yellow up to chosen rating */
 .stars.rated span {
     animation: none !important;
-    color: #ffcc00;
-    filter: drop-shadow(0 0 3px rgba(255, 204, 0, 0.25));
+    color: #fbbf24;
+    filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.3));
     transform: scale(1);
 }
 
@@ -138,20 +138,20 @@
 .stars.rated[data-rating="2"] span:nth-child(n+3),
 .stars.rated[data-rating="3"] span:nth-child(n+4),
 .stars.rated[data-rating="4"] span:nth-child(n+5) {
-    color: #374151;
+    color: #cbd5e1;
     filter: none;
 }
 
 /* Row 3: Author Credits */
 .footer-credits {
-    color: #9ca3af;
+    color: var(--text-muted);
     font-size: 11px;
     margin-bottom: 9px;
     text-align: center;
 }
 
 .footer-credits a {
-    color: #f3f4f6;
+    color: var(--text-primary);
     font-weight: 600;
     text-decoration: none;
     transition: color 0.15s ease;
@@ -177,7 +177,7 @@
     align-items: center;
     gap: 5px;
     font-size: 11px;
-    color: #9ca3af;
+    color: var(--text-muted);
     white-space: nowrap;
 }
 
@@ -187,15 +187,15 @@
     align-items: center;
     gap: 6px;
     padding: 3px 8px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--surface-control);
+    border: 1px solid var(--border-control);
     border-radius: 999px;
     font-size: 11px;
     line-height: 1.2;
 }
 
 .footer a.footer-pill-link {
-    color: #d1d5db;
+    color: var(--text-secondary);
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -204,19 +204,19 @@
 }
 
 .footer a.footer-pill-link:hover {
-    color: #ffffff;
+    color: var(--text-primary);
     text-decoration: none !important;
 }
 
-.footer a.footer-coffee-link { color: #f59e0b; }
-.footer a.footer-coffee-link:hover { color: #fbbf24; text-decoration: none !important; }
-.footer-pill-sep { color: rgba(255, 255, 255, 0.25); font-size: 10px; user-select: none; }
+.footer a.footer-coffee-link { color: #b45309; }
+.footer a.footer-coffee-link:hover { color: #92400e; text-decoration: none !important; }
+.footer-pill-sep { color: var(--text-subtle); font-size: 10px; user-select: none; }
 .ext-arrow { font-size: 9.5px; opacity: 0.75; }
 
 /* Thin separator between footer sections */
 .footer-sep {
     border: none;
-    border-top: 1px solid #1e1e1e;
+    border-top: 1px solid var(--border-subtle);
     margin: 8px 0;
 }
 
@@ -231,10 +231,10 @@
     padding: 6px 12px;
     margin-top: 10px;
     margin-bottom: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--surface-control);
+    border: 1px solid var(--border-control);
     border-radius: 8px;
-    color: #d1d5db;
+    color: var(--text-secondary);
     font-size: 11px;
     font-weight: 500;
     text-decoration: none;
@@ -242,9 +242,9 @@
 }
 
 .footer a.footer-btn-report:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
+    background: var(--surface-control-hover);
+    border-color: var(--border-glass);
+    color: var(--text-primary);
     text-decoration: none;
 }
 
@@ -255,14 +255,14 @@
 }
 
 .footer-telemetry a {
-    color: #888;
+    color: var(--text-muted);
     text-decoration: none;
     font-size: 10.5px;
     cursor: pointer;
 }
 
 .footer-telemetry a:hover {
-    color: #888;
+    color: var(--text-primary);
     text-decoration: underline;
 }
 

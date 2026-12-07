@@ -14,16 +14,18 @@
     align-items: center;
     /* ✕ vertically centred */
     gap: 10px;
-    background: rgba(29, 185, 84, 0.1);
-    border: 1px solid rgba(29, 185, 84, 0.3);
+    background: var(--surface-card-strong);
+    border: 1px solid var(--accent-glow);
+    box-shadow: var(--shadow-card);
     border-radius: 8px;
     padding: 9px 10px 7px 12px;
     margin-bottom: 0;
-    transition: background 0.2s;
+    transition: background 0.2s, border-color 0.2s;
 }
 
 #review-toast:hover {
-    background: rgba(29, 185, 84, 0.15);
+    background: var(--surface-card-strong);
+    border-color: var(--accent);
 }
 
 /* Left column: the two text lines stacked, left-aligned */
@@ -38,7 +40,7 @@
 /* Line 1: main message */
 #review-toast-text {
     font-size: 11px;
-    color: #1DB954;
+    color: var(--accent-foreground);
     font-weight: 700;
     cursor: pointer;
     line-height: 1.3;
@@ -58,20 +60,20 @@
 /* Line 2: snooze */
 #snooze-review-toast {
     font-size: 10px;
-    color: #aaa;
+    color: var(--text-muted);
     cursor: pointer;
     letter-spacing: 0.02em;
     transition: color 0.15s;
 }
 
 #snooze-review-toast:hover {
-    color: #fff;
+    color: var(--text-primary);
 }
 
 /* Right side: ✕ vertically centred by parent align-items: center */
 #close-review-toast {
     flex-shrink: 0;
-    color: #777;
+    color: var(--text-muted);
     font-size: 13px;
     cursor: pointer;
     line-height: 1;
@@ -80,7 +82,7 @@
 }
 
 #close-review-toast:hover {
-    color: #aaa;
+    color: var(--text-primary);
 }
 
 /* Review toast — shown via class toggle instead of inline style */

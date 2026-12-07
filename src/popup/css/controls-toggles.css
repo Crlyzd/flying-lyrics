@@ -27,8 +27,8 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-control);
     transition: .4s;
     border-radius: 20px;
 }
@@ -40,7 +40,8 @@
     width: 16px;
     left: 1px;
     top: 1px;
-    background-color: white;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(30, 27, 46, 0.22);
     transition: .4s;
     border-radius: 50%;
 }
@@ -68,11 +69,12 @@ input:disabled + .slider {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--panel-bg);
+    background: var(--surface-card);
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: 14px;
     margin-bottom: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.04);
+    border: 1.5px solid var(--border-glass);
+    box-shadow: var(--shadow-card);
     transition: border-color 0.2s, background 0.2s;
 }
 
@@ -91,7 +93,7 @@ input:disabled + .slider {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ccc;
+    color: var(--text-primary);
 }
 
 .acm-text {
@@ -103,12 +105,12 @@ input:disabled + .slider {
 .acm-title {
     font-size: 13px;
     font-weight: 600;
-    color: white;
+    color: var(--text-primary);
 }
 
 .acm-sub {
     font-size: 10px;
-    color: #888;
+    color: var(--text-muted);
 }
 
 /* Disabled overlay for all visual controls below ACM toggle */
@@ -136,8 +138,9 @@ input:disabled + .slider {
     align-items: center;
     gap: 10px;
     padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.06);
-    border-radius: 6px;
+    background: var(--surface-well);
+    color: var(--text-primary);
+    border-radius: 8px;
     cursor: pointer;
     border: 2px solid transparent;
     transition: border-color 0.2s, background-color 0.2s;
@@ -145,12 +148,12 @@ input:disabled + .slider {
 }
 
 .cover-mode-option:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--surface-control-hover);
 }
 
 .cover-mode-option.selected {
     border-color: var(--accent);
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--accent-bg);
 }
 
 .cover-mode-icon {
@@ -167,7 +170,7 @@ input:disabled + .slider {
 .cover-mode-desc span {
     display: block;
     font-size: 11px;
-    color: #888;
+    color: var(--text-muted);
     font-weight: normal;
 }
 
@@ -175,7 +178,7 @@ input:disabled + .slider {
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid var(--border-control);
     background: transparent;
     flex-shrink: 0;
     transition: border-color 0.2s, background-color 0.2s;
@@ -218,14 +221,14 @@ input:disabled + .slider {
     left: 0;
     height: 20px;
     width: 20px;
-    background-color: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background-color: var(--surface-well);
+    border: 1px solid var(--border-control);
     border-radius: 4px;
     transition: background-color 0.2s, border-color 0.2s;
 }
 
 .tickbox-container:hover input ~ .checkmark {
-    background-color: rgba(255, 255, 255, 0.25);
+    background-color: var(--surface-control-hover);
 }
 
 .tickbox-container input:checked ~ .checkmark {
@@ -254,7 +257,7 @@ input:disabled + .slider {
 }
 
 .backup-warning-text {
-    color: #ffaa00;
+    color: var(--banner-warn-fg);
     font-size: 9px;
     font-style: italic;
     line-height: 1.2;

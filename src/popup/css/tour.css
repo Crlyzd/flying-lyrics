@@ -4,10 +4,10 @@
 .tour-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(30, 27, 46, 0.45);
     z-index: 10000;
     pointer-events: auto;
-    backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(2px);
     transition: opacity 0.3s ease;
 }
 
@@ -16,7 +16,7 @@
     position: relative !important;
     z-index: 10001 !important;
     border-radius: 8px !important; /* Force beautiful rounded corners on all highlighted boxes */
-    box-shadow: 0 0 0 2.5px var(--accent-color, #1DB954), 0 0 12px var(--accent-color, #1DB954) !important;
+    box-shadow: 0 0 0 2.5px var(--accent, #06b6d4), 0 0 14px var(--accent-glow, rgba(6, 182, 212, 0.45)) !important;
     pointer-events: none !important; /* Lock user input on this element during tour */
 }
 
@@ -29,14 +29,14 @@
 .tour-bubble {
     position: fixed;
     width: 280px;
-    background: rgba(26, 26, 26, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-popover, rgba(255, 250, 253, 0.96));
+    border: 1.5px solid var(--border-glass, rgba(255, 255, 255, 0.92));
     backdrop-filter: blur(16px);
     border-radius: 12px;
     padding: 14px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--shadow-popover);
     z-index: 10002;
-    color: #e0e0e0;
+    color: var(--text-secondary, #47415c);
     font-family: 'Fredoka', 'Segoe UI', sans-serif;
     display: flex;
     flex-direction: column;
@@ -55,7 +55,7 @@
 .tour-bubble-title {
     font-size: 13.5px;
     font-weight: 700;
-    color: #1DB954;
+    color: var(--accent-foreground, #0e7490);
     text-transform: uppercase;
     letter-spacing: 0.6px;
 }
@@ -63,7 +63,7 @@
 .tour-bubble-close {
     background: none;
     border: none;
-    color: #777;
+    color: var(--text-muted);
     cursor: pointer;
     font-size: 14px;
     padding: 2px 6px;
@@ -72,17 +72,17 @@
 }
 
 .tour-bubble-close:hover {
-    color: #fff;
+    color: var(--text-primary);
 }
 
 .tour-bubble-body {
     font-size: 12px;
     line-height: 1.45;
-    color: #cccccc;
+    color: var(--text-secondary, #47415c);
 }
 
 .tour-bubble-body strong {
-    color: #ffffff;
+    color: var(--text-primary, #1e1b2e);
 }
 
 .tour-bubble-footer {
@@ -106,12 +106,12 @@
 
 .tour-btn-skip {
     background: transparent;
-    color: #888;
+    color: var(--text-muted);
 }
 
 .tour-btn-skip:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    background: var(--surface-control);
 }
 
 .tour-nav-group {
@@ -120,26 +120,27 @@
 }
 
 .tour-btn-prev {
-    background: rgba(255, 255, 255, 0.07);
-    color: #cccccc;
+    background: var(--surface-well);
+    color: var(--text-secondary);
     min-width: 45px;
     text-align: center;
 }
 
 .tour-btn-prev:hover {
-    background: rgba(255, 255, 255, 0.15);
-    color: #ffffff;
+    background: var(--surface-control-hover);
+    color: var(--text-primary);
 }
 
 .tour-btn-next {
-    background: #1DB954;
-    color: #000000;
+    background: var(--accent, #06b6d4);
+    color: var(--accent-contrast, #ffffff);
+    border-radius: 9999px;
     min-width: 55px;
     text-align: center;
 }
 
 .tour-btn-next:hover:not(:disabled) {
-    background: #1ed760;
+    background: var(--accent-hover, #0891b2);
     transform: translateY(-1px);
 }
 
@@ -149,8 +150,8 @@
 
 /* Anti-Spam Cooldown state */
 .tour-btn-next:disabled {
-    background-color: #2a2a2a;
-    color: #666;
+    background-color: var(--surface-well);
+    color: var(--text-muted);
     cursor: not-allowed;
     opacity: 0.6;
     box-shadow: none;
@@ -167,12 +168,12 @@
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--border-control);
     transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .tour-dot.active {
-    background: #1DB954;
+    background: var(--accent, #06b6d4);
     transform: scale(1.25);
 }
 
@@ -187,19 +188,19 @@
 .tour-bubble.arrow-top::before {
     top: -12px;
     left: var(--tour-arrow-left, 30px);
-    border-color: transparent transparent rgba(26, 26, 26, 0.96) transparent;
+    border-color: transparent transparent var(--surface-popover, rgba(255, 250, 253, 0.96)) transparent;
 }
 
 .tour-bubble.arrow-bottom::before {
     bottom: -12px;
     left: var(--tour-arrow-left, 30px);
-    border-color: rgba(26, 26, 26, 0.96) transparent transparent transparent;
+    border-color: var(--surface-popover, rgba(255, 250, 253, 0.96)) transparent transparent transparent;
 }
 
 /* Subtitles for General Settings inside popup */
 .control-desc {
     font-size: 11px;
-    color: #888888;
+    color: var(--text-muted);
     margin-top: 5px;
     line-height: 1.35;
     font-weight: normal;

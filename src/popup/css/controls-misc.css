@@ -9,15 +9,15 @@
 #deep-search-indicator {
     cursor: default !important;
     justify-content: center !important;
-    background-color: rgba(255, 204, 0, 0.05) !important;
-    border-bottom: 1px dashed rgba(255, 204, 0, 0.2) !important;
+    background-color: var(--banner-warn-bg) !important;
+    border-bottom: 1px dashed var(--banner-warn-border) !important;
     border-top: none !important;
 }
 
 .deep-search-label-row {
     display: flex;
     align-items: center;
-    color: #ffcc00;
+    color: var(--banner-warn-fg);
     font-size: 11px;
     font-weight: 600;
 }
@@ -29,9 +29,9 @@
     display: inline-block;
     width: 12px;
     height: 12px;
-    border: 2px solid rgba(255, 204, 0, 0.3);
+    border: 2px solid var(--banner-warn-border);
     border-radius: 50%;
-    border-top-color: #ffcc00;
+    border-top-color: var(--banner-warn-fg);
     animation: spin 1s linear infinite;
     margin-right: 8px;
     vertical-align: middle;
@@ -197,7 +197,7 @@
 }
 
 .control-group.collapsible-group:hover {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--border-glass);
 }
 
 .collapsible-header {
@@ -208,7 +208,7 @@
     padding: 12px 14px;
     background: transparent;
     border: none;
-    color: #eee;
+    color: var(--text-primary);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -220,7 +220,7 @@
 }
 
 .collapsible-header:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--surface-control);
     color: var(--accent-foreground);
 }
 
@@ -244,8 +244,8 @@
     display: inline-block;
     width: 6px;
     height: 6px;
-    border-right: 2px solid #888;
-    border-bottom: 2px solid #888;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
     transform: rotate(-135deg); /* Pointing UP (Expanded) */
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s;
     margin-right: 4px;
@@ -294,9 +294,9 @@
     padding: 9px 11px;
     margin-bottom: 12px;
     border-radius: 8px;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    color: #fde68a;
+    background: var(--banner-warn-bg);
+    border: 1px solid var(--banner-warn-border);
+    color: var(--banner-warn-fg);
     font-size: 11px;
     line-height: 1.35;
 }
@@ -306,9 +306,9 @@
 }
 
 .skin-lock-banner.perm-banner {
-    background: rgba(56, 189, 248, 0.12);
-    border-color: rgba(56, 189, 248, 0.38);
-    color: #bae6fd;
+    background: var(--banner-info-bg);
+    border-color: var(--banner-info-border);
+    color: var(--banner-info-fg);
 }
 
 #comm-perm-banner {

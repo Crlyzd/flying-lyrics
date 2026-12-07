@@ -32,25 +32,30 @@
     align-items: center;
     justify-content: center;
     padding: 0 9px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #f4f4f5;
+    border-radius: 8px;
+    background: var(--surface-control);
+    border: 1px solid var(--border-control);
+    color: var(--text-primary);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.skin-banner-upload-label:hover {
+    background: var(--surface-control-hover);
 }
 
 .skin-css-textarea {
     width: 100%;
     min-height: 82px;
     resize: vertical;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 6px;
-    color: #e4e4e7;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--surface-input);
+    border: 1px solid var(--border-control);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 11px;
     padding: 7px;
     margin-bottom: 8px;
@@ -59,10 +64,10 @@
 .skin-sanitizer-warn {
     display: none;
     font-size: 10px;
-    color: #fcd34d;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.3);
-    border-radius: 6px;
+    color: var(--banner-warn-fg);
+    background: var(--banner-warn-bg);
+    border: 1px solid var(--banner-warn-border);
+    border-radius: 8px;
     padding: 5px 8px;
     margin-bottom: 8px;
 }
@@ -85,14 +90,19 @@
 }
 
 .skin-action-btn {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.08);
-    color: #f4f4f5;
-    border-radius: 6px;
+    border: 1px solid var(--border-control);
+    background: var(--surface-control);
+    color: var(--text-primary);
+    border-radius: 8px;
     padding: 6px 4px;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.skin-action-btn:hover {
+    background: var(--surface-control-hover);
 }
 
 .skin-action-btn.primary {
@@ -106,7 +116,7 @@
 .skin-low-quality-card .row > label:first-child { font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .skin-low-quality-card .control-desc {
     font-size: 10.5px;
-    color: #9fa0ad;
+    color: var(--text-muted);
     margin-top: 6px;
     line-height: 1.38;
 }

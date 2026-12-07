@@ -8,15 +8,15 @@
  * ========================================================= */
 .button-customize {
     width: 100%;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-control);
+    border: 1px solid var(--border-control);
     padding: 9px 10px;
-    border-radius: 8px;
-    color: white;
+    border-radius: 10px;
+    color: var(--text-primary);
     cursor: pointer;
     font-size: 13px;
     font-weight: 600;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: inherit;
     transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
     display: flex;
     align-items: center;
@@ -26,8 +26,8 @@
 }
 
 .button-customize:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.18);
+    background: var(--surface-control-hover);
+    border-color: var(--border-glass);
 }
 
 .button-customize:active {
@@ -70,9 +70,9 @@
  *  SMALL CIRCULAR BUTTON (sync offset ± controls)
  * ========================================================= */
 .btn-small {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: white;
+    background: var(--surface-control);
+    border: 1px solid var(--border-control);
+    color: var(--text-primary);
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -85,8 +85,8 @@
 }
 
 .btn-small:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.18);
+    background: var(--surface-control-hover);
+    border-color: var(--border-glass);
 }
 
 
@@ -99,11 +99,11 @@
 
 /* Shared base for action button pair — avoids 10-property duplication */
 .btn-action-base {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-control);
+    border: 1px solid var(--border-control);
     padding: 6px 7px;
-    border-radius: 4px;
-    color: white;
+    border-radius: 8px;
+    color: var(--text-primary);
     cursor: pointer;
     font-size: 12px;
     transition: background-color 0.2s, border-color 0.2s;
@@ -114,8 +114,8 @@
 }
 
 .btn-action-base:hover {
-    background-color: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.18);
+    background-color: var(--surface-control-hover);
+    border-color: var(--border-glass);
 }
 
 .btn-action-primary {
@@ -150,8 +150,8 @@
 }
 
 .upload-btn-wrapper:hover .btn-action-base {
-    background-color: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.18);
+    background-color: var(--surface-control-hover);
+    border-color: var(--border-glass);
 }
 
 .upload-btn-wrapper:active .btn-action-base {
@@ -168,24 +168,25 @@
  * ========================================================= */
 #btn-reset-settings {
     margin-top: 15px;
-    background: #552222;
-    border: 1px solid #ff4444;
-    color: #ff8888;
+    background: var(--banner-danger-bg);
+    border: 1px solid var(--banner-danger-border);
+    color: var(--banner-danger-fg);
 }
 
 /* =========================================================
  *  INLINE TWO-STEP CONFIRMATION STATE
  * ========================================================= */
 .button-customize.is-confirming {
-    background: rgba(239, 68, 68, 0.2) !important;
-    border-color: rgba(239, 68, 68, 0.6) !important;
-    color: #fca5a5 !important;
+    background: var(--banner-danger-bg) !important;
+    border-color: var(--banner-danger-border) !important;
+    color: var(--banner-danger-fg) !important;
     animation: pulseConfirm 1.5s infinite;
 }
 
 .button-customize.is-confirming:hover {
-    background: rgba(239, 68, 68, 0.3) !important;
-    border-color: #ef4444 !important;
+    background: var(--banner-danger-bg) !important;
+    border-color: var(--banner-danger-border) !important;
+    filter: brightness(1.06);
 }
 
 @keyframes pulseConfirm {
@@ -221,7 +222,8 @@
     border: none;
     cursor: pointer;
     font-weight: 600;
-    border-radius: 4px;
+    border-radius: 9999px;
+    box-shadow: 0 3px 10px var(--accent-glow);
     transition: background-color 0.2s, transform 0.1s;
 }
 
