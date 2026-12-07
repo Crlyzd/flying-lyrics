@@ -7,16 +7,19 @@
     <title>Restore Settings — Flying Lyrics</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0d0e12;
-            --card-bg: rgba(255, 255, 255, 0.03);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --primary: #1DB954;
-            --accent: #ff007f;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
+            --bg-sunset: linear-gradient(135deg, #d7b2a6 0%, #6f95ad 36%, #8fa3be 68%, #f4c6de 100%);
+            --card-bg: rgba(255, 250, 253, 0.84);
+            --card-border: rgba(255, 255, 255, 0.92);
+            --primary: #06b6d4;
+            --primary-bright: #22d3ee;
+            --primary-ink: #0891b2;
+            --accent: #ec4899;
+            --text-main: #1e1b2e;
+            --text-secondary: #47415c;
+            --text-muted: #6b6384;
         }
 
         * {
@@ -26,8 +29,9 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-color);
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+            background: var(--bg-sunset);
+            background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
@@ -35,20 +39,33 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background-image:
-                radial-gradient(circle at 20% 20%, rgba(255, 0, 127, 0.06) 0%, transparent 45%),
-                radial-gradient(circle at 80% 80%, rgba(29, 185, 84, 0.06) 0%, transparent 45%);
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.18' d='M0,192L60,181.3C120,171,240,149,360,154.7C480,160,600,192,720,197.3C840,203,960,181,1080,165.3C1200,149,1320,139,1380,133.3L1440,128L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z'/%3E%3Cpath fill='%23ffffff' fill-opacity='0.12' d='M0,256L80,240C160,224,320,192,480,197.3C640,203,800,245,960,250.7C1120,256,1280,224,1360,208L1440,192L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: bottom center;
+            background-size: 100% 42%;
         }
 
         .container {
+            position: relative;
+            z-index: 1;
             width: 100%;
             max-width: 540px;
             background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 20px;
+            border: 1.5px solid var(--card-border);
+            border-radius: 22px;
             padding: 36px 32px;
-            backdrop-filter: blur(20px);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 18px 44px rgba(30, 27, 46, 0.14);
             text-align: center;
             animation: fadeIn 0.4s ease-out;
         }
@@ -63,47 +80,57 @@
             align-items: center;
             justify-content: center;
             gap: 12px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .logo-img {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
         }
 
         h1 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 24px;
+            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+            font-size: 25px;
             font-weight: 700;
             letter-spacing: -0.3px;
+            color: var(--text-main);
         }
 
         .subtitle {
             font-size: 14px;
-            color: var(--text-muted);
-            line-height: 1.5;
-            margin-bottom: 28px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            margin-bottom: 26px;
+        }
+
+        .subtitle code {
+            background: rgba(6, 182, 212, 0.12);
+            color: var(--primary-ink);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 600;
         }
 
         /* Drop Zone */
         .drop-zone {
-            border: 2px dashed rgba(255, 255, 255, 0.16);
+            border: 2px dashed rgba(6, 182, 212, 0.42);
             border-radius: 16px;
-            padding: 40px 24px;
+            padding: 38px 24px;
             cursor: pointer;
             transition: all 0.2s ease;
-            background: rgba(255, 255, 255, 0.015);
+            background: rgba(255, 255, 255, 0.56);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .drop-zone:hover, .drop-zone.drag-active {
             border-color: var(--primary);
-            background: rgba(29, 185, 84, 0.05);
+            background: rgba(6, 182, 212, 0.08);
             transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(6, 182, 212, 0.12);
         }
 
         .drop-icon {
@@ -112,7 +139,8 @@
         }
 
         .drop-title {
-            font-size: 16px;
+            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
             font-weight: 600;
             color: var(--text-main);
         }
@@ -124,26 +152,29 @@
 
         .btn-browse {
             margin-top: 8px;
-            background: linear-gradient(135deg, #1DB954 0%, #15883e 100%);
-            color: #fff;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-bright) 100%);
+            color: #ffffff;
             border: none;
-            padding: 10px 24px;
+            padding: 11px 26px;
             border-radius: 24px;
+            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: opacity 0.2s, transform 0.15s;
+            box-shadow: 0 6px 18px rgba(6, 182, 212, 0.28);
+            transition: filter 0.2s, transform 0.15s, box-shadow 0.2s;
         }
 
         .btn-browse:hover {
-            opacity: 0.92;
+            filter: brightness(1.06);
             transform: scale(1.02);
+            box-shadow: 0 8px 22px rgba(6, 182, 212, 0.36);
         }
 
         /* Status & Feedback Card */
         .status-box {
             display: none;
-            margin-top: 24px;
+            margin-top: 22px;
             padding: 16px;
             border-radius: 12px;
             font-size: 14px;
@@ -152,20 +183,20 @@
         }
 
         .status-success {
-            background: rgba(29, 185, 84, 0.12);
-            border: 1px solid rgba(29, 185, 84, 0.3);
-            color: #4ade80;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #047857;
         }
 
         .status-error {
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            color: #f87171;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            color: #b91c1c;
         }
 
         .status-details {
-            font-size: 12px;
-            color: var(--text-muted);
+            font-size: 12.5px;
+            color: var(--text-secondary);
             margin-top: 6px;
         }
 
@@ -177,18 +208,21 @@
         }
 
         .btn-close {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-main);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.68);
+            color: var(--text-secondary);
+            border: 1.5px solid rgba(30, 27, 46, 0.12);
             padding: 10px 24px;
             border-radius: 20px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 13px;
+            font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, color 0.2s;
         }
 
         .btn-close:hover {
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--text-main);
         }
     </style>
 </head>

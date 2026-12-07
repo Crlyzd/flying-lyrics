@@ -1,65 +1,55 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const subtitle = document.getElementById('track-subtitle');
-    const editor = document.getElementById('lyric-editor');
-    const saveBtn = document.getElementById('save-btn');
-    const toast = document.getElementById('status-toast');
-
-    let currentTrackFound = false;
-    let lastSavedText = '';
-    let currentArtist = '';
-    let currentTitle = '';
-
-    // =========================================================
-    //  THEME / ACCENT COLOR REFLECTION
-    // =========================================================
+(() => {
     const themeDefaults = {
         popupBgAnimation: false,
-        popupColor1: '#ff007f',
-        popupColor2: '#00b4d8',
-        popupColor3: '#1DB954',
+        popupColor1: '#06b6d4',
+        popupColor2: '#f472b6',
+        popupColor3: '#f6cfa8',
         galaxyMode: false
     };
 
     function hexToRgba(hex, alpha) {
-        let r = parseInt(hex.slice(1, 3), 16);
-        let g = parseInt(hex.slice(3, 5), 16);
-        let b = parseInt(hex.slice(5, 7), 16);
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    function applyPeachFilterAndClamp(hex) {
-        return hex; // Simply return the raw color, no more clamping or peach blending!
-    }
-
     function getContrastColor(hex) {
-        if (!hex) return '#ffffff';
-        let r = parseInt(hex.slice(1, 3), 16);
-        let g = parseInt(hex.slice(3, 5), 16);
-        let b = parseInt(hex.slice(5, 7), 16);
-        let yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        return (yiq >= 140) ? '#000000' : '#ffffff';
+        if (!hex || hex.length < 7) return '#ffffff';
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+        return (yiq >= 170) ? '#1e1b2e' : '#ffffff';
     }
 
     function getReadableForeground(hex) {
-        if (!hex) return '#ffffff';
-        let r = parseInt(hex.slice(1, 3), 16);
-        let g = parseInt(hex.slice(3, 5), 16);
-        let b = parseInt(hex.slice(5, 7), 16);
-        let yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        
-        if (yiq < 90) {
-            // Boost brightness for readability on dark backgrounds
-            // Mix 30% of raw color with 70% white to boost lightness while preserving hue
-            let brR = Math.min(255, Math.round(r * 0.3 + 255 * 0.7));
-            let brG = Math.min(255, Math.round(g * 0.3 + 255 * 0.7));
-            let brB = Math.min(255, Math.round(b * 0.3 + 255 * 0.7));
-            
-            let outR = brR.toString(16).padStart(2, '0');
-            let outG = brG.toString(16).padStart(2, '0');
-            let outB = brB.toString(16).padStart(2, '0');
-            return `#${outR}${outG}${outB}`;
+        if (!hex || hex.length < 7) return '#1e1b2e';
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+
+        if (yiq > 145) {
+            // Darken bright/pastel accents toward #1e1b2e for legibility on light frosted glass
+            const dr = Math.max(0, Math.round(r * 0.45 + 30 * 0.55));
+            const dg = Math.max(0, Math.round(g * 0.45 + 27 * 0.55));
+            const db = Math.max(0, Math.round(b * 0.45 + 46 * 0.55));
+            return `#${dr.toString(16).padStart(2, '0')}${dg.toString(16).padStart(2, '0')}${db.toString(16).padStart(2, '0')}`;
         }
         return hex;
+    }
+
+    function setAccentTokens(root, slotName, aliasName, val, contrast, fore) {
+        root.style.setProperty(`--accent-${slotName}`, val);
+        root.style.setProperty(`--accent-${slotName}-contrast`, contrast);
+        root.style.setProperty(`--accent-${slotName}-foreground`, fore);
+        root.style.setProperty(`--raw-accent-${slotName}`, val);
+        const suffix = aliasName ? `-${aliasName}` : '';
+        root.style.setProperty(`--accent${suffix}`, val);
+        root.style.setProperty(`--accent${suffix}-contrast`, contrast);
+        root.style.setProperty(`--accent${suffix}-foreground`, fore);
+        root.style.setProperty(`--raw-accent${suffix}`, val);
     }
 
     function applyTheme(theme) {
@@ -70,196 +60,136 @@ document.addEventListener('DOMContentLoaded', () => {
         const bgAnim = theme.popupBgAnimation !== undefined ? theme.popupBgAnimation : themeDefaults.popupBgAnimation;
         const galaxyMode = theme.galaxyMode ?? false;
 
-        const f1 = applyPeachFilterAndClamp(c1);
-        const f2 = applyPeachFilterAndClamp(c2);
-        const f3 = applyPeachFilterAndClamp(c3);
+        setAccentTokens(root, '1', '', c1, getContrastColor(c1), getReadableForeground(c1));
+        setAccentTokens(root, '2', 'blue', c2, getContrastColor(c2), getReadableForeground(c2));
+        setAccentTokens(root, '3', 'green', c3, getContrastColor(c3), getReadableForeground(c3));
 
-        const contrast1 = getContrastColor(f1);
-        const contrast2 = getContrastColor(f2);
-        const contrast3 = getContrastColor(f3);
-
-        const fore1 = getReadableForeground(f1);
-        const fore2 = getReadableForeground(f2);
-        const fore3 = getReadableForeground(f3);
-
-        root.style.setProperty('--accent-1', f1);
-        root.style.setProperty('--accent-2', f2);
-        root.style.setProperty('--accent-3', f3);
-        root.style.setProperty('--accent', f1);
-        root.style.setProperty('--accent-blue', f2);
-        root.style.setProperty('--accent-green', f3);
-        
-        root.style.setProperty('--accent-1-contrast', contrast1);
-        root.style.setProperty('--accent-2-contrast', contrast2);
-        root.style.setProperty('--accent-3-contrast', contrast3);
-        root.style.setProperty('--accent-contrast', contrast1);
-        root.style.setProperty('--accent-blue-contrast', contrast2);
-        root.style.setProperty('--accent-green-contrast', contrast3);
-
-        root.style.setProperty('--accent-1-foreground', fore1);
-        root.style.setProperty('--accent-2-foreground', fore2);
-        root.style.setProperty('--accent-3-foreground', fore3);
-        root.style.setProperty('--accent-foreground', fore1);
-        root.style.setProperty('--accent-blue-foreground', fore2);
-        root.style.setProperty('--accent-green-foreground', fore3);
-
-        root.style.setProperty('--raw-accent-1', c1);
-        root.style.setProperty('--raw-accent-2', c2);
-        root.style.setProperty('--raw-accent-3', c3);
-        root.style.setProperty('--raw-accent', c1);
-        root.style.setProperty('--raw-accent-blue', c2);
-        root.style.setProperty('--raw-accent-green', c3);
-        
-        root.style.setProperty('--accent-bg', hexToRgba(f1, 0.08));
-        root.style.setProperty('--accent-glow', hexToRgba(f1, 0.45));
+        root.style.setProperty('--accent-bg', hexToRgba(c1, 0.10));
+        root.style.setProperty('--accent-glow', hexToRgba(c1, 0.35));
 
         document.body.classList.toggle('bg-frozen', !bgAnim);
         root.classList.toggle('theme-classic', !galaxyMode);
     }
 
-    // Load initial theme settings using FLYING_LYRICS.storage
-    if (window.window.FLYING_LYRICS && window.window.FLYING_LYRICS.storage) {
-        window.window.FLYING_LYRICS.storage.get(themeDefaults, (theme) => {
-            applyTheme(theme);
-            document.body.classList.add('loaded');
-            setTimeout(() => {
-                document.body.classList.remove('preload');
-            }, 100);
-        });
-    } else if (window.FLYING_LYRICS && window.FLYING_LYRICS.storage) {
-        window.FLYING_LYRICS.storage.get(themeDefaults, (theme) => {
-            applyTheme(theme);
-            document.body.classList.add('loaded');
-            setTimeout(() => {
-                document.body.classList.remove('preload');
-            }, 100);
-        });
-    } else {
+    function revealEditorBody() {
         document.body.classList.add('loaded');
-        setTimeout(() => {
-            document.body.classList.remove('preload');
-        }, 100);
+        setTimeout(() => document.body.classList.remove('preload'), 100);
     }
 
-    // Listen to changes in chrome.storage
-    chrome.storage.onChanged.addListener((changes, namespace) => {
-        const hasThemeKeys = ['popupColor1', 'popupColor2', 'popupColor3', 'popupBgAnimation', 'galaxyMode'].some(key => key in changes);
-        if (hasThemeKeys) {
-            if (window.FLYING_LYRICS && window.FLYING_LYRICS.storage) {
-                window.FLYING_LYRICS.storage.get(themeDefaults, (theme) => {
-                    applyTheme(theme);
-                });
-            }
+    function initThemeSync() {
+        const storage = window.FLYING_LYRICS?.storage;
+        if (storage) {
+            storage.get(themeDefaults, (theme) => {
+                applyTheme(theme);
+                revealEditorBody();
+            });
+        } else {
+            revealEditorBody();
         }
-    });
 
-    function updateSaveButtonState() {
-        saveBtn.disabled = (editor.value === lastSavedText);
-    }
-
-    // Set initial button state
-    updateSaveButtonState();
-
-    // Listen to changes in lyric editor
-    editor.addEventListener('input', updateSaveButtonState);
-
-    // Retrieve active track and lyrics
-    chrome.tabs.query({ url: ["*://open.spotify.com/*", "*://music.youtube.com/*"] }, (tabs) => {
-        tabs.forEach(tab => {
-            if (!tab.id) return;
-
-            // Get Current Track
-            chrome.tabs.sendMessage(tab.id, { type: 'GET_CURRENT_TRACK' }, (response) => {
-                if (chrome.runtime.lastError) return;
-                if (currentTrackFound) return;
-
-                if (response && response.artist && response.title) {
-                    currentTrackFound = true;
-                    currentArtist = response.artist;
-                    currentTitle = response.title;
-                    subtitle.textContent = `Editing: ${response.artist} - ${response.title}`;
-                }
-            });
-
-            // Get current LRC text
-            chrome.tabs.sendMessage(tab.id, { type: 'GET_LYRIC_LRC' }, (response) => {
-                if (chrome.runtime.lastError) return;
-                if (response && response.lrcText !== undefined) {
-                    editor.value = response.lrcText;
-                    lastSavedText = response.lrcText;
-                    updateSaveButtonState();
-                }
-            });
+        chrome.storage.onChanged.addListener((changes) => {
+            const themeKeys = ['popupColor1', 'popupColor2', 'popupColor3', 'popupBgAnimation', 'galaxyMode'];
+            if (themeKeys.some(key => key in changes) && window.FLYING_LYRICS?.storage) {
+                window.FLYING_LYRICS.storage.get(themeDefaults, applyTheme);
+            }
         });
-    });
-
-    function showToast() {
-        toast.classList.add('show');
-        setTimeout(() => {
-            toast.classList.remove('show');
-        }, 2000);
     }
 
-    function saveLyrics() {
-        if (editor.value === lastSavedText) return;
-        const rawText = editor.value;
-        lastSavedText = rawText;
-        updateSaveButtonState();
-
-        // Send SETTINGS_UPDATE with lyricOverride to all active music tabs.
-        // The content script will handle persisting it to lyricsOverrides for the current track key.
-        const changes = { lyricOverride: { type: 'local', data: rawText } };
-
+    function queryActiveTrackLyrics(state, elements, updateSaveButtonState) {
         chrome.tabs.query({ url: ["*://open.spotify.com/*", "*://music.youtube.com/*"] }, (tabs) => {
             tabs.forEach(tab => {
-                if (tab.id) {
-                    chrome.tabs.sendMessage(tab.id, {
-                        type: 'SETTINGS_UPDATE',
-                        payload: changes
-                    }, () => {
-                        if (chrome.runtime.lastError) return;
-                    });
-                }
+                if (!tab.id) return;
+
+                chrome.tabs.sendMessage(tab.id, { type: 'GET_CURRENT_TRACK' }, (response) => {
+                    if (chrome.runtime.lastError || state.currentTrackFound) return;
+                    if (response && response.artist && response.title) {
+                        state.currentTrackFound = true;
+                        state.currentArtist = response.artist;
+                        state.currentTitle = response.title;
+                        elements.subtitle.textContent = `Editing: ${response.artist} - ${response.title}`;
+                    }
+                });
+
+                chrome.tabs.sendMessage(tab.id, { type: 'GET_LYRIC_LRC' }, (response) => {
+                    if (chrome.runtime.lastError) return;
+                    if (response && response.lrcText !== undefined) {
+                        elements.editor.value = response.lrcText;
+                        state.lastSavedText = response.lrcText;
+                        updateSaveButtonState();
+                    }
+                });
             });
         });
-
-        showToast();
-
-        // Light up the save button
-        saveBtn.classList.add('saved');
-        setTimeout(() => {
-            saveBtn.classList.remove('saved');
-        }, 800);
     }
 
-    // Save on button click
-    saveBtn.addEventListener('click', () => {
-        saveLyrics();
-    });
-
-    // Save on Ctrl+S
-    document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-            e.preventDefault();
-            saveLyrics();
-        }
-    });
-
-    // Warn on close if unsaved
-    window.addEventListener('beforeunload', (e) => {
-        if (editor.value !== lastSavedText) {
-            e.preventDefault();
-            e.returnValue = ''; // Required to trigger Chrome's native "Leave Site" dialog
-        }
-    });
-
-    // Listen for editor status requests from the popup
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-        if (message.type === 'GET_EDITOR_STATUS') {
-            sendResponse({
-                artist: currentArtist,
-                title: currentTitle
+    function broadcastLyricsUpdate(rawText) {
+        const changes = { lyricOverride: { type: 'local', data: rawText } };
+        chrome.tabs.query({ url: ["*://open.spotify.com/*", "*://music.youtube.com/*"] }, (tabs) => {
+            tabs.forEach(tab => {
+                if (!tab.id) return;
+                chrome.tabs.sendMessage(tab.id, { type: 'SETTINGS_UPDATE', payload: changes }, () => {
+                    void chrome.runtime.lastError;
+                });
             });
-        }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const elements = {
+            subtitle: document.getElementById('track-subtitle'),
+            editor: document.getElementById('lyric-editor'),
+            saveBtn: document.getElementById('save-btn'),
+            toast: document.getElementById('status-toast')
+        };
+        const state = {
+            currentTrackFound: false,
+            lastSavedText: '',
+            currentArtist: '',
+            currentTitle: ''
+        };
+
+        const updateSaveButtonState = () => {
+            elements.saveBtn.disabled = (elements.editor.value === state.lastSavedText);
+        };
+
+        const saveLyrics = () => {
+            if (elements.editor.value === state.lastSavedText) return;
+            state.lastSavedText = elements.editor.value;
+            updateSaveButtonState();
+            broadcastLyricsUpdate(state.lastSavedText);
+
+            elements.toast.classList.add('show');
+            setTimeout(() => elements.toast.classList.remove('show'), 2000);
+
+            elements.saveBtn.classList.add('saved');
+            setTimeout(() => elements.saveBtn.classList.remove('saved'), 800);
+        };
+
+        initThemeSync();
+        updateSaveButtonState();
+        queryActiveTrackLyrics(state, elements, updateSaveButtonState);
+
+        elements.editor.addEventListener('input', updateSaveButtonState);
+        elements.saveBtn.addEventListener('click', saveLyrics);
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                saveLyrics();
+            }
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (elements.editor.value !== state.lastSavedText) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+            if (message.type === 'GET_EDITOR_STATUS') {
+                sendResponse({ artist: state.currentArtist, title: state.currentTitle });
+            }
+        });
     });
-});
+})();
