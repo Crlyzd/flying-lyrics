@@ -6,10 +6,9 @@
     inset: 0;
     overflow: hidden;
     z-index: -10;
-    background-color: #020208;
-    /* Deep Space black */
-    filter: blur(75px);
-    /* Blends blobs into a single organic color mesh */
+    background: linear-gradient(155deg, #f8eff4 0%, #edf4fa 52%, #fdf0f7 100%);
+    filter: blur(62px);
+    /* Blends blobs into a soft luminous watercolor mesh */
     border-radius: 0;
     pointer-events: none;
     transform: translate3d(0, 0, 0);
@@ -20,8 +19,8 @@
     inset: 0;
     z-index: -9;
     pointer-events: none;
-    opacity: 0.13;
-    mix-blend-mode: overlay;
+    opacity: 0.045;
+    mix-blend-mode: soft-light;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     transform: translate3d(0, 0, 0);
 }
@@ -29,8 +28,8 @@
 .galaxy-blob {
     position: absolute;
     border-radius: 50%;
-    /* Increased from 0.16 → 1 for a richer, more glowing color profile */
-    opacity: 1;
+    /* Soft watercolor wash behind frosted light glass cards */
+    opacity: 0.74;
     /* Transition CSS custom property values directly instead of background-color (since gradients are background-images) */
     transition: --raw-accent 0.8s ease, --raw-accent-blue 0.8s ease, --raw-accent-green 0.8s ease, transform 0.5s ease;
     will-change: transform;
@@ -159,41 +158,41 @@
 
 .stars-layer-1 {
     background-image:
-        radial-gradient(circle at 12% 18%, #ffffff 1px, transparent 1.2px),
-        radial-gradient(circle at 82% 28%, #ffffff 1.2px, transparent 1.5px),
-        radial-gradient(circle at 45% 65%, #ffffff 1px, transparent 1.2px),
-        radial-gradient(circle at 25% 85%, #ffffff 1.4px, transparent 1.8px),
-        radial-gradient(circle at 88% 75%, #ffffff 0.9px, transparent 1.2px),
-        radial-gradient(circle at 35% 35%, #ffffff 0.8px, transparent 1px),
-        radial-gradient(circle at 60% 10%, #ffffff 1px, transparent 1.2px),
-        radial-gradient(circle at 92% 50%, #ffffff 0.8px, transparent 1px);
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 1.5px, transparent 3.5px),
+        radial-gradient(circle at 82% 28%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 2px, transparent 4.5px),
+        radial-gradient(circle at 45% 65%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.3) 1.5px, transparent 3.5px),
+        radial-gradient(circle at 25% 85%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 2.2px, transparent 5px),
+        radial-gradient(circle at 88% 75%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.3) 1.4px, transparent 3px),
+        radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.25) 1.2px, transparent 2.8px),
+        radial-gradient(circle at 60% 10%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 1.6px, transparent 3.8px),
+        radial-gradient(circle at 92% 50%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.25) 1.2px, transparent 2.8px);
     animation: starBlink 3s infinite ease-in-out;
 }
 
 .stars-layer-2 {
     background-image:
-        radial-gradient(circle at 68% 12%, #ffffff 1px, transparent 1.2px),
-        radial-gradient(circle at 22% 48%, #ffffff 1.2px, transparent 1.5px),
-        radial-gradient(circle at 75% 58%, #ffffff 1px, transparent 1.2px),
-        radial-gradient(circle at 55% 90%, #ffffff 1.2px, transparent 1.5px),
-        radial-gradient(circle at 10% 70%, #ffffff 0.9px, transparent 1.1px),
-        radial-gradient(circle at 40% 25%, #ffffff 0.8px, transparent 1px),
-        radial-gradient(circle at 95% 88%, #ffffff 1px, transparent 1.2px);
+        radial-gradient(circle at 68% 12%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 1.6px, transparent 3.8px),
+        radial-gradient(circle at 22% 48%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 2px, transparent 4.5px),
+        radial-gradient(circle at 75% 58%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.3) 1.5px, transparent 3.5px),
+        radial-gradient(circle at 55% 90%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 2px, transparent 4.5px),
+        radial-gradient(circle at 10% 70%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.3) 1.4px, transparent 3px),
+        radial-gradient(circle at 40% 25%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.25) 1.2px, transparent 2.8px),
+        radial-gradient(circle at 95% 88%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 1.6px, transparent 3.8px);
     animation: starBlink 4.5s infinite ease-in-out;
     animation-delay: 1.2s;
 }
 
-/* Third star layer with unique positions and timing for denser starfield */
+/* Third shimmer layer with unique positions and timing for luminous bokeh depth */
 .stars-layer-3 {
     background-image:
-        radial-gradient(circle at 5% 30%, #ffffff 1px, transparent 1.2px),
-        radial-gradient(circle at 50% 50%, #ffffff 0.8px, transparent 1px),
-        radial-gradient(circle at 78% 40%, #ffffff 1.2px, transparent 1.5px),
-        radial-gradient(circle at 30% 60%, #ffffff 0.9px, transparent 1.1px),
-        radial-gradient(circle at 65% 78%, #ffffff 1px, transparent 1.2px),
-        radial-gradient(circle at 18% 5%, #ffffff 0.8px, transparent 1px),
-        radial-gradient(circle at 85% 15%, #ffffff 1.1px, transparent 1.3px),
-        radial-gradient(circle at 48% 38%, #ffffff 0.7px, transparent 0.9px);
+        radial-gradient(circle at 5% 30%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 1.6px, transparent 3.8px),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.25) 1.2px, transparent 2.8px),
+        radial-gradient(circle at 78% 40%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 2px, transparent 4.5px),
+        radial-gradient(circle at 30% 60%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.3) 1.4px, transparent 3px),
+        radial-gradient(circle at 65% 78%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 1.6px, transparent 3.8px),
+        radial-gradient(circle at 18% 5%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.25) 1.2px, transparent 2.8px),
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.35) 1.8px, transparent 4px),
+        radial-gradient(circle at 48% 38%, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.22) 1px, transparent 2.5px);
     animation: starBlink 6s infinite ease-in-out;
     animation-delay: 2.4s;
 }
@@ -202,10 +201,25 @@
 
     0%,
     100% {
-        opacity: 0.12;
+        opacity: 0.3;
     }
 
     50% {
-        opacity: 0.85;
+        opacity: 0.9;
     }
+}
+
+/* =========================================================
+ *  SUNSET AMBIENT MUSICAL WAVE & NOTE PATTERN
+ *  Visible across both Sunset Default and Aurora Mode
+ * ========================================================= */
+.sunset-ambient-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    background-repeat: repeat;
+    background-size: 240px 240px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none'%3E%3Cpath d='M0 54 Q60 30 120 54 T240 54' stroke='rgba(255,255,255,0.42)' stroke-width='1.5'/%3E%3Cpath d='M0 174 Q60 198 120 174 T240 174' stroke='rgba(30,27,46,0.06)' stroke-width='1.2'/%3E%3Cg stroke='rgba(30,27,46,0.07)' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M52 102 V80 L68 76 V98'/%3E%3Ccircle cx='48.5' cy='102' r='3.5' fill='rgba(30,27,46,0.06)'/%3E%3Ccircle cx='64.5' cy='98' r='3.5' fill='rgba(30,27,46,0.06)'/%3E%3Cpath d='M182 142 V120 L194 123'/%3E%3Ccircle cx='178.5' cy='142' r='3.5' fill='rgba(30,27,46,0.06)'/%3E%3C/g%3E%3Cg stroke='rgba(255,255,255,0.45)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M166 44 V26 L176 29'/%3E%3Ccircle cx='163' cy='44' r='3' fill='rgba(255,255,255,0.35)'/%3E%3Cpath d='M84 210 V192 L98 189 V207'/%3E%3Ccircle cx='81' cy='210' r='3' fill='rgba(255,255,255,0.35)'/%3E%3Ccircle cx='95' cy='207' r='3' fill='rgba(255,255,255,0.35)'/%3E%3C/g%3E%3C/svg%3E");
 }

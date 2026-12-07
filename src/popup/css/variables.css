@@ -1,50 +1,50 @@
 @property --raw-accent {
     syntax: '<color>';
     inherits: true;
-    initial-value: #ff007f;
+    initial-value: #06b6d4;
 }
 
 @property --raw-accent-blue {
     syntax: '<color>';
     inherits: true;
-    initial-value: #00b4d8;
+    initial-value: #f472b6;
 }
 
 @property --raw-accent-green {
     syntax: '<color>';
     inherits: true;
-    initial-value: #1DB954;
+    initial-value: #f6cfa8;
 }
 
 :root {
-    /* 3-Color Galaxy Theme Color Pickers */
-    --accent-1: #ff007f;
+    /* 3-Color Aurora Theme Color Pickers (Default: Sunset Ocean) */
+    --accent-1: #06b6d4;
     /* Color 1 */
-    --accent-2: #00b4d8;
+    --accent-2: #f472b6;
     /* Color 2 */
-    --accent-3: #1DB954;
+    --accent-3: #f6cfa8;
     /* Color 3 */
 
     --accent: var(--accent-1);
     --accent-hover: var(--accent-1);
-    --accent-bg: rgba(255, 0, 127, 0.08);
-    --accent-glow: rgba(255, 0, 127, 0.45);
+    --accent-bg: rgba(6, 182, 212, 0.13);
+    --accent-glow: rgba(6, 182, 212, 0.35);
 
     --accent-blue: var(--accent-2);
     --accent-green: var(--accent-3);
 
     /* Dynamic Contrast and Foreground defaults */
     --accent-1-contrast: #ffffff;
-    --accent-2-contrast: #ffffff;
-    --accent-3-contrast: #ffffff;
+    --accent-2-contrast: #1e1b2e;
+    --accent-3-contrast: #1e1b2e;
     --accent-contrast: var(--accent-1-contrast);
     --accent-blue-contrast: var(--accent-2-contrast);
     --accent-green-contrast: var(--accent-3-contrast);
 
-    --accent-1-foreground: var(--accent-1);
-    --accent-2-foreground: var(--accent-2);
-    --accent-3-foreground: var(--accent-3);
-    --accent-foreground: var(--accent-1-foreground);
+    --accent-1-foreground: #0e7490;
+    --accent-2-foreground: #be185d;
+    --accent-3-foreground: #92400e;
+    --accent-foreground: #0e7490;
     --accent-blue-foreground: var(--accent-2-foreground);
     --accent-green-foreground: var(--accent-3-foreground);
 
@@ -55,10 +55,54 @@
     --raw-accent-blue: var(--raw-accent-2);
     --raw-accent-green: var(--raw-accent-3);
 
-    --panel-bg: rgba(18, 18, 18, 0.55);
-    --header-bg: rgba(18, 18, 18, 0.65);
-    --results-bg: rgba(18, 18, 18, 0.45);
-    --input-bg: #181818;
-    --input-hover-bg: #222222;
-    --bg-galaxy: #08080f;
+    /* Unified Sunset Frosted Light Glass Surfaces */
+    --bg-galaxy: #f8eff4;
+    --surface-header: rgba(255, 250, 253, 0.78);
+    --header-bg: var(--surface-header);
+    --surface-tabbar: rgba(255, 250, 253, 0.44);
+    --surface-card: rgba(255, 250, 253, 0.80);
+    --panel-bg: var(--surface-card);
+    --surface-card-strong: rgba(255, 250, 253, 0.92);
+    --surface-well: rgba(30, 27, 46, 0.055);
+    --results-bg: rgba(255, 250, 253, 0.65);
+    --surface-control: rgba(255, 255, 255, 0.72);
+    --surface-control-hover: rgba(255, 255, 255, 0.95);
+    --surface-input: rgba(255, 255, 255, 0.86);
+    --input-bg: var(--surface-input);
+    --input-hover-bg: rgba(255, 255, 255, 0.98);
+    --surface-popover: rgba(255, 250, 253, 0.96);
+    --color-scheme: light;
+
+    /* Glass Borders, Shadows & Geometry */
+    --border-glass: rgba(255, 255, 255, 0.92);
+    --border-subtle: rgba(30, 27, 46, 0.10);
+    --border-control: rgba(30, 27, 46, 0.14);
+    --shadow-card: 0 8px 22px rgba(45, 25, 65, 0.11);
+    --shadow-popover: 0 12px 32px rgba(45, 25, 65, 0.18);
+    --popup-inner-radius: 0px;
+
+    /* Semantic Typography & Scrollbar */
+    --text-primary: #1e1b2e;
+    --text-secondary: #47415c;
+    --text-muted: #6b6384;
+    --text-subtle: #7c7496;
+    --scrollbar-thumb: rgba(30, 27, 46, 0.18);
+
+    /* Semantic Accent & Banner Tokens */
+    --accent-pink: #ec4899;
+    --accent-pink-fg: #be185d;
+    --accent-pink-bg: rgba(236, 72, 153, 0.15);
+    --accent-emerald: #10b981;
+    --accent-emerald-fg: #047857;
+    --accent-emerald-bg: rgba(16, 185, 129, 0.16);
+    --banner-warn-bg: rgba(245, 158, 11, 0.14);
+    --banner-warn-border: rgba(245, 158, 11, 0.38);
+    --banner-warn-fg: #92400e;
+    --banner-info-bg: rgba(6, 182, 212, 0.14);
+    --banner-info-border: rgba(6, 182, 212, 0.36);
+    --banner-info-fg: #0e7490;
+    --banner-danger-bg: rgba(239, 68, 68, 0.12);
+    --banner-danger-border: rgba(239, 68, 68, 0.38);
+    --banner-danger-fg: #b91c1c;
+    --select-chevron: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e1b2e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }

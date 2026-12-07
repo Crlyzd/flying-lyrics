@@ -25,8 +25,8 @@ html {
 
 body {
     width: 300px;
-    font-family: 'Fredoka', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    color: white;
+    font-family: 'Plus Jakarta Sans', 'Fredoka', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text-primary);
     user-select: none;
     margin: 0;
     overflow: hidden;
@@ -36,24 +36,41 @@ body {
 }
 
 /* Gecko (Firefox) root geometry harmonization:
-   Opaque black background prevents Firefox from injecting native white arrowpanel borders,
-   while top/side padding retracts the glowing border ring inward so it never clips with the window frame. */
+   Matches the outer panel color to avoid native white arrowpanel seams.
+   Aurora Mode retracts inward 3px for the glowing border ring;
+   Sunset Default runs edge-to-edge so Firefox's 8px panel clips cleanly. */
 @supports (-moz-appearance: none) {
-    html {
-        background: #000000;
+    html:not(.theme-classic) {
+        background: #f8eff4;
     }
 
-    body {
-        background: #000000;
+    html:not(.theme-classic) body {
+        background: #f8eff4;
         padding: 3px;
         border-radius: 20px;
     }
+
+    html.theme-classic {
+        background: #d7b2a6;
+    }
+
+    html.theme-classic body {
+        background: #d7b2a6;
+        padding: 0;
+        border-radius: 0;
+    }
 }
 
-body.is-firefox {
-    background: #000000;
+body.is-firefox:not(.theme-classic) {
+    background: #f8eff4;
     padding: 3px;
     border-radius: 20px;
+}
+
+body.is-firefox.theme-classic {
+    background: #d7b2a6;
+    padding: 0;
+    border-radius: 0;
 }
 
 
@@ -77,7 +94,7 @@ textarea {
 }
 
 *::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--scrollbar-thumb);
     border-radius: 3px;
 }
 

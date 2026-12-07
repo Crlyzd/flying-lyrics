@@ -7,7 +7,7 @@
     <title>Flying Lyrics Settings</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <!-- Modular CSS — loaded in dependency order -->
     <link rel="stylesheet" href="css/variables.css">
     <link rel="stylesheet" href="css/base.css">
@@ -58,6 +58,7 @@
         <div class="stars-layer stars-layer-1"></div>
         <div class="stars-layer stars-layer-2"></div>
         <div class="stars-layer stars-layer-3"></div>
+        <div class="sunset-ambient-pattern" aria-hidden="true"></div>
 
         <!-- Fixed Header (Branding & Tabs) -->
         <div class="popup-header-fixed">
@@ -516,7 +517,7 @@
                                 <span class="icon-mask icon-galaxy icon-size-20"></span>
                             </span>
                             <div class="acm-text">
-                                <span class="acm-title">Galaxy Mode</span>
+                                <span class="acm-title">Aurora Mode</span>
                             </div>
                         </div>
                         <label class="switch">
@@ -543,7 +544,7 @@
                         
                         <!-- Custom HSL Color Swatches and Slider Panel -->
                         <div class="control-group">
-                            <label>Custom Galaxy Colors</label>
+                            <label>Custom Aurora Colors</label>
                             <div class="color-swatch-row">
                                 <button class="color-swatch-btn active" id="swatch-btn-1" type="button">
                                     <span class="swatch-color" id="swatch-color-1"></span>
@@ -585,7 +586,32 @@
                         </div>
 
                         <!-- Presets Section Header -->
-                        <label style="margin-left: 5px; margin-top: 10px; margin-bottom: 8px; font-size: 14px; font-weight: 600; display: block;">Galaxy Presets</label>
+                        <label style="margin-left: 5px; margin-top: 10px; margin-bottom: 8px; font-size: 14px; font-weight: 600; display: block;">Aurora Presets</label>
+
+                        <!-- Accordion 0: Sunset & Glass -->
+                        <div class="control-group collapsible-group collapsed" id="group-presets-sunset">
+                            <button class="collapsible-header" type="button" aria-expanded="false">
+                                <span class="collapsible-title-wrapper">
+                                    <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
+                                        <path d="M12 10V2"></path>
+                                        <path d="m4.93 10.93 1.41 1.41"></path>
+                                        <path d="M2 18h2"></path>
+                                        <path d="M20 18h2"></path>
+                                        <path d="m19.07 10.93-1.41 1.41"></path>
+                                        <path d="M22 22H2"></path>
+                                        <path d="m8 6 4-4 4 4"></path>
+                                        <path d="M16 18a4 4 0 0 0-8 0"></path>
+                                    </svg>
+                                    <span>Sunset &amp; Glass</span>
+                                </span>
+                                <span class="chevron-icon"></span>
+                            </button>
+                            <div class="collapsible-content">
+                                <div class="presets-grid" id="presets-grid-sunset">
+                                    <!-- Populated dynamically from presets.js -->
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- Accordion 1: Cosmic & Space -->
                         <div class="control-group collapsible-group collapsed" id="group-presets-cosmic">

@@ -67,40 +67,41 @@
 }
 
 /* =========================================================
- *  CLASSIC MODE OVERRIDES (Galaxy Mode toggled OFF)
- *  Resets all dynamic accent variables to Spotify green and
- *  hides all galaxy visual layers.
+ *  SUNSET DEFAULT OVERRIDES (Aurora Mode toggled OFF)
+ *  Locks dynamic accent variables to Sunset-Ocean Cyan & Pink,
+ *  hides aurora-only layers, and applies the Sunset-Ocean +
+ *  Pastel-Pink backdrop while keeping .sunset-ambient-pattern.
  * ========================================================= */
+html.theme-classic,
+body.theme-classic,
 .popup-window-container.theme-classic {
-    --accent: #1DB954 !important;
-    --accent-hover: #1ed760 !important;
-    --accent-bg: rgba(29, 185, 84, 0.08) !important;
-    --accent-glow: rgba(29, 185, 84, 0.45) !important;
-    --accent-blue: #1DB954 !important;
-    --accent-green: #1DB954 !important;
-    --raw-accent: #1DB954 !important;
-    --raw-accent-blue: #1DB954 !important;
-    --raw-accent-green: #1DB954 !important;
-    --accent-1: #1DB954 !important;
-    --accent-2: #1DB954 !important;
-    --accent-3: #1DB954 !important;
-    --raw-accent-1: #1DB954 !important;
-    --raw-accent-2: #1DB954 !important;
-    --raw-accent-3: #1DB954 !important;
-    --accent-foreground: #1DB954 !important;
-    --accent-1-foreground: #1DB954 !important;
-    --accent-2-foreground: #1DB954 !important;
-    --accent-3-foreground: #1DB954 !important;
-    --accent-blue-foreground: #1DB954 !important;
-    --accent-green-foreground: #1DB954 !important;
+    --accent: #0891b2 !important;
+    --accent-hover: #06b6d4 !important;
+    --accent-bg: rgba(6, 182, 212, 0.13) !important;
+    --accent-glow: rgba(6, 182, 212, 0.35) !important;
+    --accent-blue: #ec4899 !important;
+    --accent-green: #10b981 !important;
+    --raw-accent: #06b6d4 !important;
+    --raw-accent-blue: #ec4899 !important;
+    --raw-accent-green: #10b981 !important;
+    --accent-1: #06b6d4 !important;
+    --accent-2: #ec4899 !important;
+    --accent-3: #10b981 !important;
+    --raw-accent-1: #06b6d4 !important;
+    --raw-accent-2: #ec4899 !important;
+    --raw-accent-3: #10b981 !important;
+    --accent-foreground: #0e7490 !important;
+    --accent-1-foreground: #0e7490 !important;
+    --accent-2-foreground: #be185d !important;
+    --accent-3-foreground: #047857 !important;
+    --accent-blue-foreground: #be185d !important;
+    --accent-green-foreground: #047857 !important;
     --accent-contrast: #ffffff !important;
     --accent-1-contrast: #ffffff !important;
     --accent-2-contrast: #ffffff !important;
     --accent-3-contrast: #ffffff !important;
     --accent-blue-contrast: #ffffff !important;
     --accent-green-contrast: #ffffff !important;
-    border-radius: 0;
-    box-shadow: none;
 }
 
 .popup-window-container.theme-classic .popup-border-disk {
@@ -121,23 +122,18 @@
 
 .popup-window-container.theme-classic .popup-slides {
     margin: 0 !important;
-    background-color: #121212 !important;
-    font-family: 'Segoe UI', -apple-system, sans-serif !important;
+    background:
+        radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.34) 0%, transparent 52%),
+        radial-gradient(circle at 88% 20%, rgba(244, 114, 182, 0.36) 0%, transparent 54%),
+        radial-gradient(circle at 50% 88%, rgba(246, 207, 168, 0.48) 0%, transparent 58%),
+        linear-gradient(155deg, #e5eef5 0%, #f5dce8 48%, #d7b2a6 100%) !important;
 }
 
-/* Revert font-family for body and all dynamic text */
-.popup-window-container.theme-classic,
-.popup-window-container.theme-classic body,
-.popup-window-container.theme-classic button,
-.popup-window-container.theme-classic select,
-.popup-window-container.theme-classic input,
-.popup-window-container.theme-classic textarea,
 .popup-window-container.theme-classic .logo-row h2 {
-    font-family: 'Segoe UI', -apple-system, sans-serif !important;
     text-shadow: none !important;
 }
 
-/* Hide galaxy customizer elements in Classic Mode */
+/* Hide aurora customizer elements in Sunset Default */
 .popup-window-container.theme-classic #galaxy-customization-controls {
     display: none !important;
 }

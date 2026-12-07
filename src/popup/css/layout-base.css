@@ -7,7 +7,7 @@
     border-radius: 0;
     overflow: hidden;
     /* clips .popup-border-disk and .popup-slides to a rounded rect */
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 14px 36px rgba(45, 25, 65, 0.22);
     opacity: 0;
     transition: opacity 0.08s ease-in-out;
 }
@@ -53,8 +53,8 @@ body.loaded .popup-window-container {
     position: relative;
     margin: 3px;
     /* gap that reveals the rotating border disk (3px border thickness) */
-    border-radius: 0;
-    background-color: var(--bg-galaxy);
+    border-radius: var(--popup-inner-radius);
+    background: var(--bg-galaxy);
     z-index: 1;
     display: flex;
     flex-direction: column;
@@ -63,47 +63,82 @@ body.loaded .popup-window-container {
 
 /* Gecko (Firefox) native panel corner curvature adaptation.
    Firefox wraps extension popups in an 8px rounded Proton panel.
-   Concentric geometry: R_outer = 18px, R_inner = 18px - 3px (margin) = 15px.
-   Ensures uniform 3px border thickness without clipping, leaving Chromium
-   (Chrome / Edge) untouched at border-radius: 0. */
+   Concentric geometry: R_outer = 18px, R_inner = 18px - 3px (margin) = 15px in Aurora Mode;
+   0px edge-to-edge in Sunset Default so Proton's 8px rounding clips seamlessly. */
 @supports (-moz-appearance: none) {
     .popup-window-container {
         width: 100%;
+    }
+
+    .popup-window-container:not(.theme-classic) {
+        --popup-inner-radius: 15px;
         border-radius: 18px;
     }
 
-    .popup-slides {
-        border-radius: 15px;
+    .popup-window-container:not(.theme-classic) .popup-slides {
+        border-radius: var(--popup-inner-radius);
     }
 
-    .popup-header-fixed {
-        border-top-left-radius: 15px;
-        border-top-right-radius: 15px;
+    .popup-window-container:not(.theme-classic) .popup-header-fixed {
+        border-top-left-radius: var(--popup-inner-radius);
+        border-top-right-radius: var(--popup-inner-radius);
+    }
+
+    .popup-window-container.theme-classic {
+        --popup-inner-radius: 0px;
+        border-radius: 0;
+    }
+
+    .popup-window-container.theme-classic .popup-slides {
+        margin: 0;
+        border-radius: 0;
+    }
+
+    .popup-window-container.theme-classic .popup-header-fixed {
+        border-radius: 0;
     }
 
     .tab-content {
         scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        scrollbar-color: rgba(30, 27, 46, 0.24) transparent;
     }
 }
 
 body.is-firefox .popup-window-container {
     width: 100%;
+}
+
+body.is-firefox:not(.theme-classic) .popup-window-container {
+    --popup-inner-radius: 15px;
     border-radius: 18px;
 }
 
-body.is-firefox .popup-slides {
-    border-radius: 15px;
+body.is-firefox:not(.theme-classic) .popup-slides {
+    border-radius: var(--popup-inner-radius);
 }
 
-body.is-firefox .popup-header-fixed {
-    border-top-left-radius: 15px;
-    border-top-right-radius: 15px;
+body.is-firefox:not(.theme-classic) .popup-header-fixed {
+    border-top-left-radius: var(--popup-inner-radius);
+    border-top-right-radius: var(--popup-inner-radius);
+}
+
+body.is-firefox.theme-classic .popup-window-container {
+    --popup-inner-radius: 0px;
+    border-radius: 0;
+}
+
+body.is-firefox.theme-classic .popup-slides {
+    margin: 0;
+    border-radius: 0;
+}
+
+body.is-firefox.theme-classic .popup-header-fixed {
+    border-radius: 0;
 }
 
 body.is-firefox .tab-content {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    scrollbar-color: rgba(30, 27, 46, 0.24) transparent;
 }
 
 /* =========================================================
@@ -133,7 +168,7 @@ body.is-firefox .tab-content {
 }
 
 .tab-content::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.18);
+    background: var(--scrollbar-thumb);
     border-radius: 4px;
     /* 3px transparent border on the right = visual gap between thumb and panel edge */
     border-right: 3px solid transparent;
@@ -172,10 +207,14 @@ body.is-firefox .tab-content {
  * ========================================================= */
 .control-group {
     margin-bottom: 15px;
-    background: var(--panel-bg);
-    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: var(--surface-card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid var(--border-glass);
     padding: 10px;
-    border-radius: 8px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    color: var(--text-primary);
 }
 
 label {
@@ -213,7 +252,7 @@ label {
 .panel-title {
     margin: 0;
     font-size: 14px;
-    color: #1DB954;
+    color: var(--accent-foreground);
 }
 
 /* =========================================================
@@ -224,19 +263,19 @@ label {
     padding: 10px;
     text-align: center;
     font-size: 12px;
-    color: #888;
+    color: var(--text-muted);
 }
 
 .status-msg--error {
     padding: 10px;
     text-align: center;
     font-size: 12px;
-    color: #ff5555;
+    color: var(--banner-danger-fg);
 }
 
 .status-msg--dim {
     padding: 10px;
     text-align: center;
     font-size: 12px;
-    color: #666;
+    color: var(--text-subtle);
 }
