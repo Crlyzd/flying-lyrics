@@ -14,9 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let activeColorSlot = 1;
     let slotColors = {
-        1: '#ff007f',
-        2: '#00b4d8',
-        3: '#1DB954'
+        1: '#06b6d4',
+        2: '#f472b6',
+        3: '#f6cfa8'
     };
     popup.slotColors = slotColors;
 
@@ -77,23 +77,24 @@ document.addEventListener('DOMContentLoaded', () => {
         let g = parseInt(hex.slice(3, 5), 16);
         let b = parseInt(hex.slice(5, 7), 16);
         let yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        return (yiq >= 140) ? '#000000' : '#ffffff';
+        return (yiq >= 155) ? '#1e1b2e' : '#ffffff';
     }
 
     function getReadableForeground(hex) {
-        if (!hex) return '#ffffff';
+        if (!hex) return '#1e1b2e';
         let r = parseInt(hex.slice(1, 3), 16);
         let g = parseInt(hex.slice(3, 5), 16);
         let b = parseInt(hex.slice(5, 7), 16);
         let yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        
-        if (yiq < 90) {
-            let brR = Math.min(255, Math.round(r * 0.3 + 255 * 0.7));
-            let brG = Math.min(255, Math.round(g * 0.3 + 255 * 0.7));
-            let brB = Math.min(255, Math.round(b * 0.3 + 255 * 0.7));
-            let outR = brR.toString(16).padStart(2, '0');
-            let outG = brG.toString(16).padStart(2, '0');
-            let outB = brB.toString(16).padStart(2, '0');
+
+        // On light frosted glass, darken bright/pastel accents toward #1e1b2e for WCAG contrast
+        if (yiq > 145) {
+            let dkR = Math.max(0, Math.round(r * 0.45 + 30 * 0.55));
+            let dkG = Math.max(0, Math.round(g * 0.45 + 27 * 0.55));
+            let dkB = Math.max(0, Math.round(b * 0.45 + 46 * 0.55));
+            let outR = dkR.toString(16).padStart(2, '0');
+            let outG = dkG.toString(16).padStart(2, '0');
+            let outB = dkB.toString(16).padStart(2, '0');
             return `#${outR}${outG}${outB}`;
         }
         return hex;
@@ -150,11 +151,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.style.setProperty('--raw-accent-blue', c2);
         document.documentElement.style.setProperty('--raw-accent-green', c3);
         
-        document.documentElement.style.setProperty('--accent-bg', hexToRgba(f1, 0.08));
-        document.documentElement.style.setProperty('--accent-glow', hexToRgba(f1, 0.45));
+        document.documentElement.style.setProperty('--accent-bg', hexToRgba(f1, 0.13));
+        document.documentElement.style.setProperty('--accent-glow', hexToRgba(f1, 0.35));
 
         const logo = document.querySelector('.logo-row h2');
-        if (logo) logo.style.textShadow = `0 0 8px ${hexToRgba(f1, 0.45)}`;
+        if (logo) logo.style.textShadow = '';
     }
     popup.updateCustomColors = updateCustomColors;
 

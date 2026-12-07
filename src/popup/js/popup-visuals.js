@@ -109,8 +109,11 @@ document.addEventListener('DOMContentLoaded', () => {
     //  GALAXY / BACKGROUND ANIMATION TOGGLES
     // =========================================================
     function applyGalaxyModeState(enabled) {
+        const isClassic = !enabled;
+        document.documentElement.classList.toggle('theme-classic', isClassic);
+        document.body.classList.toggle('theme-classic', isClassic);
         if (el.popupWindowContainer) {
-            el.popupWindowContainer.classList.toggle('theme-classic', !enabled);
+            el.popupWindowContainer.classList.toggle('theme-classic', isClassic);
         }
     }
     popup.applyGalaxyModeState = applyGalaxyModeState;
@@ -327,9 +330,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const popupDefaults = {
                     popupBgAnimation: false,
                     galaxyMode: false,
-                    popupColor1: '#ff007f',
-                    popupColor2: '#00b4d8',
-                    popupColor3: '#1DB954'
+                    popupColor1: '#06b6d4',
+                    popupColor2: '#f472b6',
+                    popupColor3: '#f6cfa8'
                 };
 
                 if (el.toggleBgAnimation) el.toggleBgAnimation.checked = popupDefaults.popupBgAnimation;

@@ -41,8 +41,8 @@ window.FLYING_LYRICS.popup.tourSteps = [
         tab: "visuals",
         subTab: "popup",
         element: "#galaxy-mode-toggle-card",
-        title: "Galaxy Mode",
-        desc: "Enable a custom animated background inside the extension popup and customize its colors."
+        title: "Aurora Mode",
+        desc: "Enable a glowing animated border and a custom pastel aurora backdrop inside the extension popup."
     },
     {
         tab: "settings",

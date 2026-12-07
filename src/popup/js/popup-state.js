@@ -10,9 +10,9 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 window.FLYING_LYRICS.popup.state = {
     activeColorSlot:       1,
     slotColors: {
-        1: '#ff007f',
-        2: '#00b4d8',
-        3: '#1DB954'
+        1: '#06b6d4',
+        2: '#f472b6',
+        3: '#f6cfa8'
     },
     currentResults:        [],
     currentActiveTrack:    { artist: '', title: '' },

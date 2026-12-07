@@ -6,6 +6,14 @@
 window.FLYING_LYRICS = window.FLYING_LYRICS || {};
 
 window.FLYING_LYRICS.colorPresets = {
+    sunset: [
+        { name: 'Sunset Ocean', colors: ['#06b6d4', '#f472b6', '#f6cfa8'] },
+        { name: 'Cotton Candy', colors: ['#ec4899', '#8b5cf6', '#38bdf8'] },
+        { name: 'Peach Dusk', colors: ['#fb923c', '#f472b6', '#fde047'] },
+        { name: 'Seafoam', colors: ['#0ea5e9', '#10b981', '#a7f3d0'] },
+        { name: 'Rose Quartz', colors: ['#f43f5e', '#f9a8d4', '#fde68a'] },
+        { name: 'Twilight Mist', colors: ['#6366f1', '#ec4899', '#67e8f9'] }
+    ],
     cosmic: [
         { name: 'Orion', colors: ['#ff007f', '#00b4d8', '#1DB954'] },
         { name: 'Andromeda', colors: ['#7209b7', '#ff007f', '#4cc9f0'] },
