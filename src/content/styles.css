@@ -119,9 +119,9 @@ body:hover #ui-container,
 #seeker-bar {
     height: 100%;
     width: 0%;
-    background: var(--vibrant-color, #1DB954);
+    background: var(--vibrant-color, #06b6d4);
     border-radius: 3px;
-    box-shadow: 0 0 10px var(--vibrant-color, #1DB954);
+    box-shadow: 0 0 10px var(--vibrant-color, #06b6d4);
     transition: width 0.1s linear, background-color 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
 }
 
@@ -130,7 +130,7 @@ body:hover #ui-container,
     bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
-    background: color-mix(in srgb, var(--vibrant-color, #1DB954) 85%, transparent);
+    background: color-mix(in srgb, var(--vibrant-color, #06b6d4) 85%, transparent);
     color: #ffffff;
     padding: 1px 4px;
     border-radius: 4px;
@@ -142,7 +142,7 @@ body:hover #ui-container,
     transition: opacity 0.15s ease-in-out, box-shadow 0.5s ease-in-out;
     white-space: nowrap;
     z-index: 100;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 10px var(--vibrant-color, #1DB954);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 10px var(--vibrant-color, #06b6d4);
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -188,12 +188,12 @@ body:hover #ui-container,
 }
 
 .btn:hover svg {
-    stroke: var(--vibrant-color, #1DB954);
+    stroke: var(--vibrant-color, #06b6d4);
 }
 
 .cc-active svg {
-    stroke: var(--vibrant-color, #1DB954);
-    fill: var(--vibrant-color, #1DB954);
+    stroke: var(--vibrant-color, #06b6d4);
+    fill: var(--vibrant-color, #06b6d4);
     fill-opacity: 0.2;
 }
 

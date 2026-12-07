@@ -116,12 +116,12 @@
             raw2 = fl.popupColor2;
             raw3 = fl.popupColor3;
         } else {
-            f1 = '#1DB954';
-            f2 = '#1DB954';
-            f3 = '#1DB954';
-            raw1 = '#1DB954';
-            raw2 = '#1DB954';
-            raw3 = '#1DB954';
+            f1 = '#06b6d4';
+            f2 = '#f472b6';
+            f3 = '#f6cfa8';
+            raw1 = '#06b6d4';
+            raw2 = '#f472b6';
+            raw3 = '#f6cfa8';
         }
 
         const contrast1 = getContrastColor(f1);

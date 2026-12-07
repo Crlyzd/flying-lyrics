@@ -25,17 +25,28 @@
         <span style="white-space: nowrap;">FLYING LYRICS</span>
     `;
 
+        const baseBg = 'linear-gradient(135deg, #06b6d4 0%, #ec4899 100%)';
+        const hoverBg = 'linear-gradient(135deg, #0891b2 0%, #db2777 100%)';
+        const baseShadow = '0 4px 12px rgba(6, 182, 212, 0.28)';
+        const hoverShadow = '0 4px 14px rgba(6, 182, 212, 0.38)';
+
         Object.assign(btn.style, {
             zIndex: 99999,
-            padding: '3px 8px', background: '#1DB954', color: '#fff',
+            padding: '3px 8px', background: baseBg, color: '#fff',
             border: 'none', borderRadius: '50px', cursor: 'pointer',
-            fontWeight: 'bold', boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            fontWeight: 'bold', boxShadow: baseShadow,
             display: 'flex', alignItems: 'center', gap: '4px',
-            fontSize: '9px', transition: 'transform 0.1s ease, background 0.2s ease'
+            fontSize: '9px', transition: 'transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease'
         });
 
-        btn.onmouseover = () => btn.style.background = '#1ed760';
-        btn.onmouseout = () => btn.style.background = '#1DB954';
+        btn.onmouseover = () => {
+            btn.style.background = hoverBg;
+            btn.style.boxShadow = hoverShadow;
+        };
+        btn.onmouseout = () => {
+            btn.style.background = baseBg;
+            btn.style.boxShadow = baseShadow;
+        };
         btn.onmousedown = () => btn.style.transform = 'scale(0.98)';
         btn.onmouseup = () => btn.style.transform = 'scale(1)';
 
@@ -94,8 +105,11 @@
         const modeLabel = modeLabels[newMode] || 'Standard Mode';
         btn.title = `Mode switched to ${modeLabel}! Click to launch.`;
 
+        const baseShadow = '0 4px 12px rgba(6, 182, 212, 0.28)';
+        const pulseShadow = '0 0 16px 4px #22d3ee';
+
         btn.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-        btn.style.boxShadow = '0 0 16px 4px #1ed760';
+        btn.style.boxShadow = pulseShadow;
         btn.style.transform = 'scale(1.08)';
 
         let count = 0;
@@ -103,17 +117,17 @@
             count++;
             if (count >= 8 || !document.getElementById('pip-trigger')) {
                 clearInterval(pulseInterval);
-                btn.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+                btn.style.boxShadow = baseShadow;
                 btn.style.transform = 'scale(1)';
                 return;
             }
             btn.style.transform = count % 2 === 0 ? 'scale(1.08)' : 'scale(1)';
-            btn.style.boxShadow = count % 2 === 0 ? '0 0 16px 4px #1ed760' : '0 4px 12px rgba(0,0,0,0.3)';
+            btn.style.boxShadow = count % 2 === 0 ? pulseShadow : baseShadow;
         }, 500);
 
         const clearPulse = () => {
             clearInterval(pulseInterval);
-            btn.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+            btn.style.boxShadow = baseShadow;
             btn.style.transform = 'scale(1)';
             btn.removeEventListener('click', clearPulse);
         };

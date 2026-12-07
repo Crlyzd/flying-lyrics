@@ -89,9 +89,9 @@ window.FLYING_LYRICS.defaults = {
     // Popup Visuals Settings
     popupBgAnimation: false,
     galaxyMode: false,
-    popupColor1: '#ff007f',
-    popupColor2: '#00b4d8',
-    popupColor3: '#1DB954'
+    popupColor1: '#06b6d4',
+    popupColor2: '#f472b6',
+    popupColor3: '#f6cfa8'
 };
 
 // O(1) set used by renderer and services to identify non-lyric status messages.
