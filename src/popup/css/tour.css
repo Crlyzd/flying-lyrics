@@ -20,9 +20,14 @@
     pointer-events: none !important; /* Lock user input on this element during tour */
 }
 
+.tour-highlight,
+.tour-unblur {
+    opacity: 1 !important;
+}
+
 /* Floating info bubble */
 .tour-bubble {
-    position: absolute;
+    position: fixed;
     width: 280px;
     background: rgba(26, 26, 26, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -181,13 +186,13 @@
 
 .tour-bubble.arrow-top::before {
     top: -12px;
-    left: 30px;
+    left: var(--tour-arrow-left, 30px);
     border-color: transparent transparent rgba(26, 26, 26, 0.96) transparent;
 }
 
 .tour-bubble.arrow-bottom::before {
     bottom: -12px;
-    left: 30px;
+    left: var(--tour-arrow-left, 30px);
     border-color: rgba(26, 26, 26, 0.96) transparent transparent transparent;
 }
 

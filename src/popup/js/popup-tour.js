@@ -19,8 +19,9 @@
             : 0;
         currentStepIdx = validStartStep;
         
-        // Force Galaxy Mode OFF when starting at or before the Galaxy Mode step (idx <= 3)
-        if (currentStepIdx <= 3) {
+        // Force Galaxy Mode OFF when starting at or before the Galaxy Mode step
+        const galaxyStepIdx = tourSteps.findIndex(s => s.element === '#galaxy-mode-toggle-card');
+        if (galaxyStepIdx !== -1 && currentStepIdx <= galaxyStepIdx) {
             if (typeof popup.saveAndNotify === 'function') {
                 popup.saveAndNotify({ galaxyMode: false });
             }
@@ -91,160 +92,167 @@
         document.getElementById('tour-next').addEventListener('click', handleNext);
     }
 
-    function showStep(idx) {
-        // Persist current step progress immediately to storage in case popup is dropped/closed
-        storage.set({ onboardingTourStep: idx });
-
-        // Clear previous highlight classes
+    function clearTourHighlights() {
         document.querySelectorAll('.tour-highlight').forEach(el => {
             el.classList.remove('tour-highlight');
         });
+        document.querySelectorAll('.tour-unblur').forEach(el => {
+            el.classList.remove('tour-unblur');
+        });
+    }
+
+    function resolveTargetElement(selector) {
+        let targetEl = document.querySelector(selector);
+        if (targetEl && (selector.startsWith('#toggle-') || selector.includes('toggle'))) {
+            const parentGroup = targetEl.closest('.control-group');
+            if (parentGroup) targetEl = parentGroup;
+        }
+        return targetEl;
+    }
+
+    function scrollTargetIntoView(targetEl, selector) {
+        const tabContent = document.querySelector('.tab-content');
+        const isTopTarget = selector === '#search-query' ||
+                            selector === '#pip-mode-group' ||
+                            selector === '#toggle-eco-mode';
+        const isBottomSetting = selector === '#toggle-translation' ||
+                                selector === '#lang-select' ||
+                                selector === '.global-offset-row';
+
+        if (tabContent && isTopTarget) {
+            tabContent.scrollTop = 0;
+        } else if (tabContent && isBottomSetting) {
+            tabContent.scrollTop = tabContent.scrollHeight;
+        } else {
+            targetEl.scrollIntoView({ block: 'center', behavior: 'auto' });
+        }
+    }
+
+    function updateOverlayCutout(rect) {
+        if (!overlayEl) return;
+        const pad = 4;
+        const cLeft = Math.max(0, rect.left - pad);
+        const cTop = Math.max(0, rect.top - pad);
+        const cRight = Math.min(window.innerWidth, rect.right + pad);
+        const cBottom = Math.min(window.innerHeight, rect.bottom + pad);
+
+        overlayEl.style.clipPath = `polygon(
+            0% 0%,
+            0% 100%,
+            ${cLeft}px 100%,
+            ${cLeft}px ${cTop}px,
+            ${cRight}px ${cTop}px,
+            ${cRight}px ${cBottom}px,
+            ${cLeft}px ${cBottom}px,
+            ${cLeft}px 100%,
+            100% 100%,
+            100% 0%
+        )`;
+    }
+
+    function updateBubbleContent(step, idx) {
+        document.getElementById('tour-title').textContent = step.title;
+        const tourDescEl = document.getElementById('tour-desc');
+        if (tourDescEl) {
+            const parsed = new DOMParser().parseFromString(`<body>${step.desc}</body>`, 'text/html');
+            tourDescEl.replaceChildren(...parsed.body.childNodes);
+        }
+
+        const skipBtn = document.getElementById('tour-skip');
+        if (skipBtn) {
+            skipBtn.style.display = canSkip ? 'inline-block' : 'none';
+        }
+
+        const dotsContainer = document.getElementById('tour-dots');
+        dotsContainer.replaceChildren();
+        tourSteps.forEach((_, i) => {
+            const dot = document.createElement('span');
+            dot.className = `tour-dot ${i === idx ? 'active' : ''}`;
+            dotsContainer.appendChild(dot);
+        });
+
+        const prevBtn = document.getElementById('tour-prev');
+        if (prevBtn) {
+            prevBtn.style.visibility = idx === 0 ? 'hidden' : 'visible';
+        }
+
+        const nextBtn = document.getElementById('tour-next');
+        nextBtn.textContent = idx === tourSteps.length - 1 ? 'Finish' : 'Next';
+        nextBtn.disabled = true;
+        nextBtn.classList.add('disabled');
+
+        if (cooldownTimer) clearTimeout(cooldownTimer);
+        cooldownTimer = setTimeout(() => {
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('disabled');
+        }, 2000);
+    }
+
+    function positionBubble(rect) {
+        const bubbleWidth = 280;
+        let left = rect.left + (rect.width - bubbleWidth) / 2;
+        left = Math.max(8, Math.min(window.innerWidth - bubbleWidth - 8, left));
+
+        bubbleEl.style.left = `${left}px`;
+        bubbleEl.className = 'tour-bubble';
+
+        const bubbleHeight = bubbleEl.offsetHeight || 135;
+        const spaceBelow = window.innerHeight - rect.bottom - 14;
+        const spaceAbove = rect.top - 14;
+        const placeBelow = bubbleHeight <= spaceBelow ||
+                           (bubbleHeight > spaceAbove && spaceBelow >= spaceAbove);
+
+        let top = placeBelow ? rect.bottom + 14 : rect.top - bubbleHeight - 14;
+        const arrowClass = placeBelow ? 'arrow-top' : 'arrow-bottom';
+        top = Math.max(8, Math.min(window.innerHeight - bubbleHeight - 8, top));
+
+        const arrowLeft = Math.max(16, Math.min(bubbleWidth - 16, Math.round(rect.left + rect.width / 2 - left)));
+        bubbleEl.style.setProperty('--tour-arrow-left', `${arrowLeft}px`);
+        bubbleEl.style.top = `${top}px`;
+        bubbleEl.className = `tour-bubble ${arrowClass}`;
+        bubbleEl.style.opacity = '1';
+    }
+
+    function renderStep(idx) {
+        const step = tourSteps[idx];
+        const targetEl = resolveTargetElement(step.element);
+
+        if (!targetEl) {
+            if (idx + 1 < tourSteps.length) {
+                currentStepIdx++;
+                showStep(currentStepIdx);
+            } else {
+                endTour();
+            }
+            return;
+        }
+
+        scrollTargetIntoView(targetEl, step.element);
+        targetEl.classList.add('tour-highlight');
+        const disabledAncestor = targetEl.closest('.controls-disabled');
+        if (disabledAncestor) {
+            disabledAncestor.classList.add('tour-unblur');
+        }
+
+        const rect = targetEl.getBoundingClientRect();
+        updateOverlayCutout(rect);
+        updateBubbleContent(step, idx);
+        positionBubble(rect);
+    }
+
+    function showStep(idx) {
+        storage.set({ onboardingTourStep: idx });
+        clearTourHighlights();
 
         const step = tourSteps[idx];
-
-        // 1. Programmatically navigate to target tab
         if (step.tab && typeof popup.switchTab === 'function') {
             popup.switchTab(step.tab, { persist: false });
         }
-
-        // 2. Programmatically navigate to target visuals sub-tab if applicable
         if (step.subTab && typeof popup.selectVisualSubTab === 'function') {
             popup.selectVisualSubTab(step.subTab, { persist: false });
         }
 
-        // Wait a brief moment for DOM layouts to settle after tab-switches
-        setTimeout(() => {
-            let targetEl = document.querySelector(step.element);
-            
-            // Special fallback for container elements (like switches) so we highlight the row/wrapper
-            if (targetEl && (step.element.startsWith('#toggle-') || step.element.includes('toggle'))) {
-                const parentGroup = targetEl.closest('.control-group');
-                if (parentGroup) targetEl = parentGroup;
-            }
-
-            if (!targetEl) {
-                // Element not found/visible, jump to next or end
-                if (idx + 1 < tourSteps.length) {
-                    currentStepIdx++;
-                    showStep(currentStepIdx);
-                } else {
-                    endTour();
-                }
-                return;
-            }
-
-            // Snap scroll to bottom for elements at the bottom of the Settings tab, otherwise scroll nearest
-            const tabContent = document.querySelector('.tab-content');
-            const isBottomSetting = step.element === '#toggle-translation' || 
-                                    step.element === '#lang-select' || 
-                                    step.element === '.global-offset-row';
-            if (tabContent && isBottomSetting) {
-                tabContent.scrollTop = tabContent.scrollHeight;
-            } else {
-                targetEl.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-            }
-
-            // Highlight target
-            targetEl.classList.add('tour-highlight');
-
-            // Punch cutout hole in overlay using clip-path to lift it above the dim mask
-            if (overlayEl) {
-                const rect = targetEl.getBoundingClientRect();
-                const pad = 4;
-                const cLeft = Math.max(0, rect.left - pad);
-                const cTop = Math.max(0, rect.top - pad);
-                const cRight = Math.min(window.innerWidth, rect.right + pad);
-                const cBottom = Math.min(window.innerHeight, rect.bottom + pad);
-                
-                overlayEl.style.clipPath = `polygon(
-                    0% 0%, 
-                    0% 100%, 
-                    ${cLeft}px 100%, 
-                    ${cLeft}px ${cTop}px, 
-                    ${cRight}px ${cTop}px, 
-                    ${cRight}px ${cBottom}px, 
-                    ${cLeft}px ${cBottom}px, 
-                    ${cLeft}px 100%, 
-                    100% 100%, 
-                    100% 0%
-                )`;
-            }
-
-            // Fill bubble details
-            document.getElementById('tour-title').textContent = step.title;
-            const tourDescEl = document.getElementById('tour-desc');
-            if (tourDescEl) {
-                const parsed = new DOMParser().parseFromString(`<body>${step.desc}</body>`, 'text/html');
-                tourDescEl.replaceChildren(...parsed.body.childNodes);
-            }
-
-            // Handle skip button visibility (only show if 2 months have passed since installation)
-            const skipBtn = document.getElementById('tour-skip');
-            if (skipBtn) {
-                skipBtn.style.display = canSkip ? 'inline-block' : 'none';
-            }
-
-            // Draw step dots
-            const dotsContainer = document.getElementById('tour-dots');
-            dotsContainer.replaceChildren();
-            tourSteps.forEach((_, i) => {
-                const dot = document.createElement('span');
-                dot.className = `tour-dot ${i === idx ? 'active' : ''}`;
-                dotsContainer.appendChild(dot);
-            });
-
-            // Update Prev and Next button copy
-            const prevBtn = document.getElementById('tour-prev');
-            if (prevBtn) {
-                prevBtn.style.visibility = idx === 0 ? 'hidden' : 'visible';
-            }
-
-            const nextBtn = document.getElementById('tour-next');
-            nextBtn.textContent = idx === tourSteps.length - 1 ? 'Finish' : 'Next';
-
-            // Anti-Spam: Disable Next button for a 2.0 seconds cooldown
-            nextBtn.disabled = true;
-            nextBtn.classList.add('disabled');
-            
-            if (cooldownTimer) clearTimeout(cooldownTimer);
-            cooldownTimer = setTimeout(() => {
-                nextBtn.disabled = false;
-                nextBtn.classList.remove('disabled');
-            }, 2000);
-
-            // 3. Position the bubble with window bounds checking
-            const rect = targetEl.getBoundingClientRect();
-            const bubbleWidth = 280;
-
-            // Determine horizontal position first (center aligned, but clamp within window edges)
-            let left = rect.left + (rect.width - bubbleWidth) / 2;
-            left = Math.max(8, Math.min(window.innerWidth - bubbleWidth - 8, left));
-
-            // Assign horizontal positioning and class first to let the DOM settle width constraints before measuring height
-            bubbleEl.style.left = `${left}px`;
-            bubbleEl.className = `tour-bubble`;
-
-            // Force reflow and measure the true offsetHeight
-            const bubbleHeight = bubbleEl.offsetHeight || 135;
-
-            // Determine vertical position (default: below the element)
-            let top = rect.bottom + 14;
-            let arrowClass = 'arrow-top';
-
-            // If bubble overflows bottom screen limit, flip it to display above the element
-            if (top + bubbleHeight > window.innerHeight) {
-                top = rect.top - bubbleHeight - 14;
-                arrowClass = 'arrow-bottom';
-            }
-
-            // Clamp vertical position to prevent it from going off-screen (above the top or below the bottom)
-            top = Math.max(8, Math.min(window.innerHeight - bubbleHeight - 8, top));
-
-            bubbleEl.style.top = `${top}px`;
-            bubbleEl.className = `tour-bubble ${arrowClass}`;
-            bubbleEl.style.opacity = '1'; // Fade in once positioned correctly
-
-        }, 120);
+        setTimeout(() => renderStep(idx), 120);
     }
 
     function handleNext() {
@@ -293,9 +301,7 @@
         }
 
         // Clean highlight classes
-        document.querySelectorAll('.tour-highlight').forEach(el => {
-            el.classList.remove('tour-highlight');
-        });
+        clearTourHighlights();
 
         // Set local storage flags so the tour does not auto-trigger on future openings
         storage.set({ needsOnboardingTour: false, onboardingTourStep: 0 });

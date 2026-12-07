@@ -19,9 +19,23 @@ window.FLYING_LYRICS.popup.tourSteps = [
     {
         tab: "visuals",
         subTab: "pip",
+        element: "#pip-mode-group",
+        title: "Window Mode",
+        desc: "Switch between <strong>Standard</strong> (dynamic backdrop), <strong>Skin</strong> (themeable CSS layouts & aesthetics), and <strong>Borderless</strong> (Video PiP)."
+    },
+    {
+        tab: "visuals",
+        subTab: "pip",
         element: "#visual-controls-wrapper",
         title: "Visual Customization",
         desc: "Expand these sections to customize fonts, sizes, spacing, background blur, and glowing text. Changes apply instantly to the floating window."
+    },
+    {
+        tab: "visuals",
+        subTab: "skins",
+        element: "#skin-gallery-card",
+        title: "Skin Studio",
+        desc: "Pick from 10 built-in presets, tweak colors, download Community skins, or import your own <code>.css</code> skin."
     },
     {
         tab: "visuals",
@@ -29,19 +43,6 @@ window.FLYING_LYRICS.popup.tourSteps = [
         element: "#galaxy-mode-toggle-card",
         title: "Galaxy Mode",
         desc: "Enable a custom animated background inside the extension popup and customize its colors."
-    },
-    {
-        tab: "visuals",
-        element: "#pip-mode-group",
-        title: "Window Mode",
-        desc: "Switch between <strong>Standard</strong> (dynamic backdrop), <strong>Skin</strong> (themeable CSS layouts & aesthetics), and <strong>Borderless</strong> (Video PiP)."
-    },
-    {
-        tab: "visuals",
-        subTab: "skins",
-        element: "#skin-gallery-installed",
-        title: "Skin Studio",
-        desc: "Pick from 10 built-in presets, tweak colors, download Community skins, or import your own <code>.css</code> skin."
     },
     {
         tab: "settings",
