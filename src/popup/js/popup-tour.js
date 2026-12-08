@@ -138,6 +138,7 @@
         if (!tabContent) return;
         const isTopTarget = selector === '#search-query' ||
                             selector === '#pip-mode-select' ||
+                            selector === '#galaxy-mode-toggle-card' ||
                             selector === '#toggle-eco-mode';
         const isBottomSetting = selector === '#toggle-translation' ||
                                 selector === '#lang-select' ||
@@ -217,26 +218,39 @@
 
     function positionBubble(rect) {
         const bubbleWidth = 280;
+        const margin = 8;
+        const gap = 14;
+        const vw = window.innerWidth || 300;
+        const vh = window.innerHeight || 500;
+
         let left = rect.left + (rect.width - bubbleWidth) / 2;
-        left = Math.max(8, Math.min(window.innerWidth - bubbleWidth - 8, left));
+        left = Math.max(margin, Math.min(vw - bubbleWidth - margin, left));
 
         bubbleEl.style.left = `${left}px`;
         bubbleEl.className = 'tour-bubble';
 
         const bubbleHeight = bubbleEl.offsetHeight || 135;
-        const spaceBelow = window.innerHeight - rect.bottom - 14;
-        const spaceAbove = rect.top - 14;
-        const placeBelow = bubbleHeight <= spaceBelow ||
-                           (bubbleHeight > spaceAbove && spaceBelow >= spaceAbove);
+        const spaceBelow = vh - rect.bottom - gap;
+        const spaceAbove = rect.top - gap;
+        const placeBelow = spaceBelow >= bubbleHeight ||
+                           (spaceAbove < bubbleHeight && spaceBelow >= spaceAbove);
 
-        let top = placeBelow ? rect.bottom + 14 : rect.top - bubbleHeight - 14;
-        const arrowClass = placeBelow ? 'arrow-top' : 'arrow-bottom';
-        top = Math.max(8, Math.min(window.innerHeight - bubbleHeight - 8, top));
+        const maxTop = Math.max(margin, vh - bubbleHeight - margin);
+        const rawTop = placeBelow ? rect.bottom + gap : rect.top - bubbleHeight - gap;
+        const top = Math.max(margin, Math.min(maxTop, rawTop));
 
-        const arrowLeft = Math.max(16, Math.min(bubbleWidth - 16, Math.round(rect.left + rect.width / 2 - left)));
+        const overlapsTarget = top < rect.bottom && (top + bubbleHeight) > rect.top;
+        const targetCenterY = rect.top + rect.height / 2;
+        const bubbleCenterY = top + bubbleHeight / 2;
+        const arrowOnTop = placeBelow
+            ? (top >= rect.top || bubbleCenterY >= targetCenterY)
+            : (top + bubbleHeight > rect.bottom && bubbleCenterY > targetCenterY);
+        const arrowClass = arrowOnTop ? 'arrow-top' : 'arrow-bottom';
+
+        const arrowLeft = Math.max(16, Math.min(bubbleWidth - 28, Math.round(rect.left + rect.width / 2 - left - 6)));
         bubbleEl.style.setProperty('--tour-arrow-left', `${arrowLeft}px`);
         bubbleEl.style.top = `${top}px`;
-        bubbleEl.className = `tour-bubble ${arrowClass}`;
+        bubbleEl.className = overlapsTarget ? 'tour-bubble' : `tour-bubble ${arrowClass}`;
         bubbleEl.style.opacity = '1';
     }
 

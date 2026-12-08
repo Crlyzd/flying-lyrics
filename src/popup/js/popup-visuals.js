@@ -115,6 +115,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el.popupWindowContainer) {
             el.popupWindowContainer.classList.toggle('theme-classic', isClassic);
         }
+
+        const controlsEl = el.galaxyCustomizationControls || document.getElementById('galaxy-customization-controls');
+        if (!controlsEl) return;
+
+        if (isClassic && document.activeElement && controlsEl.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+        controlsEl.classList.toggle('controls-disabled', isClassic);
+        controlsEl.inert = isClassic;
     }
     popup.applyGalaxyModeState = applyGalaxyModeState;
 

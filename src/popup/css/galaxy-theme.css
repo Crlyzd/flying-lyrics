@@ -123,19 +123,31 @@ body.theme-classic,
 .popup-window-container.theme-classic .popup-slides {
     margin: 0 !important;
     background:
-        radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.34) 0%, transparent 52%),
-        radial-gradient(circle at 88% 20%, rgba(244, 114, 182, 0.36) 0%, transparent 54%),
-        radial-gradient(circle at 50% 88%, rgba(246, 207, 168, 0.48) 0%, transparent 58%),
-        linear-gradient(155deg, #e5eef5 0%, #f5dce8 48%, #d7b2a6 100%) !important;
+        radial-gradient(circle at 14% 14%, rgba(251, 191, 36, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 86% 18%, rgba(103, 232, 249, 0.34) 0%, transparent 54%),
+        radial-gradient(circle at 50% 88%, rgba(255, 198, 232, 0.48) 0%, transparent 60%),
+        linear-gradient(155deg, #e5eef5 0%, #f5dce8 52%, #f6e1d3 100%) !important;
 }
 
 .popup-window-container.theme-classic .logo-row h2 {
     text-shadow: none !important;
 }
 
-/* Hide aurora customizer elements in Sunset Default */
-.popup-window-container.theme-classic #galaxy-customization-controls {
-    display: none !important;
+/* Keep aurora customizer visible but locked in Sunset Default */
+#galaxy-customization-controls {
+    transition: opacity 0.2s ease;
+}
+
+.popup-window-container.theme-classic #galaxy-customization-controls,
+#galaxy-customization-controls.controls-disabled {
+    opacity: 0.42;
+    pointer-events: none;
+    user-select: none;
+}
+
+.popup-window-container.theme-classic #galaxy-customization-controls .collapsible-header,
+#galaxy-customization-controls.controls-disabled .collapsible-header {
+    pointer-events: none;
 }
 
 /* =========================================================

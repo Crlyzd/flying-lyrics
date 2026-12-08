@@ -178,7 +178,8 @@
 }
 
 /* Tooltip bubble directional arrows */
-.tour-bubble::before {
+.tour-bubble.arrow-top::before,
+.tour-bubble.arrow-bottom::before {
     content: '';
     position: absolute;
     border-width: 6px;
