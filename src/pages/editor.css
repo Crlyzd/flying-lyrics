@@ -29,7 +29,7 @@
     --raw-accent-blue: var(--raw-accent-2);
     --raw-accent-green: var(--raw-accent-3);
 
-    --bg-aurora: linear-gradient(135deg, #f8eff4 0%, #edf4fa 52%, #fdf0f7 100%);
+    --bg-aurora: linear-gradient(135deg, color-mix(in srgb, var(--raw-accent-1) 14%, #f8fafc) 0%, color-mix(in srgb, var(--raw-accent-2) 12%, #f8fafc) 52%, color-mix(in srgb, var(--raw-accent-3) 14%, #f8fafc) 100%);
     --glass-bg: rgba(255, 250, 253, 0.80);
     --glass-border: rgba(255, 255, 255, 0.92);
     --ink-primary: #1e1b2e;
@@ -243,7 +243,7 @@ textarea::-webkit-scrollbar-thumb:hover {
     position: absolute;
     border-radius: 50%;
     filter: blur(85px);
-    opacity: 0.34;
+    opacity: 0.55;
     transition: background-color 0.8s ease, transform 0.5s ease;
 }
 

@@ -56,7 +56,7 @@
     --raw-accent-green: var(--raw-accent-3);
 
     /* Unified Sunset Frosted Light Glass Surfaces */
-    --bg-galaxy: #f8eff4;
+    --bg-galaxy: #f8fafc;
     --surface-header: rgba(255, 250, 253, 0.78);
     --header-bg: var(--surface-header);
     --surface-tabbar: rgba(255, 250, 253, 0.44);

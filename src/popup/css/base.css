@@ -41,11 +41,11 @@ body {
    Sunset Default runs edge-to-edge so Firefox's 8px panel clips cleanly. */
 @supports (-moz-appearance: none) {
     html:not(.theme-classic) {
-        background: #f8eff4;
+        background: #f8fafc;
     }
 
     html:not(.theme-classic) body {
-        background: #f8eff4;
+        background: #f8fafc;
         padding: 3px;
         border-radius: 20px;
     }
@@ -62,7 +62,7 @@ body {
 }
 
 body.is-firefox:not(.theme-classic) {
-    background: #f8eff4;
+    background: #f8fafc;
     padding: 3px;
     border-radius: 20px;
 }
