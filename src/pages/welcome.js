@@ -85,6 +85,76 @@ function initPermissionBanner() {
     });
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const NOTE_PATHS = [
+    'M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z',
+    'M20 3l-11 2v10.55A3.5 3.5 0 1 0 11 18.5V8.7l7-1.27v5.62A3.5 3.5 0 1 0 20 16V3z',
+    'M11 3v12.55A3.5 3.5 0 1 0 13 18.5V3h-2z'
+];
+const NOTE_COLORS = ['#06b6d4', '#22d3ee', '#ec4899', '#f472b6', '#f59e0b', '#fff6bd'];
+
+function createMusicNoteNode() {
+    const note = document.createElement('span');
+    note.className = 'floating-note';
+    note.setAttribute('aria-hidden', 'true');
+
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'currentColor');
+
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', NOTE_PATHS[Math.floor(Math.random() * NOTE_PATHS.length)]);
+
+    svg.appendChild(path);
+    note.appendChild(svg);
+    return note;
+}
+
+function spawnMusicNote(originX, originY) {
+    const note = createMusicNoteNode();
+    const size = 15 + Math.random() * 8;
+    const color = NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)];
+    const startX = originX + (Math.random() - 0.5) * 24;
+    const startY = originY + (Math.random() - 0.5) * 16;
+    const driftX = (Math.random() - 0.5) * 56;
+    const riseY = -(42 + Math.random() * 38);
+    const rotMid = (Math.random() - 0.5) * 28;
+    const rotEnd = rotMid + (Math.random() - 0.5) * 32;
+
+    note.style.left = `${startX}px`;
+    note.style.top = `${startY}px`;
+    note.style.width = `${size}px`;
+    note.style.height = `${size}px`;
+    note.style.color = color;
+    note.style.setProperty('--drift-x', `${driftX.toFixed(1)}px`);
+    note.style.setProperty('--rise-y', `${riseY.toFixed(1)}px`);
+    note.style.setProperty('--rot-mid', `${rotMid.toFixed(1)}deg`);
+    note.style.setProperty('--rot-end', `${rotEnd.toFixed(1)}deg`);
+
+    document.body.appendChild(note);
+
+    const removeNote = () => note.remove();
+    note.addEventListener('animationend', removeNote, { once: true });
+    setTimeout(removeNote, 1000);
+}
+
+function initMusicSprout() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    document.addEventListener('click', (e) => {
+        let originX = e.clientX;
+        let originY = e.clientY;
+        if (originX === 0 && originY === 0 && e.target instanceof Element) {
+            const rect = e.target.getBoundingClientRect();
+            originX = rect.left + rect.width / 2;
+            originY = rect.top + rect.height / 2;
+        }
+        for (let i = 0; i < 4; i++) {
+            spawnMusicNote(originX, originY);
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const consentCheckbox = document.getElementById('consent-checkbox');
     const toggleCard = document.getElementById('toggle-card');
@@ -113,4 +183,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
     btnClose.addEventListener('click', redirectToMusicTab);
     initPermissionBanner();
+    initMusicSprout();
 });
