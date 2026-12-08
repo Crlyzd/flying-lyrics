@@ -175,30 +175,28 @@
 }
 
 /* =========================================================
- *  SUB-TAB COMPONENT (used inside the Lyrics tab)
+ *  SUB-TAB COMPONENT (used inside the Visuals tab)
  * ========================================================= */
 .sub-tab-bar {
     display: flex;
-    background: var(--surface-card);
-    border-radius: 9999px;
-    padding: 3px;
+    gap: 4px;
+    border-bottom: 1.5px solid var(--border-subtle);
     margin-bottom: 12px;
-    border: 1.5px solid var(--border-glass);
-    box-shadow: var(--shadow-card);
 }
 
 .sub-tab-btn {
     flex: 1;
     background: none;
     border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1.5px;
     color: var(--text-muted);
     cursor: pointer;
-    padding: 6px;
-    font-size: 11px;
+    padding: 6px 4px 8px;
+    font-size: 11.5px;
     font-weight: 600;
-    border-radius: 9999px;
     font-family: inherit;
-    transition: all 0.2s;
+    transition: color 0.2s, border-color 0.2s;
 }
 
 .sub-tab-btn:hover {
@@ -206,8 +204,8 @@
 }
 
 .sub-tab-btn.active {
-    background: var(--accent-bg);
     color: var(--accent-foreground);
+    border-bottom-color: var(--accent);
 }
 
 .sub-tab-pane {

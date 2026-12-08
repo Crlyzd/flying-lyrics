@@ -1,5 +1,5 @@
 /* =========================================================
- *  CONTROLS: DROPDOWNS, INPUTS & FONT SELECTORS
+ *  CONTROLS: DROPDOWNS, WINDOW MODE, INPUTS & FONT SELECTORS
  * ========================================================= */
 
 
@@ -33,7 +33,7 @@ select option {
     color: var(--text-primary);
 }
 
-select:hover {
+select:hover:not(:disabled) {
     background-color: var(--input-hover-bg);
     border-color: var(--border-glass);
 }
@@ -41,6 +41,50 @@ select:hover {
 /* Language-request option uses accent color to stand out */
 select option[value="request_language"] {
     color: var(--accent-foreground);
+}
+
+/* =========================================================
+ *  WINDOW MODE SELECTOR
+ * ========================================================= */
+.pip-mode-card {
+    margin-bottom: 12px;
+}
+
+.pip-mode-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.pip-mode-header label {
+    margin-bottom: 0;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#pip-mode-select {
+    width: auto;
+    min-width: 124px;
+    max-width: 148px;
+    flex-shrink: 0;
+    padding: 6px 28px 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+}
+
+#pip-mode-select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pip-mode-desc {
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
 }
 
 

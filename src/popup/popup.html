@@ -76,6 +76,10 @@
                     <span class="icon-mask icon-brush icon-size-16"></span>
                     <span>Visuals</span>
                 </button>
+                <button class="tab-btn" data-tab="style" title="Popup Style &amp; Aurora">
+                    <span class="icon-mask icon-sparkles icon-size-16"></span>
+                    <span>Style</span>
+                </button>
                 <button class="tab-btn" data-tab="settings" title="General Settings">
                     <span class="icon-mask icon-settings icon-size-16"></span>
                     <span>Settings</span>
@@ -190,14 +194,14 @@
                 <!-- 3-Way Window Mode Selector (Moved from Settings) -->
                 <div class="control-group pip-mode-card">
                     <div class="pip-mode-header">
-                        <label id="pip-mode-label">Window Mode</label>
+                        <label id="pip-mode-label" for="pip-mode-select">Window Mode</label>
+                        <select id="pip-mode-select">
+                            <option value="document">Minimal</option>
+                            <option value="skin">Skin</option>
+                            <option value="video">Borderless</option>
+                        </select>
                     </div>
-                    <div class="pip-mode-group" id="pip-mode-group">
-                        <button type="button" class="pip-mode-btn selected" data-mode="document">Standard</button>
-                        <button type="button" class="pip-mode-btn" data-mode="skin">Skin</button>
-                        <button type="button" class="pip-mode-btn" data-mode="video">Borderless</button>
-                    </div>
-                    <div class="pip-mode-desc" id="pip-mode-desc">Document PiP with dynamic album-art backdrop.</div>
+                    <div class="pip-mode-desc" id="pip-mode-desc">Clean frosted backdrop with adaptive album art.</div>
                     <div id="borderless-pip-warning" style="font-size: 10px; color: #f59e0b; margin-top: 5px; display: none; line-height: 1.3;">
                         ⚠️ Switch to the music tab to change window modes
                     </div>
@@ -208,15 +212,14 @@
 
                 <!-- Sub-tab Bar -->
                 <div class="sub-tab-bar">
-                    <button class="sub-tab-btn active" id="sub-tab-pip-btn">Floating</button>
-                    <button class="sub-tab-btn" id="sub-tab-skins-btn">Skins</button>
-                    <button class="sub-tab-btn" id="sub-tab-popup-btn">Interface</button>
+                    <button class="sub-tab-btn active" id="sub-tab-pip-btn">Minimal</button>
+                    <button class="sub-tab-btn" id="sub-tab-skins-btn">Skin Studio</button>
                 </div>
 
-                <!-- Sub-pane 1: Floating (PiP Window settings) -->
+                <!-- Sub-pane 1: Minimal (PiP Window settings) -->
                 <div class="sub-tab-pane active" id="sub-tab-pip">
                     <div class="skin-lock-banner" id="skin-mode-lock-banner">
-                        <span>Controlled by active Skin &mdash; customize in <strong>Visuals &rarr; Skins</strong>.</span>
+                        <span>Controlled by active Skin &mdash; customize in <strong>Visuals &rarr; Skin Studio</strong>.</span>
                     </div>
                     <!-- ALBUM COVER MODE TOGGLE -->
                     <div class="album-cover-toggle-card" id="album-cover-toggle-card">
@@ -408,7 +411,7 @@
 
                     <!-- Reset Settings -->
                     <button class="button-customize" id="btn-reset-pip-settings">
-                        <span>Reset Floating Defaults</span>
+                        <span>Reset Minimal Defaults</span>
                     </button>
                 </div>
 
@@ -507,177 +510,177 @@
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Sub-pane 3: Interface (Settings Popup settings) -->
-                <div class="sub-tab-pane" id="sub-tab-popup">
-                    <!-- GALAXY MODE CARD TOGGLE -->
-                    <div class="album-cover-toggle-card" id="galaxy-mode-toggle-card" style="margin-bottom:12px;">
-                        <div class="acm-left">
-                            <span class="acm-icon">
-                                <span class="icon-mask icon-galaxy icon-size-20"></span>
-                            </span>
-                            <div class="acm-text">
-                                <span class="acm-title">Aurora Mode</span>
-                            </div>
+            <!-- TAB 3: POPUP STYLE -->
+            <div class="tab-pane" id="tab-style">
+                <!-- GALAXY MODE CARD TOGGLE -->
+                <div class="album-cover-toggle-card" id="galaxy-mode-toggle-card" style="margin-bottom:12px;">
+                    <div class="acm-left">
+                        <span class="acm-icon">
+                            <span class="icon-mask icon-galaxy icon-size-20"></span>
+                        </span>
+                        <div class="acm-text">
+                            <span class="acm-title">Aurora Mode</span>
                         </div>
-                        <label class="switch">
-                            <input type="checkbox" id="toggle-galaxy-mode">
-                            <span class="slider"></span>
-                        </label>
                     </div>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-galaxy-mode">
+                        <span class="slider"></span>
+                    </label>
+                </div>
 
-                    <!-- Wrapper for Galaxy Customization (hidden in Classic Mode) -->
-                    <div id="galaxy-customization-controls">
-                        <!-- Toggle for Background Animation -->
-                        <div class="control-group">
-                            <div class="row" style="align-items: center;">
-                                <div style="display: flex; flex-direction: column;">
-                                    <label for="toggle-bg-animation" style="margin-bottom:0;">Animate Background</label>
-                                    <span class="galaxy-perf-warning" style="font-style: italic; font-size: 10px; font-weight: 500; display: block; margin-top: 2px; color: #ffaa55;">May impact performance</span>
-                                </div>
-                                <label class="switch">
-                                    <input type="checkbox" id="toggle-bg-animation">
-                                    <span class="slider"></span>
-                                </label>
+                <!-- Wrapper for Galaxy Customization (hidden in Classic Mode) -->
+                <div id="galaxy-customization-controls">
+                    <!-- Toggle for Background Animation -->
+                    <div class="control-group">
+                        <div class="row" style="align-items: center;">
+                            <div style="display: flex; flex-direction: column;">
+                                <label for="toggle-bg-animation" style="margin-bottom:0;">Animate Background</label>
+                                <span class="galaxy-perf-warning" style="font-style: italic; font-size: 10px; font-weight: 500; display: block; margin-top: 2px; color: #ffaa55;">May impact performance</span>
                             </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-bg-animation">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Custom HSL Color Swatches and Slider Panel -->
+                    <div class="control-group">
+                        <label>Custom Aurora Colors</label>
+                        <div class="color-swatch-row">
+                            <button class="color-swatch-btn active" id="swatch-btn-1" type="button">
+                                <span class="swatch-color" id="swatch-color-1"></span>
+                                <span>Color 1</span>
+                            </button>
+                            <button class="color-swatch-btn" id="swatch-btn-2" type="button">
+                                <span class="swatch-color" id="swatch-color-2"></span>
+                                <span>Color 2</span>
+                            </button>
+                            <button class="color-swatch-btn" id="swatch-btn-3" type="button">
+                                <span class="swatch-color" id="swatch-color-3"></span>
+                                <span>Color 3</span>
+                            </button>
                         </div>
                         
-                        <!-- Custom HSL Color Swatches and Slider Panel -->
-                        <div class="control-group">
-                            <label>Custom Aurora Colors</label>
-                            <div class="color-swatch-row">
-                                <button class="color-swatch-btn active" id="swatch-btn-1" type="button">
-                                    <span class="swatch-color" id="swatch-color-1"></span>
-                                    <span>Color 1</span>
-                                </button>
-                                <button class="color-swatch-btn" id="swatch-btn-2" type="button">
-                                    <span class="swatch-color" id="swatch-color-2"></span>
-                                    <span>Color 2</span>
-                                </button>
-                                <button class="color-swatch-btn" id="swatch-btn-3" type="button">
-                                    <span class="swatch-color" id="swatch-color-3"></span>
-                                    <span>Color 3</span>
-                                </button>
+                        <div class="hsl-picker-panel" id="hslPickerPanel">
+                            <div class="hsl-slider-item">
+                                <div class="hsl-slider-header">
+                                    <span>Hue</span>
+                                    <span class="hsl-value" id="hue-val-display">0°</span>
+                                </div>
+                                <input type="range" id="hsl-hue" min="0" max="360" value="0">
                             </div>
-                            
-                            <div class="hsl-picker-panel" id="hslPickerPanel">
-                                <div class="hsl-slider-item">
-                                    <div class="hsl-slider-header">
-                                        <span>Hue</span>
-                                        <span class="hsl-value" id="hue-val-display">0°</span>
-                                    </div>
-                                    <input type="range" id="hsl-hue" min="0" max="360" value="0">
+                            <div class="hsl-slider-item">
+                                <div class="hsl-slider-header">
+                                    <span>Saturation</span>
+                                    <span class="hsl-value" id="sat-val-display">100%</span>
                                 </div>
-                                <div class="hsl-slider-item">
-                                    <div class="hsl-slider-header">
-                                        <span>Saturation</span>
-                                        <span class="hsl-value" id="sat-val-display">100%</span>
-                                    </div>
-                                    <input type="range" id="hsl-saturation" min="0" max="100" value="100">
+                                <input type="range" id="hsl-saturation" min="0" max="100" value="100">
+                            </div>
+                            <div class="hsl-slider-item">
+                                <div class="hsl-slider-header">
+                                    <span>Lightness</span>
+                                    <span class="hsl-value" id="light-val-display">50%</span>
                                 </div>
-                                <div class="hsl-slider-item">
-                                    <div class="hsl-slider-header">
-                                        <span>Lightness</span>
-                                        <span class="hsl-value" id="light-val-display">50%</span>
-                                    </div>
-                                    <input type="range" id="hsl-lightness" min="0" max="100" value="50">
-                                </div>
+                                <input type="range" id="hsl-lightness" min="0" max="100" value="50">
                             </div>
                         </div>
-
-                        <!-- Presets Section Header -->
-                        <label style="margin-left: 5px; margin-top: 10px; margin-bottom: 8px; font-size: 14px; font-weight: 600; display: block;">Aurora Presets</label>
-
-                        <!-- Accordion 0: Sunset & Sky -->
-                        <div class="control-group collapsible-group collapsed" id="group-presets-sunset">
-                            <button class="collapsible-header" type="button" aria-expanded="false">
-                                <span class="collapsible-title-wrapper">
-                                    <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
-                                        <path d="M12 10V2"></path>
-                                        <path d="m4.93 10.93 1.41 1.41"></path>
-                                        <path d="M2 18h2"></path>
-                                        <path d="M20 18h2"></path>
-                                        <path d="m19.07 10.93-1.41 1.41"></path>
-                                        <path d="M22 22H2"></path>
-                                        <path d="m8 6 4-4 4 4"></path>
-                                        <path d="M16 18a4 4 0 0 0-8 0"></path>
-                                    </svg>
-                                    <span>Sunset &amp; Sky</span>
-                                </span>
-                                <span class="chevron-icon"></span>
-                            </button>
-                            <div class="collapsible-content">
-                                <div class="presets-grid" id="presets-grid-sunset">
-                                    <!-- Populated dynamically from presets.js -->
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Accordion 1: Ocean & Breeze -->
-                        <div class="control-group collapsible-group collapsed" id="group-presets-ocean">
-                            <button class="collapsible-header" type="button" aria-expanded="false">
-                                <span class="collapsible-title-wrapper">
-                                    <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
-                                        <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
-                                        <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
-                                        <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
-                                    </svg>
-                                    <span>Ocean &amp; Breeze</span>
-                                </span>
-                                <span class="chevron-icon"></span>
-                            </button>
-                            <div class="collapsible-content">
-                                <div class="presets-grid" id="presets-grid-ocean">
-                                    <!-- Populated dynamically from presets.js -->
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Accordion 2: Pastel & Floral -->
-                        <div class="control-group collapsible-group collapsed" id="group-presets-pastel">
-                            <button class="collapsible-header" type="button" aria-expanded="false">
-                                <span class="collapsible-title-wrapper">
-                                    <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
-                                        <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
-                                    </svg>
-                                    <span>Pastel &amp; Floral</span>
-                                </span>
-                                <span class="chevron-icon"></span>
-                            </button>
-                            <div class="collapsible-content">
-                                <div class="presets-grid" id="presets-grid-pastel">
-                                    <!-- Populated dynamically from presets.js -->
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Accordion 3: Clean & Minimal -->
-                        <div class="control-group collapsible-group collapsed" id="group-presets-minimal">
-                            <button class="collapsible-header" type="button" aria-expanded="false">
-                                <span class="collapsible-title-wrapper">
-                                    <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                    </svg>
-                                    <span>Clean &amp; Minimal</span>
-                                </span>
-                                <span class="chevron-icon"></span>
-                            </button>
-                            <div class="collapsible-content">
-                                <div class="presets-grid" id="presets-grid-minimal">
-                                    <!-- Populated dynamically from presets.js -->
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Reset Settings Popup Visuals Only -->
-                        <button class="button-customize" id="btn-reset-popup-settings">
-                            <span>Reset Interface Defaults</span>
-                        </button>
                     </div>
+
+                    <!-- Presets Section Header -->
+                    <label style="margin-left: 5px; margin-top: 10px; margin-bottom: 8px; font-size: 14px; font-weight: 600; display: block;">Aurora Presets</label>
+
+                    <!-- Accordion 0: Sunset & Sky -->
+                    <div class="control-group collapsible-group collapsed" id="group-presets-sunset">
+                        <button class="collapsible-header" type="button" aria-expanded="false">
+                            <span class="collapsible-title-wrapper">
+                                <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
+                                    <path d="M12 10V2"></path>
+                                    <path d="m4.93 10.93 1.41 1.41"></path>
+                                    <path d="M2 18h2"></path>
+                                    <path d="M20 18h2"></path>
+                                    <path d="m19.07 10.93-1.41 1.41"></path>
+                                    <path d="M22 22H2"></path>
+                                    <path d="m8 6 4-4 4 4"></path>
+                                    <path d="M16 18a4 4 0 0 0-8 0"></path>
+                                </svg>
+                                <span>Sunset &amp; Sky</span>
+                            </span>
+                            <span class="chevron-icon"></span>
+                        </button>
+                        <div class="collapsible-content">
+                            <div class="presets-grid" id="presets-grid-sunset">
+                                <!-- Populated dynamically from presets.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accordion 1: Ocean & Breeze -->
+                    <div class="control-group collapsible-group collapsed" id="group-presets-ocean">
+                        <button class="collapsible-header" type="button" aria-expanded="false">
+                            <span class="collapsible-title-wrapper">
+                                <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
+                                    <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+                                    <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+                                    <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+                                </svg>
+                                <span>Ocean &amp; Breeze</span>
+                            </span>
+                            <span class="chevron-icon"></span>
+                        </button>
+                        <div class="collapsible-content">
+                            <div class="presets-grid" id="presets-grid-ocean">
+                                <!-- Populated dynamically from presets.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accordion 2: Pastel & Floral -->
+                    <div class="control-group collapsible-group collapsed" id="group-presets-pastel">
+                        <button class="collapsible-header" type="button" aria-expanded="false">
+                            <span class="collapsible-title-wrapper">
+                                <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
+                                    <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+                                </svg>
+                                <span>Pastel &amp; Floral</span>
+                            </span>
+                            <span class="chevron-icon"></span>
+                        </button>
+                        <div class="collapsible-content">
+                            <div class="presets-grid" id="presets-grid-pastel">
+                                <!-- Populated dynamically from presets.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accordion 3: Clean & Minimal -->
+                    <div class="control-group collapsible-group collapsed" id="group-presets-minimal">
+                        <button class="collapsible-header" type="button" aria-expanded="false">
+                            <span class="collapsible-title-wrapper">
+                                <svg class="icon-svg icon-size-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                </svg>
+                                <span>Clean &amp; Minimal</span>
+                            </span>
+                            <span class="chevron-icon"></span>
+                        </button>
+                        <div class="collapsible-content">
+                            <div class="presets-grid" id="presets-grid-minimal">
+                                <!-- Populated dynamically from presets.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reset Settings Popup Visuals Only -->
+                    <button class="button-customize" id="btn-reset-popup-settings">
+                        <span>Reset Style</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- TAB 3: GENERAL SETTINGS -->
+            <!-- TAB 4: GENERAL SETTINGS -->
             <div class="tab-pane" id="tab-settings">
                 <!-- ECO MODE TOGGLE -->
                 <div class="control-group">
@@ -746,7 +749,7 @@
                 </div>
             </div>
 
-            <!-- TAB 4: SYSTEM & INFO -->
+            <!-- TAB 5: SYSTEM & INFO -->
             <div class="tab-pane" id="tab-system">
                 <!-- CLOUD SYNC TOGGLE -->
                 <div class="control-group">
