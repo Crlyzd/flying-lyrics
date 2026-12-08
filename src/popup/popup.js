@@ -23,7 +23,7 @@ function initCorePermissionBanner(el, popup) {
             if (res?.granted) {
                 el.btnGrantCorePerms.disabled = false;
                 el.corePermBanner.classList.remove('visible');
-                const activeMode = el.pipModeGroup?.querySelector('.pip-mode-btn.selected')?.dataset?.mode || 'document';
+                const activeMode = el.pipModeSelect?.value || 'document';
                 if (typeof popup.initPipModeSelector === 'function') popup.initPipModeSelector(activeMode);
                 return;
             }
@@ -83,14 +83,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el.globalOffsetInput) el.globalOffsetInput.value = popup.state.currentGlobalOffset;
         
         if (el.toggleAutolaunch) el.toggleAutolaunch.checked = items.autoLaunch;
-        if (popup.initPipModeSelector) popup.initPipModeSelector(items.pipMode);
-        if (popup.applySkinModeLockState) popup.applySkinModeLockState(items.pipMode);
+        const resolvedPipMode = popup.initPipModeSelector
+            ? popup.initPipModeSelector(items.pipMode)
+            : (items.pipMode || 'document');
+        if (popup.applySkinModeLockState) popup.applySkinModeLockState(resolvedPipMode);
 
-        const validStaticTabs = ['lyrics', 'visuals', 'settings', 'system'];
-        const validVisualSubTabs = ['pip', 'skins', 'popup'];
+        const validStaticTabs = ['lyrics', 'visuals', 'style', 'settings', 'system'];
+        const validVisualSubTabs = ['pip', 'skins'];
         const resolvedSubTab = validVisualSubTabs.includes(items.lastVisualSubTab)
             ? items.lastVisualSubTab
-            : (items.pipMode === 'skin' ? 'skins' : 'pip');
+            : (resolvedPipMode === 'skin' ? 'skins' : 'pip');
         const activeStaticTab = validStaticTabs.includes(items.lastPopupTab)
             ? items.lastPopupTab
             : 'lyrics';

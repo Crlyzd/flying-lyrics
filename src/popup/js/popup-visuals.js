@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================
-    //  SUB-TAB LOGIC (Floating vs Skins vs Interface) & SYMMETRIC LOCK
+    //  SUB-TAB LOGIC (Minimal vs Skin Studio) & SYMMETRIC LOCK
     // =========================================================
     let currentPipModeLock = 'document';
 
@@ -143,8 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const { persist = true } = options;
         const map = {
             pip: { btn: el.subTabPipBtn, pane: el.subTabPipPane },
-            skins: { btn: el.subTabSkinsBtn, pane: el.subTabSkinsPane },
-            popup: { btn: el.subTabPopupBtn, pane: el.subTabPopupPane }
+            skins: { btn: el.subTabSkinsBtn, pane: el.subTabSkinsPane }
         };
         if (!Object.prototype.hasOwnProperty.call(map, tabName)) return;
 
@@ -190,7 +189,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (el.subTabPipBtn) el.subTabPipBtn.addEventListener('click', () => selectVisualSubTab('pip'));
     if (el.subTabSkinsBtn) el.subTabSkinsBtn.addEventListener('click', () => selectVisualSubTab('skins'));
-    if (el.subTabPopupBtn) el.subTabPopupBtn.addEventListener('click', () => selectVisualSubTab('popup'));
 
     // =========================================================
     //  COLLAPSIBLE GROUPS (ACCORDIONS) LOGIC
@@ -266,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el.btnResetPipSettings) {
         setupInlineResetButton(
             el.btnResetPipSettings,
-            'Reset Floating Defaults',
+            'Reset Minimal Defaults',
             'Confirm Reset?',
             () => {
                 const pipDefaults = {
@@ -324,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el.btnResetPopupSettings) {
         setupInlineResetButton(
             el.btnResetPopupSettings,
-            'Reset Interface Defaults',
+            'Reset Style',
             'Confirm Reset?',
             () => {
                 const popupDefaults = {

@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // ── General settings ──────────────────────────────────
         toggleTrans:          document.getElementById('toggle-translation'),
         toggleAutolaunch:     document.getElementById('toggle-autolaunch'),
-        pipModeGroup:         document.getElementById('pip-mode-group'),
+        pipModeSelect:        document.getElementById('pip-mode-select'),
         pipModeLabel:         document.getElementById('pip-mode-label'),
         pipModeDesc:          document.getElementById('pip-mode-desc'),
         borderlessPipWarning: document.getElementById('borderless-pip-warning'),
@@ -134,10 +134,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // ── Sub-tab navigation (inside visuals pane) ──────────
         subTabPipBtn:         document.getElementById('sub-tab-pip-btn'),
         subTabSkinsBtn:       document.getElementById('sub-tab-skins-btn'),
-        subTabPopupBtn:       document.getElementById('sub-tab-popup-btn'),
         subTabPipPane:        document.getElementById('sub-tab-pip'),
         subTabSkinsPane:      document.getElementById('sub-tab-skins'),
-        subTabPopupPane:      document.getElementById('sub-tab-popup'),
 
         // ── Skin Studio & Symmetric Locks ─────────────────────
         skinModeLockBanner:   document.getElementById('skin-mode-lock-banner'),
