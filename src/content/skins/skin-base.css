@@ -101,8 +101,9 @@ body.fl-skin-root {
 }
 
 .sync-spinner {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
     border-radius: 50%;
     border: 1.5px solid rgba(148, 163, 184, 0.25);
     border-top-color: #94a3b8;
@@ -113,7 +114,9 @@ body.fl-skin-root {
 #sync-indicator.is-retrying .sync-spinner { display: block; }
 #sync-indicator.is-retrying .sync-dot { display: none; }
 #sync-indicator.is-synced .sync-dot { background: #10b981; }
+#sync-indicator.is-synced .sync-spinner { border-color: rgba(16, 185, 129, 0.25); border-top-color: #10b981; }
 #sync-indicator.is-missing:not(.is-retrying) .sync-dot { background: #f59e0b; }
+#sync-indicator.is-missing.is-retrying .sync-spinner { border-color: rgba(6, 182, 212, 0.25); border-top-color: #22d3ee; }
 #sync-indicator.is-failed .sync-dot {
     width: auto; height: auto; background: transparent; color: #ef4444; font-size: 9px;
 }
@@ -429,6 +432,10 @@ body[data-fl-eco="true"] *::before,
 body[data-fl-eco="true"] *::after {
     animation-play-state: paused !important;
     transition-duration: 0.01ms !important;
+}
+
+body[data-fl-eco="true"] #sync-indicator.is-retrying .sync-spinner {
+    animation-play-state: running !important;
 }
 
 body[data-fl-eco="true"] .fl-lyric-line.is-waiting-quote {
