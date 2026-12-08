@@ -8,7 +8,8 @@
 }
 
 .search-input {
-    flex-grow: 1;
+    flex: 1;
+    min-width: 0;
     padding: 8px 10px;
     border-radius: 8px;
     border: 1px solid var(--border-control);
@@ -26,6 +27,8 @@
 }
 
 .search-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
     padding: 6px 14px;
     font-size: 12px;
     font-weight: 600;
