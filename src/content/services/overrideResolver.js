@@ -132,10 +132,12 @@
         if (window.FLYING_LYRICS?.storage?.set) {
             window.FLYING_LYRICS.storage.set({ lyricsOverrides: fl.lyricsOverrides });
         }
-        chrome.runtime.sendMessage({
-            type: 'LYRIC_FETCH_FAILED',
-            payload: { key: key, override: failedOverride }
-        }).catch(() => {});
+        if (typeof fl.sendFireAndForget === 'function') {
+            fl.sendFireAndForget({
+                type: 'LYRIC_FETCH_FAILED',
+                payload: { key: key, override: failedOverride }
+            });
+        }
     };
 
 })();

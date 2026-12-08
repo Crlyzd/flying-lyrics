@@ -136,8 +136,9 @@
         }
 
         // Auto-heal if duration becomes valid
+        const firstLineText = fl.lyricLines.length === 1 ? fl.lyricLines[0]?.text : '';
         if (fl.currentTrack &&
-            (fl.isMissingLyrics || (fl.lyricLines.length === 1 && fl.lyricLines[0].text === "Wait for it...")) &&
+            (fl.isMissingLyrics || firstLineText === "Wait for it..." || firstLineText === "Network Error") &&
             state.duration > 5 &&
             (!fl.lastKnownValidDuration || fl.lastKnownValidDuration <= 5)) {
             fl.fetchLyrics();
@@ -154,6 +155,8 @@
             fl.hasTriggeredAutoNext = false;
             fl.activeLyricSource = null;
             fl.activeTranslationTier = 'None';
+            fl.isBackgroundSearchFailed = false;
+            fl._lastSearchNetworkFailed = false;
 
             if (!nowTitle) {
                 fl.lyricLines = [{ time: 0, text: "Waiting for music...", romaji: "", translation: "" }];
@@ -170,7 +173,7 @@
                 chrome.storage.local.set({ currentVibrantColor: "#1DB954" });
                 if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
                 if (typeof fl.applyVisualSettings === 'function') fl.applyVisualSettings();
-                chrome.runtime.sendMessage({ type: 'ACTIVE_TRACK_CHANGED', payload: null }).catch(() => { });
+                fl.sendFireAndForget?.({ type: 'ACTIVE_TRACK_CHANGED', payload: null });
             } else {
                 fl.lyricLines = [{ time: 0, text: "Wait for it...", romaji: "", translation: "" }];
                 fl._waitForItStartTime = performance.now();
@@ -190,7 +193,7 @@
                 fl.lastTimeValue = 0;
                 fl.lastUpdateMs = performance.now();
 
-                chrome.runtime.sendMessage({
+                fl.sendFireAndForget?.({
                     type: 'ACTIVE_TRACK_CHANGED',
                     payload: {
                         artist: nowArtist,
@@ -199,7 +202,7 @@
                         primaryArtist: trackMeta?.primaryArtist || (typeof fl.extractPrimaryArtist === 'function' ? fl.extractPrimaryArtist(nowArtist) : nowArtist),
                         duration: state.duration || 0
                     }
-                }).catch(() => { });
+                });
 
                 fl.fetchLyrics();
             }

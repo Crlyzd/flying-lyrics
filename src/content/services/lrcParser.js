@@ -80,13 +80,15 @@
         fl.lyricLines = temp.length ? temp : [{ time: 0, text: "No Lyrics Available", romaji: "", translation: "" }];
 
         const parseDuration = Math.round(performance.now() - startTime);
-        chrome.runtime.sendMessage({
-            type: 'TRACK_EVENT',
-            payload: {
-                eventName: 'processing_duration',
-                params: { parse_time_ms: parseDuration }
-            }
-        }).catch(() => {});
+        if (typeof fl.sendFireAndForget === 'function') {
+            fl.sendFireAndForget({
+                type: 'TRACK_EVENT',
+                payload: {
+                    eventName: 'processing_duration',
+                    params: { parse_time_ms: parseDuration }
+                }
+            });
+        }
     };
 
 })();

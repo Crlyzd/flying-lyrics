@@ -15,7 +15,8 @@
      */
     fl.loadFromPersistentCache = async function (key) {
         return new Promise(resolve => {
-            FLYING_LYRICS.storage.get('lyricsCache', ({ lyricsCache }) => {
+            FLYING_LYRICS.storage.get('lyricsCache', (res) => {
+                const lyricsCache = res?.lyricsCache;
                 const entry = lyricsCache?.entries?.[key];
                 if (!entry || !Array.isArray(entry.lines) || entry.lines.length === 0) {
                     return resolve(false);
@@ -65,8 +66,8 @@
 
         const MAX_ENTRIES = 200;
 
-        FLYING_LYRICS.storage.get('lyricsCache', ({ lyricsCache }) => {
-            const cache = lyricsCache ?? { order: [], entries: {} };
+        FLYING_LYRICS.storage.get('lyricsCache', (res) => {
+            const cache = res?.lyricsCache ?? { order: [], entries: {} };
 
             // Move key to front (most recently used)
             cache.order = cache.order.filter(k => k !== key);
@@ -92,8 +93,10 @@
 
     fl.applySavedSyncOffset = function (key) {
         fl.activeLyricSource = null;
-        fl.syncOffset = fl.songOffsets[key] !== undefined ? fl.songOffsets[key] : fl.globalSyncOffset;
-        chrome.runtime.sendMessage({ type: 'SETTINGS_UPDATE', payload: { syncOffset: fl.syncOffset } }).catch(() => { });
+        fl.syncOffset = fl.songOffsets?.[key] !== undefined ? fl.songOffsets[key] : fl.globalSyncOffset;
+        if (typeof fl.sendFireAndForget === 'function') {
+            fl.sendFireAndForget({ type: 'SETTINGS_UPDATE', payload: { syncOffset: fl.syncOffset } });
+        }
     };
 
     fl.checkLyricsCache = function (key) {

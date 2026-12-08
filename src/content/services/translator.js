@@ -79,7 +79,10 @@
                 const res = await new Promise(resolve => {
                     chrome.runtime.sendMessage(
                         { type: 'FETCH_TRANSLATION_BATCH', payload: { url, timeoutMs } },
-                        response => resolve(response || null)
+                        response => {
+                            void chrome.runtime.lastError;
+                            resolve(response || null);
+                        }
                     );
                 });
                 if (res && res.ok && res.data) {

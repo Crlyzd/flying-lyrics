@@ -13,12 +13,74 @@
     //    - services/overrideResolver.js (Manual and third-party lyric override resolution)
     // ─────────────────────────────────────────────────────────────────────────────
 
+    function hasRealParsedLyrics() {
+        if (!Array.isArray(fl.lyricLines) || fl.lyricLines.length === 0) return false;
+        if (fl.lyricLines.length === 1) {
+            const first = fl.lyricLines[0];
+            if (first?.isWaitingPlaceholder || (fl.SYSTEM_MSG_SET && fl.SYSTEM_MSG_SET.has(first?.text))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function applyParsedLyrics(raw, key) {
+        fl.activateLyrics();
+        const lines = raw.split('\n');
+        if (typeof fl.parseLrcOrGeneratePseudoSync === 'function') {
+            fl.parseLrcOrGeneratePseudoSync(lines, raw);
+        }
+
+        // Lyric timestamp span validation
+        if (fl.isCurrentLyricSynced && fl.lyricLines.length > 1) {
+            const lastTs = fl.lyricLines[fl.lyricLines.length - 1].time;
+            const realDuration = fl.getPlayerState().duration;
+            if (realDuration > 60 && lastTs < realDuration * 0.5) {
+                fl.isCurrentLyricSynced = false;
+                if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
+                const cleanLines = raw
+                    .split('\n')
+                    .map(l => l.replace(/^\[\d+:\d+\.\d+\]/, '').trim())
+                    .filter(l => l);
+                const timePerLine = realDuration / cleanLines.length;
+                fl.lyricLines = cleanLines.map((text, i) => ({
+                    time: i * timePerLine, text, romaji: "", translation: ""
+                }));
+            }
+        }
+
+        fl.cachedLyrics.key = key;
+        fl.cachedLyrics.lines = fl.lyricLines;
+        fl.cachedLyrics.isSynced = fl.isCurrentLyricSynced;
+        fl.cachedLyrics.translationLang = fl.translationLang;
+        fl.cachedLyrics.source = fl.activeLyricSource;
+
+        if (typeof fl.needsLayoutUpdate !== 'undefined') fl.needsLayoutUpdate = true;
+    }
+
+    fl.markBackgroundSearchFailed = function (sticky = false) {
+        fl.isBackgroundSearchFailed = true;
+        fl._lastSearchNetworkFailed = true;
+        if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
+        clearTimeout(fl._bgSearchFailTimer);
+        fl._bgSearchFailTimer = null;
+        if (!sticky) {
+            fl._bgSearchFailTimer = setTimeout(() => {
+                if (fl.isBackgroundSearchFailed) {
+                    fl.isBackgroundSearchFailed = false;
+                    if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
+                }
+            }, 5000);
+        }
+    };
+
     fl.activateLyrics = function () {
         fl._waitForItStartTime = null;
         fl.isMissingLyrics = false;
+        fl._lastSearchNetworkFailed = false;
         if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
         if (typeof fl.applyVisualSettings === 'function') fl.applyVisualSettings();
-        chrome.runtime.sendMessage({ type: 'ACTIVE_LYRIC_CHANGED', payload: fl.activeLyricSource }).catch(() => {});
+        fl.sendFireAndForget?.({ type: 'ACTIVE_LYRIC_CHANGED', payload: fl.activeLyricSource });
 
         const currentMeta = typeof fl.getCurrentTrackMetadata === 'function' ? fl.getCurrentTrackMetadata() : null;
         const meta = currentMeta || navigator.mediaSession?.metadata;
@@ -41,7 +103,7 @@
         if (typeof fl.needsLayoutUpdate !== 'undefined') fl.needsLayoutUpdate = true;
         if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
         if (typeof fl.applyVisualSettings === 'function') fl.applyVisualSettings();
-        chrome.runtime.sendMessage({ type: 'ACTIVE_LYRIC_CHANGED', payload: null }).catch(() => {});
+        fl.sendFireAndForget?.({ type: 'ACTIVE_LYRIC_CHANGED', payload: null });
     };
 
     let lastPlayerNotFoundLog = 0;
@@ -101,13 +163,13 @@
             const now = Date.now();
             if (now - lastPlayerNotFoundLog > 30000) {
                 lastPlayerNotFoundLog = now;
-                chrome.runtime.sendMessage({
+                fl.sendFireAndForget?.({
                     type: 'TRACK_EVENT',
                     payload: {
                         eventName: 'context_failure',
                         params: { failure_reason: 'player_element_not_found' }
                     }
-                }).catch(() => {});
+                });
             }
         }
 
@@ -147,7 +209,13 @@
             options = retryCount;
             retryCount = 0;
         }
+        clearTimeout(fl._metadataRetryTimer);
+        fl._metadataRetryTimer = null;
+        fl._isWaitingForMetadata = false;
+        clearTimeout(fl._bgSearchFailTimer);
+        fl._bgSearchFailTimer = null;
         fl.isBackgroundSearchFailed = false;
+        fl._lastSearchNetworkFailed = false;
         const fetchSessionTrack = options?.sessionTrack || fl.currentTrack;
         const currentMeta = typeof fl.getCurrentTrackMetadata === 'function'
             ? fl.getCurrentTrackMetadata()
@@ -155,19 +223,22 @@
 
         if (!currentMeta || !currentMeta.title) {
             if (retryCount < 5) {
-                setTimeout(() => {
+                fl._isWaitingForMetadata = true;
+                fl._metadataRetryTimer = setTimeout(() => {
+                    fl._metadataRetryTimer = null;
+                    fl._isWaitingForMetadata = false;
                     if (fl.currentTrack === fetchSessionTrack) {
                         fl.fetchLyrics(retryCount + 1, { ...options, sessionTrack: fetchSessionTrack });
                     }
                 }, 1000);
             } else if (retryCount === 5) {
-                chrome.runtime.sendMessage({
+                fl.sendFireAndForget?.({
                     type: 'TRACK_EVENT',
                     payload: {
                         eventName: 'context_failure',
                         params: { failure_reason: 'metadata_extraction_failed' }
                     }
-                }).catch(() => {});
+                });
                 if (fl.currentTrack === fetchSessionTrack) {
                     fl.handleMissingLyrics();
                 }
@@ -179,8 +250,10 @@
             fl._currentFetchController.abort();
         }
         fl._translationSessionId = (fl._translationSessionId || 0) + 1;
-        fl._currentFetchController = new AbortController();
-        const abortSignal = fl._currentFetchController.signal;
+        const controller = new AbortController();
+        fl._currentFetchController = controller;
+        const abortSignal = controller.signal;
+        fl._isFetchingLyrics = true;
 
         try {
             const key = `${currentMeta.artist} - ${currentMeta.title}`;
@@ -190,26 +263,26 @@
 
             // Tier 1: in-memory cache
             if (!isBypassingCache && typeof fl.checkLyricsCache === 'function' && fl.checkLyricsCache(key)) {
-                chrome.runtime.sendMessage({
+                fl.sendFireAndForget?.({
                     type: 'TRACK_EVENT',
                     payload: { eventName: 'cache_check', params: { result: 'hit', tier: 'memory' } }
-                }).catch(() => {});
+                });
                 return;
             }
 
             // Tier 2: chrome.storage.local
             if (!isBypassingCache && typeof fl.loadFromPersistentCache === 'function' && await fl.loadFromPersistentCache(key)) {
-                chrome.runtime.sendMessage({
+                fl.sendFireAndForget?.({
                     type: 'TRACK_EVENT',
                     payload: { eventName: 'cache_check', params: { result: 'hit', tier: 'persistent' } }
-                }).catch(() => {});
+                });
                 return;
             }
 
-            chrome.runtime.sendMessage({
+            fl.sendFireAndForget?.({
                 type: 'TRACK_EVENT',
                 payload: { eventName: 'cache_check', params: { result: 'miss' } }
-            }).catch(() => {});
+            });
 
             // Tier 3: network fetch
             let raw = (typeof fl.resolveManualOverride === 'function')
@@ -257,42 +330,12 @@
             }
 
             if (raw) {
-                chrome.runtime.sendMessage({
+                fl.sendFireAndForget?.({
                     type: 'TRACK_EVENT',
                     payload: { eventName: 'lyrics_fetch_result', params: { status: 'success' } }
-                }).catch(() => {});
+                });
 
-                fl.activateLyrics();
-                const lines = raw.split('\n');
-                if (typeof fl.parseLrcOrGeneratePseudoSync === 'function') {
-                    fl.parseLrcOrGeneratePseudoSync(lines, raw);
-                }
-
-                // Lyric timestamp span validation
-                if (fl.isCurrentLyricSynced && fl.lyricLines.length > 1) {
-                    const lastTs = fl.lyricLines[fl.lyricLines.length - 1].time;
-                    const realDuration = fl.getPlayerState().duration;
-                    if (realDuration > 60 && lastTs < realDuration * 0.5) {
-                        fl.isCurrentLyricSynced = false;
-                        if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
-                        const cleanLines = raw
-                            .split('\n')
-                            .map(l => l.replace(/^\[\d+:\d+\.\d+\]/, '').trim())
-                            .filter(l => l);
-                        const timePerLine = realDuration / cleanLines.length;
-                        fl.lyricLines = cleanLines.map((text, i) => ({
-                            time: i * timePerLine, text, romaji: "", translation: ""
-                        }));
-                    }
-                }
-
-                fl.cachedLyrics.key = key;
-                fl.cachedLyrics.lines = fl.lyricLines;
-                fl.cachedLyrics.isSynced = fl.isCurrentLyricSynced;
-                fl.cachedLyrics.translationLang = fl.translationLang;
-                fl.cachedLyrics.source = fl.activeLyricSource;
-
-                if (typeof fl.needsLayoutUpdate !== 'undefined') fl.needsLayoutUpdate = true;
+                applyParsedLyrics(raw, key);
 
                 if (typeof fl.translateExistingLyrics === 'function') {
                     fl.translateExistingLyrics().then(() => {
@@ -306,10 +349,10 @@
             // Retry pipeline if missing or timed out
             if (!raw || initialSearchTimedOut) {
                 if (!raw) {
-                    chrome.runtime.sendMessage({
+                    fl.sendFireAndForget?.({
                         type: 'TRACK_EVENT',
                         payload: { eventName: 'lyrics_fetch_result', params: { status: 'failure', error_type: 'no_match_first_pass' } }
-                    }).catch(() => {});
+                    });
                     fl.handleMissingLyrics();
                 }
 
@@ -343,41 +386,12 @@
                         raw = retryResult.result.rawLyric;
                         fl.activeLyricSource = retryResult.result.source;
 
-                        chrome.runtime.sendMessage({
+                        fl.sendFireAndForget?.({
                             type: 'TRACK_EVENT',
                             payload: { eventName: 'lyrics_fetch_result', params: { status: 'success_on_retry' } }
-                        }).catch(() => {});
+                        });
 
-                        fl.activateLyrics();
-                        const lines = raw.split('\n');
-                        if (typeof fl.parseLrcOrGeneratePseudoSync === 'function') {
-                            fl.parseLrcOrGeneratePseudoSync(lines, raw);
-                        }
-
-                        if (fl.isCurrentLyricSynced && fl.lyricLines.length > 1) {
-                            const lastTs = fl.lyricLines[fl.lyricLines.length - 1].time;
-                            const realDuration = fl.getPlayerState().duration;
-                            if (realDuration > 60 && lastTs < realDuration * 0.5) {
-                                fl.isCurrentLyricSynced = false;
-                                if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
-                                const cleanLines = raw
-                                    .split('\n')
-                                    .map(l => l.replace(/^\[\d+:\d+\.\d+\]/, '').trim())
-                                    .filter(l => l);
-                                const timePerLine = realDuration / cleanLines.length;
-                                fl.lyricLines = cleanLines.map((text, i) => ({
-                                    time: i * timePerLine, text, romaji: "", translation: ""
-                                }));
-                            }
-                        }
-
-                        fl.cachedLyrics.key = key;
-                        fl.cachedLyrics.lines = fl.lyricLines;
-                        fl.cachedLyrics.isSynced = fl.isCurrentLyricSynced;
-                        fl.cachedLyrics.translationLang = fl.translationLang;
-                        fl.cachedLyrics.source = fl.activeLyricSource;
-
-                        if (typeof fl.needsLayoutUpdate !== 'undefined') fl.needsLayoutUpdate = true;
+                        applyParsedLyrics(raw, key);
 
                         if (typeof fl.translateExistingLyrics === 'function') {
                             await fl.translateExistingLyrics();
@@ -390,22 +404,16 @@
                         fl.activeTranslationTier = 'None';
                         const isNetworkError = !retryResult || !retryResult.result || !!retryResult.result.isNetworkError;
                         if (isNetworkError) {
-                            chrome.runtime.sendMessage({
+                            fl.sendFireAndForget?.({
                                 type: 'TRACK_EVENT',
                                 payload: { eventName: 'lyrics_fetch_result', params: { status: 'failure', error_type: 'network_error_retry' } }
-                            }).catch(() => {});
-                            fl.isBackgroundSearchFailed = true;
-                            setTimeout(() => {
-                                if (fl.isBackgroundSearchFailed) {
-                                    fl.isBackgroundSearchFailed = false;
-                                    if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
-                                }
-                            }, 5000);
+                            });
+                            fl.markBackgroundSearchFailed();
                         } else {
-                            chrome.runtime.sendMessage({
+                            fl.sendFireAndForget?.({
                                 type: 'TRACK_EVENT',
                                 payload: { eventName: 'lyrics_fetch_result', params: { status: 'not_found', error_type: 'no_match_retry' } }
-                            }).catch(() => {});
+                            });
                             fl.isBackgroundSearchFailed = false;
                             if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
                         }
@@ -415,29 +423,31 @@
                     if (!raw) {
                         fl.activeLyricSource = null;
                         fl.activeTranslationTier = 'None';
-                        fl.isBackgroundSearchFailed = true;
-                        setTimeout(() => {
-                            if (fl.isBackgroundSearchFailed) {
-                                fl.isBackgroundSearchFailed = false;
-                                if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
-                            }
-                        }, 5000);
+                        fl.markBackgroundSearchFailed();
                     }
                 } finally {
                     if (typeof fl.setIndicatorRetrying === 'function') fl.setIndicatorRetrying(false);
                 }
             }
         } catch (e) {
-            if (e.message === 'TrackChanged' || e.name === 'AbortError') return;
-            const errType = e.name === 'AbortError' || e.message?.includes('timeout') ? 'timeout' : 'network_error';
-            chrome.runtime.sendMessage({
+            if (e?.message === 'TrackChanged' || e?.name === 'AbortError') return;
+            console.warn('[Flying Lyrics] fetchLyrics unexpected error:', e);
+            const errType = e?.message?.includes('timeout') ? 'timeout' : 'network_error';
+            fl.sendFireAndForget?.({
                 type: 'TRACK_EVENT',
                 payload: { eventName: 'lyrics_fetch_result', params: { status: 'failure', error_type: errType } }
-            }).catch(() => {});
-            fl.lyricLines = [{ time: 0, text: "Network Error", romaji: "" }];
-            fl.isCurrentLyricSynced = false;
-            if (typeof fl.needsLayoutUpdate !== 'undefined') fl.needsLayoutUpdate = true;
+            });
+            if (typeof fl.setIndicatorRetrying === 'function') fl.setIndicatorRetrying(false);
+            const keepNetworkError = !hasRealParsedLyrics();
+            fl.markBackgroundSearchFailed(keepNetworkError);
+            if (keepNetworkError) {
+                fl.lyricLines = [{ time: 0, text: "Network Error", romaji: "" }];
+                fl.isCurrentLyricSynced = false;
+                if (typeof fl.needsLayoutUpdate !== 'undefined') fl.needsLayoutUpdate = true;
+            }
             if (typeof fl.updateSyncIndicator === 'function') fl.updateSyncIndicator();
+        } finally {
+            if (fl._currentFetchController === controller) fl._isFetchingLyrics = false;
         }
     };
 

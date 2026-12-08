@@ -72,7 +72,7 @@
     // Seed the default vibrant color in storage so the popup settings page
     // always has a value to read even before any album art is extracted.
     chrome.storage.local.get('currentVibrantColor', (existing) => {
-        if (!existing.currentVibrantColor) {
+        if (!existing?.currentVibrantColor) {
             chrome.storage.local.set({ currentVibrantColor: fl.currentPalette.vibrant });
         }
     });
@@ -89,6 +89,7 @@
     // Load initial settings (main + visual customization) ONCE
     const initialQuery = Object.assign({}, fl.defaults, { userStats: null });
     FLYING_LYRICS.storage.get(initialQuery, (items) => {
+        items = items || {};
         // Load User Stats
         if (items.userStats) {
             fl.userStats = Object.assign(fl.userStats, items.userStats);
@@ -101,8 +102,8 @@
         fl.globalSyncOffset = items.globalSyncOffset;
         fl.syncOffset = fl.globalSyncOffset; // Fallback init
         fl.autoLaunch = items.autoLaunch;
-        fl.songOffsets = items.songOffsets;
-        fl.lyricsOverrides = items.lyricsOverrides;
+        fl.songOffsets = items?.songOffsets || {};
+        fl.lyricsOverrides = items?.lyricsOverrides || {};
         fl.pipMode = items.pipMode;
         fl.ecoMode = items.ecoMode;
         fl.fluidScrolling = items.fluidScrolling;
@@ -168,6 +169,33 @@
         } catch {}
     }
     ensureMainWorldHook();
+
+    fl.isErrorOrWaitingPlaceholder = function () {
+        if (fl.isBackgroundSearchFailed || fl._lastSearchNetworkFailed) return true;
+        if (!Array.isArray(fl.lyricLines) || fl.lyricLines.length !== 1) return false;
+        const lineText = fl.lyricLines[0]?.text;
+        if (lineText === 'Network Error') return true;
+        return lineText === 'Wait for it...' && !fl._isFetchingLyrics && !fl._isWaitingForMetadata;
+    };
+
+    let visibilityRecoveryTimer = null;
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') {
+            clearTimeout(visibilityRecoveryTimer);
+            return;
+        }
+        clearTimeout(visibilityRecoveryTimer);
+        visibilityRecoveryTimer = setTimeout(() => {
+            if (document.visibilityState !== 'visible') return;
+            const isPipOpen = (fl.pipWin && !fl.pipWin.closed)
+                || (fl.activePipType === 'video' && !!document.pictureInPictureElement)
+                || fl.activePipType === 'window';
+            if (!isPipOpen || !fl.currentTrack || fl._isFetchingLyrics || fl._isWaitingForMetadata) return;
+            if (fl.isErrorOrWaitingPlaceholder() && typeof fl.fetchLyrics === 'function') {
+                fl.fetchLyrics();
+            }
+        }, 300);
+    });
 
     // Bootstrapper
     setInterval(() => {
