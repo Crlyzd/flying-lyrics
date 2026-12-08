@@ -18,6 +18,47 @@ if (typeof importScripts === 'function') {
 // Detect unpacked developer environment (differentiating Chromium and Gecko AMO stores)
 const isGeckoEngine = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 let IS_DEV_MODE = !isGeckoEngine && !('update_url' in chrome.runtime.getManifest());
+let devModeHydrationPromise = null;
+
+function getDevFlagStorageArea() {
+    return (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.session)
+        ? chrome.storage.session
+        : chrome.storage.local;
+}
+
+function persistDevTemporaryFlag(enabled) {
+    if (!isGeckoEngine) return;
+    try {
+        const area = getDevFlagStorageArea();
+        if (enabled) {
+            area.set({ flDevTemporary: true }, () => { void chrome.runtime.lastError; });
+        } else {
+            area.remove('flDevTemporary', () => { void chrome.runtime.lastError; });
+        }
+    } catch (_) {}
+}
+
+function getIsDevMode() {
+    if (!isGeckoEngine || IS_DEV_MODE) return Promise.resolve(IS_DEV_MODE);
+    if (!devModeHydrationPromise) {
+        devModeHydrationPromise = new Promise((resolve) => {
+            try {
+                getDevFlagStorageArea().get('flDevTemporary', (res) => {
+                    if (!chrome.runtime.lastError && res?.flDevTemporary === true) {
+                        IS_DEV_MODE = true;
+                    }
+                    resolve(IS_DEV_MODE);
+                });
+            } catch (_) {
+                resolve(IS_DEV_MODE);
+            }
+        });
+    }
+    return devModeHydrationPromise;
+}
+
+// Hydrate persisted Firefox temporary dev-mode flag immediately on Event Page startup
+getIsDevMode();
 
 /**
  * Registers the uninstall feedback survey across Chrome and Firefox namespaces.
@@ -51,6 +92,12 @@ chrome.runtime.onInstalled.addListener((details) => {
 
     if (isDev) {
         IS_DEV_MODE = true;
+        devModeHydrationPromise = Promise.resolve(true);
+        persistDevTemporaryFlag(true);
+    } else if (isGeckoEngine) {
+        IS_DEV_MODE = false;
+        devModeHydrationPromise = Promise.resolve(false);
+        persistDevTemporaryFlag(false);
     }
 
     FLYING_LYRICS.storage.get({ devSuppressOnboarding: true }, (items) => {
@@ -100,6 +147,63 @@ chrome.runtime.onInstalled.addListener((details) => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+function getDevSearchSimulatorConfig(callback) {
+    chrome.storage.local.get({
+        devSearchProviders: null,
+        devSearchLatency: false,
+        devSimulateSearch: 'none'
+    }, (items) => {
+        if (chrome.runtime.lastError) {
+            console.warn('[Flying Lyrics] getDevSearchSimulatorConfig failed:', chrome.runtime.lastError);
+        }
+        items = items || {};
+        let providers = items.devSearchProviders;
+        let latency = !!items.devSearchLatency;
+
+        if (!providers && items.devSimulateSearch) {
+            const sim = items.devSimulateSearch;
+            providers = {
+                lrclib: sim !== 'force_lrclib_down' && sim !== 'force_lrclib_netease_down' && sim !== 'force_all_down',
+                netease: sim !== 'force_netease_down' && sim !== 'force_lrclib_netease_down' && sim !== 'force_all_down',
+                kugou: sim !== 'force_kugou_down' && sim !== 'force_all_down'
+            };
+            if (sim === 'simulate_latency') latency = true;
+        }
+
+        callback({
+            providers: {
+                lrclib: providers?.lrclib !== false,
+                netease: providers?.netease !== false,
+                kugou: providers?.kugou !== false
+            },
+            latency
+        });
+    });
+}
+
+function withDevSearchConfig(callback) {
+    getIsDevMode()
+        .then((isDev) => {
+            if (!isDev) {
+                callback(null);
+                return;
+            }
+            getDevSearchSimulatorConfig(callback);
+        })
+        .catch(() => callback(null));
+}
+
+function handleDirectProviderFetch(providerKey, runFetch, sendResponse) {
+    withDevSearchConfig((devCfg) => {
+        if (devCfg && !devCfg.providers[providerKey]) {
+            sendResponse(null);
+            return;
+        }
+        runFetch().then(sendResponse).catch(() => sendResponse(null));
+    });
+    return true;
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // ── Telemetry event routing ──────────────────────────────────────────────
     if (message.type === 'TRACK_EVENT') {
@@ -119,139 +223,48 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ status: 'ok' });
     }
 
-    // ── Helper: Resolve search simulator config (pills or legacy fallback) ──
-    function getDevSearchSimulatorConfig(callback) {
-        chrome.storage.local.get({
-            devSearchProviders: null,
-            devSearchLatency: false,
-            devSimulateSearch: 'none'
-        }, (items) => {
-            let providers = items.devSearchProviders;
-            let latency = !!items.devSearchLatency;
-
-            if (!providers && items.devSimulateSearch) {
-                const sim = items.devSimulateSearch;
-                providers = {
-                    lrclib: sim !== 'force_lrclib_down' && sim !== 'force_lrclib_netease_down' && sim !== 'force_all_down',
-                    netease: sim !== 'force_netease_down' && sim !== 'force_lrclib_netease_down' && sim !== 'force_all_down',
-                    kugou: sim !== 'force_kugou_down' && sim !== 'force_all_down'
-                };
-                if (sim === 'simulate_latency') latency = true;
-            }
-
-            callback({
-                providers: {
-                    lrclib: providers?.lrclib !== false,
-                    netease: providers?.netease !== false,
-                    kugou: providers?.kugou !== false
-                },
-                latency
-            });
-        });
-    }
-
     // ── Direct Netease ID lookup (used by manual override resolution in services.js) ──
     if (message.type === 'FETCH_NETEASE') {
         const { id, timeoutMs } = message.payload;
         if (!id) { sendResponse(null); return false; }
-
-        if (IS_DEV_MODE) {
-            getDevSearchSimulatorConfig(({ providers }) => {
-                if (!providers.netease) {
-                    sendResponse(null);
-                    return;
-                }
-                fetchNeteaseRaw(id, timeoutMs)
-                    .then(res => {
-                        const lyric = typeof res === 'string' ? res : (res?.lyric || '');
-                        const tlyric = typeof res === 'object' ? (res?.tlyric || '') : '';
-                        const romalrc = typeof res === 'object' ? (res?.romalrc || '') : '';
-                        sendResponse({ lyric, tlyric, romalrc, id });
-                    })
-                    .catch(() => sendResponse(null));
-            });
-            return true;
-        }
-
-        fetchNeteaseRaw(id, timeoutMs)
-            .then(res => {
-                const lyric = typeof res === 'string' ? res : (res?.lyric || '');
-                const tlyric = typeof res === 'object' ? (res?.tlyric || '') : '';
-                const romalrc = typeof res === 'object' ? (res?.romalrc || '') : '';
-                sendResponse({ lyric, tlyric, romalrc, id });
-            })
-            .catch(() => sendResponse(null));
-        return true;
+        return handleDirectProviderFetch('netease', () => fetchNeteaseRaw(id, timeoutMs).then(res => ({
+            lyric: typeof res === 'string' ? res : (res?.lyric || ''),
+            tlyric: typeof res === 'object' ? (res?.tlyric || '') : '',
+            romalrc: typeof res === 'object' ? (res?.romalrc || '') : '',
+            id
+        })), sendResponse);
     }
 
     // ── Direct LRCLIB ID lookup (used by manual override resolution in services.js) ──
     if (message.type === 'FETCH_LRCLIB') {
         const { id, timeoutMs } = message.payload;
         if (!id) { sendResponse(null); return false; }
-
-        if (IS_DEV_MODE) {
-            getDevSearchSimulatorConfig(({ providers }) => {
-                if (!providers.lrclib) {
-                    sendResponse(null);
-                    return;
-                }
-                fetchLrcLibRaw(id, timeoutMs)
-                    .then(data => sendResponse(data))
-                    .catch(() => sendResponse(null));
-            });
-            return true;
-        }
-
-        fetchLrcLibRaw(id, timeoutMs)
-            .then(data => sendResponse(data))
-            .catch(() => sendResponse(null));
-        return true;
+        return handleDirectProviderFetch('lrclib', () => fetchLrcLibRaw(id, timeoutMs), sendResponse);
     }
 
     // ── Direct KuGou lookup (used by manual override resolution in services.js) ──
     if (message.type === 'FETCH_KUGOU') {
         const { id, accesskey, timeoutMs } = message.payload;
         if (!id || !accesskey) { sendResponse(null); return false; }
-
-        if (IS_DEV_MODE) {
-            getDevSearchSimulatorConfig(({ providers }) => {
-                if (!providers.kugou) {
-                    sendResponse(null);
-                    return;
-                }
-                fetchKugouRaw(id, accesskey, timeoutMs)
-                    .then(res => sendResponse(res))
-                    .catch(() => sendResponse(null));
-            });
-            return true;
-        }
-
-        fetchKugouRaw(id, accesskey, timeoutMs)
-            .then(res => sendResponse(res))
-            .catch(() => sendResponse(null));
-        return true;
+        return handleDirectProviderFetch('kugou', () => fetchKugouRaw(id, accesskey, timeoutMs), sendResponse);
     }
 
     // ── Unified Manual Search (called by popup.js) ────────────────────────────
     if (message.type === 'UNIFIED_SEARCH') {
         const { query, duration, cleanArtist, cleanTitle, timeoutMs } = message.payload;
-        if (!IS_DEV_MODE) {
-            manualSearch(query, duration || 0, cleanArtist || '', cleanTitle || '', timeoutMs)
-                .then(({ results, hasTimeout, isNetworkError }) => sendResponse({ results, hasTimeout, isNetworkError }))
-                .catch(() => sendResponse({ results: [], hasTimeout: false, isNetworkError: true }));
-            return true;
-        }
-        getDevSearchSimulatorConfig(({ providers, latency }) => {
+        const run = (providers) => manualSearch(query, duration || 0, cleanArtist || '', cleanTitle || '', timeoutMs, providers)
+            .then(({ results, hasTimeout, isNetworkError }) => sendResponse({ results, hasTimeout, isNetworkError }))
+            .catch(() => sendResponse({ results: [], hasTimeout: false, isNetworkError: true }));
+
+        withDevSearchConfig((devCfg) => {
+            if (!devCfg) return run();
+            const { providers, latency } = devCfg;
             if (!providers.lrclib && !providers.netease && !providers.kugou) {
                 sendResponse({ results: [], hasTimeout: false, isNetworkError: true });
                 return;
             }
-            const delay = latency ? 5000 : 0;
-            setTimeout(() => {
-                manualSearch(query, duration || 0, cleanArtist || '', cleanTitle || '', timeoutMs, providers)
-                    .then(({ results, hasTimeout, isNetworkError }) => sendResponse({ results, hasTimeout, isNetworkError }))
-                    .catch(() => sendResponse({ results: [], hasTimeout: false, isNetworkError: true }));
-            }, delay);
+            if (latency) setTimeout(() => run(providers), 5000);
+            else run(providers);
         });
         return true;
     }
@@ -259,23 +272,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // ── Unified Auto Search (called by services.js) ───────────────────────────
     if (message.type === 'UNIFIED_AUTO_SEARCH') {
         const { rawArtist, rawTitle, duration, timeoutMs } = message.payload;
-        if (!IS_DEV_MODE) {
-            getBestAutoMatch(rawArtist || '', rawTitle || '', duration || 0, timeoutMs)
-                .then(result => sendResponse({ result }))
-                .catch(() => sendResponse({ result: { rawLyric: null, source: null, synced: false, isNetworkError: true } }));
-            return true;
-        }
-        getDevSearchSimulatorConfig(({ providers, latency }) => {
+        const run = (providers) => getBestAutoMatch(rawArtist || '', rawTitle || '', duration || 0, timeoutMs, providers)
+            .then(result => sendResponse({ result }))
+            .catch(() => sendResponse({ result: { rawLyric: null, source: null, synced: false, isNetworkError: true } }));
+
+        withDevSearchConfig((devCfg) => {
+            if (!devCfg) return run();
+            const { providers, latency } = devCfg;
             if (!providers.lrclib && !providers.netease && !providers.kugou) {
                 sendResponse({ result: { rawLyric: null, source: null, synced: false, isNetworkError: true } });
                 return;
             }
-            const delay = latency ? 5000 : 0;
-            setTimeout(() => {
-                getBestAutoMatch(rawArtist || '', rawTitle || '', duration || 0, timeoutMs, providers)
-                    .then(result => sendResponse({ result }))
-                    .catch(() => sendResponse({ result: { rawLyric: null, source: null, synced: false, isNetworkError: true } }));
-            }, delay);
+            if (latency) setTimeout(() => run(providers), 5000);
+            else run(providers);
         });
         return true;
     }
@@ -327,7 +336,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // Listen for tab removals to reload music tabs when the welcome page is closed
 chrome.tabs.onRemoved.addListener((tabId, removeInfo) => {
     FLYING_LYRICS.storage.get(['welcomeTabId'], (result) => {
-        if (result.welcomeTabId === tabId) {
+        if (result?.welcomeTabId === tabId) {
             // Reload any open Spotify or YouTube Music tabs so they load the content scripts
             chrome.tabs.query({}, (tabs) => {
                 tabs.forEach(tab => {

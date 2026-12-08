@@ -43,6 +43,30 @@
         });
     }
 
+    function readRawArea(area, query, label, done) {
+        area.get(query, (res) => {
+            if (chrome.runtime.lastError) {
+                console.warn(`[Flying Lyrics] ${label} failed:`, chrome.runtime.lastError);
+                done({});
+                return;
+            }
+            done(res || {});
+        });
+    }
+
+    function readDefaultsArea(area, query, label, done) {
+        area.get(query, (res) => {
+            if (chrome.runtime.lastError || !res) {
+                if (chrome.runtime.lastError) {
+                    console.warn(`[Flying Lyrics] ${label} failed, using defaults:`, chrome.runtime.lastError);
+                }
+                done({ ...query });
+                return;
+            }
+            done({ ...query, ...res });
+        });
+    }
+
     const storage = {
         // List of keys to store in chrome.storage.sync
         syncKeys: new Set([
@@ -80,113 +104,76 @@
 
         get(keys, callback) {
             chrome.storage.local.get('cloudSyncEnabled', (syncStatus) => {
-                const cloudSync = syncStatus.cloudSyncEnabled !== false;
+                void chrome.runtime.lastError;
+                const cloudSync = syncStatus?.cloudSyncEnabled !== false;
 
                 // Case 1: keys is null (retrieve all)
                 if (keys === null) {
                     let syncItems = {};
                     let localItems = {};
                     let pending = 2;
-
-                    const decrement = () => {
-                        pending--;
-                        if (pending === 0 && callback) {
-                            if (cloudSync) {
-                                callback({ ...localItems, ...syncItems });
-                            } else {
-                                callback({ ...syncItems, ...localItems });
-                            }
+                    const done = () => {
+                        if (--pending === 0 && callback) {
+                            callback(cloudSync ? { ...localItems, ...syncItems } : { ...syncItems, ...localItems });
                         }
                     };
-
-                    chrome.storage.sync.get(null, (res) => {
-                        syncItems = res || {};
-                        decrement();
-                    });
-                    chrome.storage.local.get(null, (res) => {
-                        localItems = res || {};
-                        decrement();
-                    });
+                    readRawArea(chrome.storage.sync, null, 'storage.sync.get(null)', (r) => { syncItems = r; done(); });
+                    readRawArea(chrome.storage.local, null, 'storage.local.get(null)', (r) => { localItems = r; done(); });
                     return;
                 }
 
                 // Case 2: keys is a single key string
                 if (typeof keys === 'string') {
                     const useSync = cloudSync && this.syncKeys.has(keys);
-                    const storageArea = useSync ? chrome.storage.sync : chrome.storage.local;
-                    storageArea.get(keys, (res) => {
-                        if (callback) callback(res);
+                    const area = useSync ? chrome.storage.sync : chrome.storage.local;
+                    readRawArea(area, keys, `storage.${useSync ? 'sync' : 'local'}.get(${keys})`, (r) => {
+                        if (callback) callback(r);
                     });
                     return;
                 }
 
                 // Case 3: keys is an array
                 if (Array.isArray(keys)) {
-                    const syncQuery = [];
-                    const localQuery = [];
-                    for (const key of keys) {
-                        if (cloudSync && this.syncKeys.has(key)) {
-                            syncQuery.push(key);
-                        } else {
-                            localQuery.push(key);
-                        }
-                    }
-
-                    let syncResult = {};
-                    let localResult = {};
+                    const syncQuery = keys.filter(k => cloudSync && this.syncKeys.has(k));
+                    const localQuery = keys.filter(k => !(cloudSync && this.syncKeys.has(k)));
                     let pending = (syncQuery.length ? 1 : 0) + (localQuery.length ? 1 : 0);
-
                     if (pending === 0) {
                         if (callback) callback({});
                         return;
                     }
 
-                    const decrement = () => {
-                        pending--;
-                        if (pending === 0 && callback) {
-                            const merged = {};
-                            for (const key of keys) {
-                                if (cloudSync && this.syncKeys.has(key)) {
-                                    merged[key] = syncResult ? syncResult[key] : undefined;
-                                } else {
-                                    merged[key] = localResult ? localResult[key] : undefined;
-                                }
-                            }
-                            if (callback) callback(merged);
+                    let syncResult = {};
+                    let localResult = {};
+                    const done = () => {
+                        if (--pending !== 0 || !callback) return;
+                        const merged = {};
+                        for (const key of keys) {
+                            merged[key] = (cloudSync && this.syncKeys.has(key)) ? syncResult[key] : localResult[key];
                         }
+                        callback(merged);
                     };
 
                     if (syncQuery.length) {
-                        chrome.storage.sync.get(syncQuery, (res) => {
-                            syncResult = res || {};
-                            decrement();
-                        });
+                        readRawArea(chrome.storage.sync, syncQuery, 'storage.sync.get(array)', (r) => { syncResult = r; done(); });
                     }
                     if (localQuery.length) {
-                        chrome.storage.local.get(localQuery, (res) => {
-                            localResult = res || {};
-                            decrement();
-                        });
+                        readRawArea(chrome.storage.local, localQuery, 'storage.local.get(array)', (r) => { localResult = r; done(); });
                     }
                     return;
                 }
 
                 // Case 4: keys is an object with default values
-                if (typeof keys === 'object') {
+                if (typeof keys === 'object' && keys !== null) {
                     const syncQuery = {};
                     const localQuery = {};
                     for (const [key, val] of Object.entries(keys)) {
-                        if (cloudSync && this.syncKeys.has(key)) {
-                            syncQuery[key] = val;
-                        } else {
-                            localQuery[key] = val;
-                        }
+                        if (cloudSync && this.syncKeys.has(key)) syncQuery[key] = val;
+                        else localQuery[key] = val;
                     }
 
-                    const syncKeysCount = Object.keys(syncQuery).length;
-                    const localKeysCount = Object.keys(localQuery).length;
-
-                    let pending = (syncKeysCount ? 1 : 0) + (localKeysCount ? 1 : 0);
+                    const hasSync = Object.keys(syncQuery).length > 0;
+                    const hasLocal = Object.keys(localQuery).length > 0;
+                    let pending = (hasSync ? 1 : 0) + (hasLocal ? 1 : 0);
                     if (pending === 0) {
                         if (callback) callback({});
                         return;
@@ -194,33 +181,23 @@
 
                     let syncResult = {};
                     let localResult = {};
-
-                    const decrement = () => {
-                        pending--;
-                        if (pending === 0 && callback) {
-                            if (callback) callback({ ...localResult, ...syncResult });
-                        }
+                    const done = () => {
+                        if (--pending === 0 && callback) callback({ ...localResult, ...syncResult });
                     };
 
-                    if (syncKeysCount) {
-                        chrome.storage.sync.get(syncQuery, (res) => {
-                            syncResult = res || {};
-                            decrement();
-                        });
+                    if (hasSync) {
+                        readDefaultsArea(chrome.storage.sync, syncQuery, 'storage.sync.get(object)', (r) => { syncResult = r; done(); });
                     }
-                    if (localKeysCount) {
-                        chrome.storage.local.get(localQuery, (res) => {
-                            localResult = res || {};
-                            decrement();
-                        });
+                    if (hasLocal) {
+                        readDefaultsArea(chrome.storage.local, localQuery, 'storage.local.get(object)', (r) => { localResult = r; done(); });
                     }
-                    return;
                 }
             });
         },
 
         set(items, callback) {
             chrome.storage.local.get('cloudSyncEnabled', (syncStatus) => {
+                void chrome.runtime.lastError;
                 const cloudSync = syncStatus?.cloudSyncEnabled !== false;
                 const { syncItems, localItems, hasSync, hasLocal } = partitionSetItems(items, this.syncKeys, cloudSync);
 
@@ -244,7 +221,8 @@
 
         remove(keys, callback) {
             chrome.storage.local.get('cloudSyncEnabled', (syncStatus) => {
-                const cloudSync = syncStatus.cloudSyncEnabled !== false;
+                void chrome.runtime.lastError;
+                const cloudSync = syncStatus?.cloudSyncEnabled !== false;
 
                 if (typeof keys === 'string') {
                     if (cloudSync && this.syncKeys.has(keys)) {
