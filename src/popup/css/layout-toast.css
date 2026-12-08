@@ -4,7 +4,7 @@
 
 /* Outer positioning wrapper — adds margin inside the popup-slides context */
 .review-toast-margin {
-    margin: 12px 15px 0 15px;
+    margin: 12px 12px 0 12px;
 }
 
 #review-toast {
@@ -13,12 +13,12 @@
     /* row: text-body left, ✕ right */
     align-items: center;
     /* ✕ vertically centred */
-    gap: 10px;
+    gap: 8px;
     background: var(--surface-card-strong);
     border: 1px solid var(--accent-glow);
     box-shadow: var(--shadow-card);
     border-radius: 8px;
-    padding: 9px 10px 7px 12px;
+    padding: 9px 9px 7px 11px;
     margin-bottom: 0;
     transition: background 0.2s, border-color 0.2s;
 }
@@ -31,6 +31,7 @@
 /* Left column: the two text lines stacked, left-aligned */
 #review-toast-body {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -39,21 +40,33 @@
 
 /* Line 1: main message */
 #review-toast-text {
+    display: block;
     font-size: 11px;
     color: var(--accent-foreground);
     font-weight: 700;
     cursor: pointer;
     line-height: 1.3;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+}
+
+@supports (-moz-appearance: none) {
+    #review-toast-text {
+        font-size: 10.5px;
+        letter-spacing: -0.01em;
+    }
+}
+
+body.is-firefox #review-toast-text {
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
 }
 
 .toast-star-svg {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-left: 3px;
     width: 13px;
     height: 13px;
     fill: #f59e0b;
-    flex-shrink: 0;
     filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.4));
 }
 
