@@ -26,7 +26,7 @@ function getExtensionVersion() {
     } catch {
         // Fallback safely if running in an isolated environment
     }
-    return 'v6.1.0';
+    return 'v6.2.0';
 }
 
 function formatDuration(sec) {
