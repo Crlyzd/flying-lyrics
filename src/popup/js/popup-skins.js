@@ -19,9 +19,11 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         const parseMeta = window.FLYING_LYRICS.parseSkinCssMetadata;
         const maxSavedSkins = popup.MAX_SAVED_SKINS || 30;
 
-        let activePreset = initialItems.skinPreset || 'cyberpunk';
+        const rawPreset = initialItems.skinPreset || 'cyberpunk';
         let savedSkins = Array.isArray(initialItems.savedCustomSkins) ? [...initialItems.savedCustomSkins] : [];
         let customCss = initialItems.customSkinCss || '';
+        let activePreset = (rawPreset === 'custom' && !customCss.trim()) ? 'cyberpunk' : rawPreset;
+        let isCustomDraftOpen = false;
         let activeBannerData = '';
         let installedBannerObserver = null;
         let searchQuery = '';
@@ -46,7 +48,8 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 
         function updateDrawerVisibility() {
             if (el.skinCustomDrawer) {
-                el.skinCustomDrawer.classList.toggle('hidden', activePreset !== 'custom' || isDownloadedSkinActive());
+                const showCustom = (activePreset === 'custom' && !isDownloadedSkinActive()) || isCustomDraftOpen;
+                el.skinCustomDrawer.classList.toggle('hidden', !showCustom);
             }
         }
 
@@ -74,6 +77,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 
         function selectPresetSkin(preset) {
             activeImportOpId++;
+            isCustomDraftOpen = false;
             activePreset = preset.id;
             popup.saveAndNotify({ skinPreset: preset.id });
             renderGallery();
@@ -82,6 +86,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 
         function selectSavedSkin(slot) {
             activeImportOpId++;
+            isCustomDraftOpen = false;
             activePreset = 'custom';
             customCss = slot.css || '';
             if (!slot.sourceUrl) {
@@ -95,7 +100,15 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
         }
 
         function selectCustomCssMode() {
-            if (isDownloadedSkinActive()) customCss = el.skinCssInput?.value || '';
+            const draftCss = isDownloadedSkinActive() ? (el.skinCssInput?.value || '') : customCss;
+            if (!draftCss.trim()) {
+                isCustomDraftOpen = true;
+                updateDrawerVisibility();
+                el.skinCssInput?.focus();
+                return;
+            }
+            customCss = draftCss;
+            isCustomDraftOpen = false;
             activePreset = 'custom';
             popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: customCss });
             renderGallery();
@@ -111,6 +124,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             if (!wasActive) {
                 popup.saveAndNotify({ savedCustomSkins: savedSkins });
             } else {
+                isCustomDraftOpen = false;
                 activePreset = 'cyberpunk';
                 customCss = '';
                 if (!slot.sourceUrl) {
@@ -133,6 +147,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
 
         function commitSavedSkin(nextSavedSkins, skinObj) {
             activeImportOpId++;
+            isCustomDraftOpen = false;
             savedSkins = nextSavedSkins;
             activePreset = 'custom';
             customCss = skinObj.css;
@@ -246,10 +261,15 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
                 const processedCss = opt.css;
                 const meta = parseMeta ? parseMeta(processedCss) : { name: '', preview: '' };
                 const { css, warnings } = sanitize ? sanitize(processedCss) : { css: processedCss, warnings: [] };
+                if (!css.trim()) {
+                    showWarn(warnings.length ? warnings : ['Imported file contains no valid CSS rules.']);
+                    return;
+                }
                 showWarn(warnings);
                 if (meta.name && el.skinCustomName) el.skinCustomName.value = meta.name;
                 if (meta.preview) activeBannerData = meta.preview;
                 if (el.skinCssInput) el.skinCssInput.value = css;
+                isCustomDraftOpen = false;
                 customCss = css;
                 activePreset = 'custom';
                 popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: css });
@@ -320,12 +340,18 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             if (el.btnSkinApplyCss && el.skinCssInput) {
                 el.btnSkinApplyCss.addEventListener('click', () => {
                     const { css, warnings } = sanitize ? sanitize(el.skinCssInput.value) : { css: el.skinCssInput.value, warnings: [] };
+                    if (!css.trim()) {
+                        showWarn(warnings.length ? warnings : ['Enter or import CSS before applying a custom skin.']);
+                        return;
+                    }
                     showWarn(warnings);
+                    isCustomDraftOpen = false;
                     customCss = css;
                     activePreset = 'custom';
                     el.skinCssInput.value = css;
                     popup.saveAndNotify({ skinPreset: 'custom', customSkinCss: css });
                     renderGallery();
+                    updateDrawerVisibility();
                 });
             }
             if (el.btnSkinSaveSlot && el.skinCssInput) {
@@ -333,6 +359,7 @@ window.FLYING_LYRICS.popup = window.FLYING_LYRICS.popup || {};
             }
             el.btnSkinClearCss?.addEventListener('click', () => {
                 activeImportOpId++;
+                isCustomDraftOpen = false;
                 customCss = '';
                 activeBannerData = '';
                 activePreset = 'cyberpunk';
