@@ -10,6 +10,7 @@
     let overlayEl = null;
     let bubbleEl = null;
     let cooldownTimer = null;
+    let renderTimer = null;
     let canSkip = false;
 
     popup.startTour = function (startStep = 0) {
@@ -47,11 +48,14 @@
             }
         });
 
-        // Check if user is allowed to skip (installed >= 2 months / 60 days ago)
+        // Check if user is allowed to skip (always in dev mode, or >= 60 days post-install in production)
+        const isDevMode = typeof chrome !== 'undefined' && chrome.runtime?.getManifest
+            ? !('update_url' in chrome.runtime.getManifest())
+            : false;
         storage.get({ firstInstalledAt: 0 }, (items) => {
             const installedAt = items.firstInstalledAt || 0;
             const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
-            canSkip = installedAt > 0 && (Date.now() - installedAt >= sixtyDaysMs);
+            canSkip = isDevMode || (installedAt > 0 && (Date.now() - installedAt >= sixtyDaysMs));
             
             createTourElements();
             showStep(currentStepIdx);
@@ -95,15 +99,34 @@
     function clearTourHighlights() {
         document.querySelectorAll('.tour-highlight').forEach(el => {
             el.classList.remove('tour-highlight');
+            el.style.removeProperty('--tour-highlight-radius');
         });
         document.querySelectorAll('.tour-unblur').forEach(el => {
             el.classList.remove('tour-unblur');
         });
     }
 
+    function getTargetBorderRadius(targetEl) {
+        const readRadius = (el) => {
+            if (!el) return 0;
+            const rawStr = getComputedStyle(el).borderTopLeftRadius || '';
+            const raw = parseFloat(rawStr);
+            if (!Number.isFinite(raw) || raw <= 0) return 0;
+            if (rawStr.endsWith('%')) {
+                return (raw / 100) * Math.min(el.offsetWidth, el.offsetHeight);
+            }
+            return raw;
+        };
+        const own = readRadius(targetEl);
+        if (own > 0) return own;
+        const cardChild = targetEl.querySelector(':scope > .control-group');
+        const child = readRadius(cardChild);
+        return child > 0 ? child : 10;
+    }
+
     function resolveTargetElement(selector) {
         let targetEl = document.querySelector(selector);
-        if (targetEl && (selector.startsWith('#toggle-') || selector.includes('toggle'))) {
+        if (targetEl && selector.startsWith('#toggle-')) {
             const parentGroup = targetEl.closest('.control-group');
             if (parentGroup) targetEl = parentGroup;
         }
@@ -112,42 +135,46 @@
 
     function scrollTargetIntoView(targetEl, selector) {
         const tabContent = document.querySelector('.tab-content');
+        if (!tabContent) return;
         const isTopTarget = selector === '#search-query' ||
-                            selector === '#pip-mode-group' ||
+                            selector === '#pip-mode-select' ||
                             selector === '#toggle-eco-mode';
         const isBottomSetting = selector === '#toggle-translation' ||
                                 selector === '#lang-select' ||
                                 selector === '.global-offset-row';
 
-        if (tabContent && isTopTarget) {
+        if (isTopTarget) {
             tabContent.scrollTop = 0;
-        } else if (tabContent && isBottomSetting) {
+        } else if (isBottomSetting) {
             tabContent.scrollTop = tabContent.scrollHeight;
         } else {
-            targetEl.scrollIntoView({ block: 'center', behavior: 'auto' });
+            const containerRect = tabContent.getBoundingClientRect();
+            const targetRect = targetEl.getBoundingClientRect();
+            const desiredTop = tabContent.scrollTop + (targetRect.top - containerRect.top)
+                - Math.max(16, (tabContent.clientHeight - targetRect.height) / 2);
+            tabContent.scrollTop = Math.max(0, desiredTop);
         }
     }
 
-    function updateOverlayCutout(rect) {
+    function updateOverlayCutout(rect, radius = 10) {
         if (!overlayEl) return;
-        const pad = 4;
+        const pad = 3;
+        const vw = window.innerWidth || 300;
+        const vh = window.innerHeight || 500;
         const cLeft = Math.max(0, rect.left - pad);
         const cTop = Math.max(0, rect.top - pad);
-        const cRight = Math.min(window.innerWidth, rect.right + pad);
-        const cBottom = Math.min(window.innerHeight, rect.bottom + pad);
+        const cRight = Math.min(vw, rect.right + pad);
+        const cBottom = Math.min(vh, rect.bottom + pad);
+        const cutW = Math.max(0, cRight - cLeft);
+        const cutH = Math.max(0, cBottom - cTop);
+        const r = Math.max(0, Math.min(radius + pad, cutW / 2, cutH / 2));
 
-        overlayEl.style.clipPath = `polygon(
-            0% 0%,
-            0% 100%,
-            ${cLeft}px 100%,
-            ${cLeft}px ${cTop}px,
-            ${cRight}px ${cTop}px,
-            ${cRight}px ${cBottom}px,
-            ${cLeft}px ${cBottom}px,
-            ${cLeft}px 100%,
-            100% 100%,
-            100% 0%
-        )`;
+        const outer = `M 0 0 H ${vw} V ${vh} H 0 Z`;
+        const inner = r > 0
+            ? `M ${cLeft + r} ${cTop} H ${cRight - r} A ${r} ${r} 0 0 1 ${cRight} ${cTop + r} V ${cBottom - r} A ${r} ${r} 0 0 1 ${cRight - r} ${cBottom} H ${cLeft + r} A ${r} ${r} 0 0 1 ${cLeft} ${cBottom - r} V ${cTop + r} A ${r} ${r} 0 0 1 ${cLeft + r} ${cTop} Z`
+            : `M ${cLeft} ${cTop} H ${cRight} V ${cBottom} H ${cLeft} Z`;
+
+        overlayEl.style.clipPath = `path(evenodd, "${outer} ${inner}")`;
     }
 
     function updateBubbleContent(step, idx) {
@@ -228,6 +255,8 @@
         }
 
         scrollTargetIntoView(targetEl, step.element);
+        const radius = Math.min(getTargetBorderRadius(targetEl), targetEl.offsetHeight / 2 || 24);
+        targetEl.style.setProperty('--tour-highlight-radius', `${radius}px`);
         targetEl.classList.add('tour-highlight');
         const disabledAncestor = targetEl.closest('.controls-disabled');
         if (disabledAncestor) {
@@ -235,7 +264,7 @@
         }
 
         const rect = targetEl.getBoundingClientRect();
-        updateOverlayCutout(rect);
+        updateOverlayCutout(rect, radius);
         updateBubbleContent(step, idx);
         positionBubble(rect);
     }
@@ -252,7 +281,12 @@
             popup.selectVisualSubTab(step.subTab, { persist: false });
         }
 
-        setTimeout(() => renderStep(idx), 120);
+        if (renderTimer) clearTimeout(renderTimer);
+        // Wait for .tab-pane.active tabFadeIn animation (220ms) before measuring bounding rect
+        renderTimer = setTimeout(() => {
+            renderTimer = null;
+            renderStep(idx);
+        }, 240);
     }
 
     function handleNext() {
@@ -289,6 +323,7 @@
 
     function endTour() {
         if (cooldownTimer) clearTimeout(cooldownTimer);
+        if (renderTimer) clearTimeout(renderTimer);
         
         // Remove DOM nodes
         if (overlayEl) {

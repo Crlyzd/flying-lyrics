@@ -15,7 +15,7 @@
 .tour-highlight {
     position: relative !important;
     z-index: 10001 !important;
-    border-radius: 8px !important; /* Force beautiful rounded corners on all highlighted boxes */
+    border-radius: var(--tour-highlight-radius, 12px) !important; /* Match target corner radius */
     box-shadow: 0 0 0 2.5px var(--accent, #06b6d4), 0 0 14px var(--accent-glow, rgba(6, 182, 212, 0.45)) !important;
     pointer-events: none !important; /* Lock user input on this element during tour */
 }

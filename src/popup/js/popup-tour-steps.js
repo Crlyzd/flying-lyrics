@@ -19,9 +19,9 @@ window.FLYING_LYRICS.popup.tourSteps = [
     {
         tab: "visuals",
         subTab: "pip",
-        element: "#pip-mode-group",
+        element: "#pip-mode-select",
         title: "Window Mode",
-        desc: "Switch between <strong>Standard</strong> (dynamic backdrop), <strong>Skin</strong> (themeable CSS layouts & aesthetics), and <strong>Borderless</strong> (Video PiP)."
+        desc: "Switch between <strong>Minimal</strong> (adaptive backdrop), <strong>Skin</strong> (custom mini-player themes), and <strong>Borderless</strong> (Video PiP)."
     },
     {
         tab: "visuals",
@@ -38,8 +38,7 @@ window.FLYING_LYRICS.popup.tourSteps = [
         desc: "Pick from 10 built-in presets, tweak colors, download Community skins, or import your own <code>.css</code> skin."
     },
     {
-        tab: "visuals",
-        subTab: "popup",
+        tab: "style",
         element: "#galaxy-mode-toggle-card",
         title: "Aurora Mode",
         desc: "Enable a glowing animated border and a custom pastel aurora backdrop inside the extension popup."
