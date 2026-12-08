@@ -128,9 +128,10 @@
         fl.userLineSpacing = items.lineSpacing;
         fl.userVerticalAnchor = items.verticalAnchor;
         fl.albumCoverMode = items.albumCoverMode;
-        fl.skinPreset = items.skinPreset || 'cyberpunk';
-        fl.skinFontScale = typeof items.skinFontScale === 'number' ? items.skinFontScale : 1.0;
+        const rawSkinPreset = items.skinPreset || 'cyberpunk';
         fl.customSkinCss = items.customSkinCss || '';
+        fl.skinPreset = (rawSkinPreset === 'custom' && !fl.customSkinCss.trim()) ? 'cyberpunk' : rawSkinPreset;
+        fl.skinFontScale = typeof items.skinFontScale === 'number' ? items.skinFontScale : 1.0;
         fl.savedCustomSkins = Array.isArray(items.savedCustomSkins) ? items.savedCustomSkins : [];
         fl.popupBgAnimation = items.popupBgAnimation;
         fl.popupColor1 = items.popupColor1;
