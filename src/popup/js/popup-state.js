@@ -189,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
         snoozeToastBtn:       document.getElementById('snooze-review-toast'),
         reviewToastText:      document.getElementById('review-toast-text'),
         footerStarStrip:      document.getElementById('footer-star-strip'),
+        ratingMascot:         document.getElementById('rating-mascot'),
         starLabel:            document.getElementById('star-label'),
 
         // ── Platform Launcher ─────────────────────────────────

@@ -123,11 +123,11 @@ Object.assign(window.FLYING_LYRICS.popup, {
     //  Lesser stars yield sadder emotional feedback text.
     // =========================================================
     RATING_EMOTIONS: {
-        1: { hover: 'Heartbroken... 😭', rated: 'Ouch... so sorry! 💔' },
-        2: { hover: 'So sad... 😢',      rated: "We'll try harder... 🌧️" },
-        3: { hover: "It's okay... 😐",   rated: "We'll do better! 🥺" },
-        4: { hover: 'Great to hear! 😊', rated: 'Thanks a lot! 👍' },
-        5: { hover: 'Loved it! 🥰',      rated: "You're awesome! 🎉" }
+        1: { hover: 'Heartbroken...', rated: 'Ouch... so sorry!' },
+        2: { hover: 'So sad...',      rated: "We'll try harder..." },
+        3: { hover: "It's okay...",   rated: "We'll do better!" },
+        4: { hover: 'Great to hear!', rated: 'Thanks a lot!' },
+        5: { hover: 'Loved it!',      rated: "You're awesome!" }
     },
 
     // =========================================================

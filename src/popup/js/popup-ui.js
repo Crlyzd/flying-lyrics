@@ -46,23 +46,29 @@ document.addEventListener('DOMContentLoaded', () => {
     function getRatingEmotionText(rating, state = 'rated') {
         const num = Math.max(1, Math.min(5, Number(rating) || 5));
         const emotions = popup.RATING_EMOTIONS || {
-            1: { hover: 'Heartbroken... 😭', rated: 'Ouch... so sorry! 💔' },
-            2: { hover: 'So sad... 😢',      rated: "We'll try harder... 🌧️" },
-            3: { hover: "It's okay... 😐",   rated: "We'll do better! 🥺" },
-            4: { hover: 'Great to hear! 😊', rated: 'Thanks a lot! 👍' },
-            5: { hover: 'Loved it! 🥰',      rated: "You're awesome! 🎉" }
+            1: { hover: 'Heartbroken...', rated: 'Ouch... so sorry!' },
+            2: { hover: 'So sad...',      rated: "We'll try harder..." },
+            3: { hover: "It's okay...",   rated: "We'll do better!" },
+            4: { hover: 'Great to hear!', rated: 'Thanks a lot!' },
+            5: { hover: 'Loved it!',      rated: "You're awesome!" }
         };
-        return emotions[num]?.[state] || (state === 'rated' ? 'Thanks!' : 'Rate us! ');
+        return emotions[num]?.[state] || (state === 'rated' ? 'Thanks!' : 'Rate us!');
+    }
+
+    /** Updates the rating mascot SVG expression safely. */
+    function updateRatingMascot(stateKey, animate = true) {
+        popup.renderRatingMascot?.(el.ratingMascot, stateKey, animate);
     }
 
     /** Marks the UI to show the user has already reviewed. */
-    function markAsRated(rating) {
+    function markAsRated(rating, animate = false) {
         const num = Math.max(1, Math.min(5, Number(rating) || 5));
         if (el.footerStarStrip) {
             el.footerStarStrip.classList.add('rated');
             el.footerStarStrip.dataset.rating = num;
         }
         if (el.starLabel) el.starLabel.textContent = getRatingEmotionText(num, 'rated');
+        updateRatingMascot(String(num), animate);
     }
 
     /**
@@ -80,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
             storage.set({ reviewRating: num });
         }
 
-        markAsRated(num);
+        markAsRated(num, true);
 
         if (el.reviewToast) {
             el.reviewToast.classList.remove('review-toast--visible');
@@ -97,6 +103,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Persist a flag so the toast re-appears if the popup is closed without acting on it
         storage.set({ reviewToastPending: true });
     }
+
+    updateRatingMascot('idle', false);
 
     // Track popup opens; determine whether to show the toast on this open.
     storage.get(
@@ -199,11 +207,12 @@ document.addEventListener('DOMContentLoaded', () => {
         stars.forEach((star, index) => {
             const starScore = index + 1;
 
-            // Hover preview: dynamically show sad/happy text according to hovered star count
+            // Hover preview: dynamically show sad/happy text and mascot according to hovered star count
             star.addEventListener('mouseenter', () => {
                 if (el.starLabel) {
                     el.starLabel.textContent = getRatingEmotionText(starScore, 'hover');
                 }
+                updateRatingMascot(String(starScore), true);
             });
 
             // Click: handle rating, sentiment gating, and feedback text
@@ -213,13 +222,15 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Mouse leaves strip: restore rated text or default prompt synchronously
+        // Mouse leaves strip: restore rated text/mascot or default prompt synchronously
         el.footerStarStrip.addEventListener('mouseleave', () => {
             if (el.footerStarStrip.classList.contains('rated')) {
                 const ratedScore = parseInt(el.footerStarStrip.dataset.rating, 10) || 5;
                 if (el.starLabel) el.starLabel.textContent = getRatingEmotionText(ratedScore, 'rated');
+                updateRatingMascot(String(ratedScore), false);
             } else {
-                if (el.starLabel) el.starLabel.textContent = 'Rate us! ';
+                if (el.starLabel) el.starLabel.textContent = 'Rate us!';
+                updateRatingMascot('idle', false);
             }
         });
     }
