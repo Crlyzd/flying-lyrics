@@ -1,6 +1,6 @@
 // =========================================================
 //  popup-mascot.js
-//  Renders the original Flying Lyrics Pink "Note-chan" SVG
+//  Renders the original Flying Lyrics Pink "Flyre-chan" SVG
 //  mascot expressions for the footer rating widget.
 //
 //  Depends on: popup-state.js (window.FLYING_LYRICS.popup)

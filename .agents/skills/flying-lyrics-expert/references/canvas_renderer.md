@@ -1,6 +1,6 @@
 # 2D Canvas Renderer, K-Means Color Algorithm & Animations
 
-This document details the high-performance 2D Canvas rendering engine ([`src/content/renderer.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/renderer.js) and its sub-modules in `src/content/renderer/`), triple-layer lyric typography ([`textDrawer.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/renderer/textDrawer.js)), kinetic fluid layout ([`layout.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/renderer/layout.js)), K-Means color derivation ([`src/content/ui/paletteExtractor.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/ui/paletteExtractor.js) & [`src/content/ui/colorPalette.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/ui/colorPalette.js)), Galaxy Mode animations ([`effects.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/renderer/effects.js)), and performance throttling mechanisms in **Flying Lyrics**.
+This document details the high-performance 2D Canvas rendering engine ([`src/content/renderer.js`](../../../../src/content/renderer.js) and its sub-modules in `src/content/renderer/`), triple-layer lyric typography ([`textDrawer.js`](../../../../src/content/renderer/textDrawer.js)), kinetic fluid layout ([`layout.js`](../../../../src/content/renderer/layout.js)), K-Means color derivation ([`src/content/ui/paletteExtractor.js`](../../../../src/content/ui/paletteExtractor.js) & [`src/content/ui/colorPalette.js`](../../../../src/content/ui/colorPalette.js)), Aurora/Galaxy backdrop animations ([`effects.js`](../../../../src/content/renderer/effects.js)), and performance throttling mechanisms in **Flying Lyrics**.
 
 ---
 
@@ -81,13 +81,11 @@ Instead of relying on heavy external color extraction libraries, Flying Lyrics i
 
 ---
 
-## 4. Galaxy Mode & Particle System
+## 4. Aurora / Galaxy Mode & Waiting Backdrop
 
-When **Galaxy Mode** is enabled:
-- **Floating Ambient Blobs**: Renders 3 smoothly oscillating radial gradient spheres that drift across the background canvas.
-- **Particle Stars & Sparkles**: Spawns up to 25 twinkling sparkles with cross-flare stars:
-  - Particle properties: $(x, y, \text{radius}, \text{opacity}, \text{twinkleSpeed}, \text{driftAngle})$.
-  - Rendered using Canvas `ctx.arc()` and `ctx.lineTo()` cross flare shapes.
+- **Popup UI (`Aurora Mode`, `galaxyMode` key)**: Defaults to `false` (Sunset Frosted Glass light theme). When enabled in the **Style** tab, renders an animated luminous pearl-sky watercolor mesh with 24 Aurora presets across 4 frosted-glass categories (`Sunset & Sky`, `Ocean & Breeze`, `Pastel & Floral`, `Clean & Minimal` in `presets.js`) and custom HSL sliders.
+- **Canvas Waiting Backdrop (`effects.js`)**: Renders 3 smoothly oscillating radial gradient spheres (`#060a0f` base) and up to 25 twinkling sparkles (8 in Eco Mode) with cross-flare stars using Canvas `ctx.arc()` and `ctx.lineTo()`.
+- **Fractional-DPI Standalone Window (`pip.js`)**: Scales backing canvas dimensions via `Math.round(w * dpr)` + `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)` to prevent per-frame canvas reallocation on 125%/150% displays.
 
 ---
 

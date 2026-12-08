@@ -32,10 +32,10 @@
   <p><sub><b>WINDOW MODES</b></sub></p>
   <h2>Stays on top. Looks the part.</h2>
   <p>
-    Three distinct floating modes—<b>Standard</b>, <b>Skin</b>, and <b>Borderless</b>.<br />
+    Three distinct floating modes—<b>Minimal</b>, <b>Skin</b>, and <b>Borderless</b>.<br />
     Always above your browser, Discord, code editor, or fullscreen game.
   </p>
-  <img width="100%" src="assets/readme/modes.png" alt="Standard, Skin, and Borderless Window Modes" />
+  <img width="100%" src="assets/readme/modes.png" alt="Minimal, Skin, and Borderless Window Modes" />
 </div>
 
 <br />
@@ -108,17 +108,33 @@
 <table width="100%">
   <tr>
     <td width="50%" valign="top" align="center">
-      <img width="100%" src="assets/readme/chameleon.webp" alt="Chameleon Album-Art Palette and Album Cover Mode" />
+      <img width="100%" src="assets/readme/chameleon.webp" alt="Chameleon Album-Art Palette Engine" />
       <h3>Chameleon Color Engine</h3>
       <p>
-        4-pass K-Means clustering analyzes your album art and adapts the window palette in real time—with smart contrast protection and distraction-free <b>Album Cover Mode</b>.
+        4-pass K-Means clustering analyzes your album art in real time and adapts the floating window palette with smart contrast protection.
       </p>
     </td>
     <td width="50%" valign="top" align="center">
-      <img width="100%" src="assets/readme/galaxy.webp" alt="Galaxy Mode and 1,900+ Google Fonts" />
-      <h3>Galaxy Mode &amp; 1,900+ Fonts</h3>
+      <img width="100%" src="assets/readme/album-cover.png" alt="Album Cover Mode Placeholder" />
+      <h3>Album Cover Mode</h3>
       <p>
-        Customize the interface with animated cosmic backdrops, <b>30 designer presets</b> across four collections, custom HSL sliders, and over <b>1,900 Google Fonts</b> featuring <em>Fredoka</em>.
+        Switch to a distraction-free centered album artwork display that hides lyrics cleanly and locks visual styling around the cover.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img width="100%" src="assets/readme/galaxy.webp" alt="Aurora Mode and Designer Presets" />
+      <h3>Aurora Mode &amp; Designer Presets</h3>
+      <p>
+        Customize the popup interface with luminous animated aurora backdrops, <b>24 designer presets</b> across four frosted-glass collections, and custom HSL color sliders.
+      </p>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img width="100%" src="assets/readme/fonts.png" alt="1,900+ Google Fonts Placeholder" />
+      <h3>1,900+ Google Fonts</h3>
+      <p>
+        Pick from over <b>1,900 Google Fonts</b> (featuring <em>Fredoka</em> by default) with live font sizing, line spacing, and optional text glow.
       </p>
     </td>
   </tr>
@@ -134,17 +150,33 @@
 <table width="100%">
   <tr>
     <td width="50%" valign="top" align="center">
-      <img width="100%" src="assets/readme/editor.webp" alt="Synced Lyrics Editor and Multi-Provider Search" />
-      <h3>3-Tier Search &amp; Live Editor</h3>
+      <img width="100%" src="assets/readme/search.png" alt="3-Tier Lyric Search Placeholder" />
+      <h3>3-Tier Lyric Search</h3>
       <p>
-        Automatic search waterfall across <b>LRCLIB</b>, <b>NetEase</b>, and <b>KuGou</b>, local <code>.lrc</code> / <code>.txt</code> loading, and a built-in <b>Synced Lyrics Editor</b> for instant timestamp fixes.
+        Automatic search waterfall across <b>LRCLIB</b>, <b>NetEase</b>, and <b>KuGou</b>—plus manual candidate browsing and local <code>.lrc</code> / <code>.txt</code> file loading.
       </p>
     </td>
     <td width="50%" valign="top" align="center">
-      <img width="100%" src="assets/readme/eco.png" alt="Eco Mode, Cloud Sync, and .fly Backup" />
-      <h3>Eco Mode &amp; Portable Sync</h3>
+      <img width="100%" src="assets/readme/editor.webp" alt="Synced Lyrics Editor" />
+      <h3>Synced Lyrics Editor</h3>
       <p>
-        100% vanilla web technology with zero framework bloat. <b>Eco Mode</b> caps frame rates and sleeps at <b>0 FPS</b> when paused. Keep settings synced across devices or export a single <code>.fly</code> backup.
+        Open the built-in <b>Synced Lyrics Editor</b> to create line timestamps from scratch or fix lyric timing offsets on the fly.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img width="100%" src="assets/readme/eco.png" alt="Eco Mode Performance Throttling" />
+      <h3>Eco Mode</h3>
+      <p>
+        100% vanilla web technology with zero framework bloat. <b>Eco Mode</b> caps frame rates and drops to <b>0 FPS</b> idle sleep whenever playback is paused.
+      </p>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img width="100%" src="assets/readme/sync-backup.png" alt="Cloud Sync and .fly Backup Placeholder" />
+      <h3>Cloud Sync &amp; Portable Backup</h3>
+      <p>
+        Keep your settings synchronized across devices automatically, or export and restore a single portable <code>.fly</code> backup file anytime.
       </p>
     </td>
   </tr>
@@ -267,7 +299,7 @@ Non-Latin scripts (Japanese Kanji/Kana, Korean Hangul) often confuse lyric finde
   <p>
     <b>1.</b> Install for Chrome, Edge, or Firefox &nbsp;·&nbsp;
     <b>2.</b> Play any song on <a href="https://open.spotify.com/">Spotify</a> or <a href="https://music.youtube.com/">YouTube Music</a> &nbsp;·&nbsp;
-    <b>3.</b> Click the green <code>♫ FLYING LYRICS</code> button.
+    <b>3.</b> Click the <code>♫ FLYING LYRICS</code> button.
   </p>
 </div>
 
@@ -297,7 +329,7 @@ Non-Latin scripts (Japanese Kanji/Kana, Korean Hangul) often confuse lyric finde
 | :--- | :--- |
 | **Supported Players** | [Spotify Web Player](https://open.spotify.com/) · [YouTube Music](https://music.youtube.com/) |
 | **Browsers** | Chrome, Edge, Chromium-based browsers · Firefox (Skin Mode requires Document PiP / Firefox 151+) |
-| **Window Modes** | Standard (Document PiP) · Skin (Live CSS) · Borderless (Video PiP) |
+| **Window Modes** | Minimal (Document PiP) · Skin (Live CSS) · Borderless (Video PiP) |
 | **Romanization** | Japanese (Romaji) · Korean (Romaja) · Mandarin Chinese (Pinyin) |
 | **Translations** | 29 languages via Google Translate, MyMemory &amp; NetEase community fallbacks |
 | **Privacy** | 100% open-source · Zero ads · No user account · No personal browsing data sold |
@@ -312,7 +344,7 @@ Non-Latin scripts (Japanese Kanji/Kana, Korean Hangul) often confuse lyric finde
 - **Does this work with the Spotify desktop app?**
   Flying Lyrics attaches to **Spotify Web Player** and **YouTube Music** inside Chrome, Edge, or Firefox. Because the floating window uses native Picture-in-Picture, it sits directly on top of **any desktop app, game, or Discord window** on your computer.
 - **Which browsers support Skin Mode?**
-  **Standard** and **Skin** modes use Document Picture-in-Picture (supported on Chrome, Edge, Chromium browsers, and Firefox 151+). Older Firefox versions automatically fall back to **Borderless** Video PiP.
+  **Minimal** and **Skin** modes use Document Picture-in-Picture (supported on Chrome, Edge, Chromium browsers, and Firefox 151+). Older Firefox versions automatically fall back to **Borderless** Video PiP.
 - **How do I make the lyrics window stay on top?**
   It happens automatically—modern browsers give Picture-in-Picture windows system-level always-on-top priority without third-party window managers.
 - **What if the lyrics are slightly out of sync?**

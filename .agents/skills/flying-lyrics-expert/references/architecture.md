@@ -6,27 +6,27 @@ This document details the background architecture, Chrome extension messaging pr
 
 ## 1. Background Service Worker (`src/background/background.js`)
 
-Manifest V3 requires background logic to run in an ephemeral service worker. `background.js` imports 10 modular components using `importScripts()`:
-1. [`storage.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/storage.js): Abstraction around `chrome.storage.sync` and `chrome.storage.local`.
-2. [`analytics.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/analytics.js): Privacy-respecting Google Analytics 4 telemetry module.
-3. [`romanizer.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/romanizer.js): Multi-language transliteration (JA/KO/ZH).
-4. [`search/sanitizer.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/search/sanitizer.js): Metadata cleaning and dual-title alias extraction.
-5. [`search/scoring.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/search/scoring.js): Levenshtein distance, multi-artist scoring, and candidate ranking.
-6. [`search/network.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/search/network.js): Resilient network requests with timeouts.
-7. [`search/providers/lrclib.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/search/providers/lrclib.js): LRCLIB API adapter.
-8. [`search/providers/netease.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/search/providers/netease.js): NetEase Cloud Music search & LRC fetcher.
-9. [`search/providers/kugou.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/search/providers/kugou.js): Two-tier KuGou search & Base64 decoder.
-10. [`searchEngine.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/background/searchEngine.js): Coordinator orchestrating multi-provider queries.
+Manifest V3 requires background logic to run in an ephemeral service worker (Chromium) or Event Page (Firefox). `background.js` imports 10 modular components using `importScripts()` (or manifest `background.scripts` in Firefox) and persists `flDevTemporary` in `chrome.storage.session` (with `local` fallback) across suspensions:
+1. [`storage.js`](../../../../src/background/storage.js): Abstraction around `chrome.storage.sync` and `chrome.storage.local` with `readRawArea` / `readDefaultsArea` error fallbacks.
+2. [`analytics.js`](../../../../src/background/analytics.js): Privacy-respecting Google Analytics 4 telemetry module.
+3. [`romanizer.js`](../../../../src/background/romanizer.js): Multi-language transliteration (JA/KO/ZH).
+4. [`search/sanitizer.js`](../../../../src/background/search/sanitizer.js): Metadata cleaning and dual-title alias extraction.
+5. [`search/scoring.js`](../../../../src/background/search/scoring.js): Levenshtein distance, multi-artist scoring, and candidate ranking.
+6. [`search/network.js`](../../../../src/background/search/network.js): Resilient network requests with timeouts.
+7. [`search/providers/lrclib.js`](../../../../src/background/search/providers/lrclib.js): LRCLIB API adapter.
+8. [`search/providers/netease.js`](../../../../src/background/search/providers/netease.js): NetEase Cloud Music search & LRC fetcher.
+9. [`search/providers/kugou.js`](../../../../src/background/search/providers/kugou.js): Two-tier KuGou search & Base64 decoder.
+10. [`searchEngine.js`](../../../../src/background/searchEngine.js): Coordinator orchestrating multi-provider queries.
 
 ### Extension Lifecycle
-- **Install Event**: Sets initial storage defaults (`telemetryConsent: true`, `needsOnboardingTour: true`), records installation timestamp, and opens [`welcome.html`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/pages/welcome.html).
+- **Install Event**: Sets initial storage defaults (`telemetryConsent: true`, `needsOnboardingTour: true`), records installation timestamp, and opens [`welcome.html`](../../../../src/pages/welcome.html).
 - **Update Event**: Resets review triggers and opens `welcome.html?reason=update`.
 
 ---
 
 ## 2. Runtime Messaging Protocol
 
-Communication between Content Scripts, Extension Popup, and Background Worker uses `chrome.runtime.sendMessage` and `chrome.runtime.onMessage`:
+Communication between Content Scripts, Extension Popup, and Background Worker uses `chrome.runtime.sendMessage` and `chrome.runtime.onMessage` (`messageUtils.js` provides `fl.sendFireAndForget()` and a `250ms` wake-up retry for transient Firefox Event Page suspension errors):
 
 | Message `type` | Direction | Payload | Response | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -124,6 +124,6 @@ Centralized storage wrapper: `FLYING_LYRICS.storage`. Supports dynamic switching
 ### Storage Keys & Schemas
 - `trackOffsets`: Map of track signatures (`"artist - title"`) to individual sync timing offsets in milliseconds (e.g. `{ "YOASOBI - Racing Into The Night": -450 }`).
 - `globalOffset`: Master baseline offset in milliseconds applied to all songs.
-- `themeSettings`: Custom HSL color selections, theme preset ID (e.g., `orion`, `sunset`, `cyberpunk`), blur radius, darkness level, font family.
-- `options`: User options (`ecoMode`, `fluidMotion`, `autoLaunch`, `galaxyMode`, `showTranslation`, `showRomanized`).
-- `.fly` Export/Import Protocol: Configuration files are encrypted/decrypted using a lightweight XOR bitwise cipher (`scrambleConfig` / `unscrambleConfig` in `utils.js`) with native file dialog pickers.
+- `themeSettings`: Custom HSL color selections (`#06b6d4`, `#f472b6`, `#f6cfa8` Sunset Ocean defaults), blur radius, darkness level, font family, and per-mode saved window dimensions (`lastPipWidth/Height`, `lastSkinPipWidth/Height`, `lastWindowPipWidth/Height`).
+- `options`: User options (`ecoMode`, `fluidScrolling`, `autoLaunch`, `galaxyMode` driving Aurora Mode, `showTranslation`), plus `popup-permissions.js` on-demand host permission checks (`CORE_ORIGINS`, `COMMUNITY_ORIGINS`).
+- `.fly` Export/Import Protocol: Configuration files are encrypted/decrypted using a lightweight XOR bitwise cipher (`scrambleConfig` / `unscrambleConfig` in `utils.js`) with native file dialog pickers (local popup navigation keys `lastPopupTab`, `lastVisualSubTab`, and `lastSkinGalleryTab` are excluded from exports).

@@ -21,7 +21,7 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
    - Every architectural proposal, multi-step execution plan, or refactoring roadmap MUST be written into a dedicated markdown artifact file (e.g., in the active agent conversation artifact directory or workspace planning doc).
    - Agents are **STRICTLY FORBIDDEN** from outputting extensive implementation or architectural plans directly in the conversational chat response. Chat responses must remain concise and direct the user to the generated artifact.
 5. **Mandatory History & Mistake Memory Consultation**:
-   - Every time an agent plans or modifies code, the agent **MUST** inspect [`history.md`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/history.md).
+   - Every time an agent plans or modifies code, the agent **MUST** inspect [`history.md`](history.md).
    - Agents must log code change gists after making modifications and immediately record any mistakes flagged by the user into the `[MISTAKE]` registry in `history.md`.
 
 ---
@@ -29,8 +29,8 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
 ## 2. Architecture & File Organization
 
 - **`src/background/`**: Background Service Worker orchestrator and modules imported via `importScripts()` in `background.js`:
-  - `background.js`: Service worker lifecycle, extension install/update handlers, runtime message routing, and dev provider simulator triggers.
-  - `storage.js`: Centralized Chrome storage API abstraction (`FLYING_LYRICS.storage`) with dynamic sync/local switching.
+  - `background.js`: Service worker lifecycle, extension install/update handlers, runtime message routing, `chrome.storage.session` `flDevTemporary` persistence, and dev provider simulator triggers.
+  - `storage.js`: Centralized Chrome storage API abstraction (`FLYING_LYRICS.storage`) with dynamic sync/local switching and `readRawArea` / `readDefaultsArea` error-fallback hardening.
   - `romanizer.js`: Multi-language transliteration engine (Japanese Kana/Kanji, Korean Hangul, Mandarin Pinyin).
   - `analytics.js`: Privacy-respecting Google Analytics 4 telemetry module.
   - `searchEngine.js`: Coordinator orchestrating unified multi-source lyric searches.
@@ -46,21 +46,21 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
   - **Top-Level Controllers** (each a coordinator that imports from its sub-package):
     - `content.js`: Main observer, player state manager, and lifecycle coordinator.
     - `selectors.js`: Web player DOM query selectors & metadata extraction adapters (`getMetadata`).
-    - `pipDrivers.js`: Picture-in-Picture window coordinator. Delegates video PiP to `pip/videoPipDriver.js`.
+    - `pipDrivers.js`: Picture-in-Picture window coordinator with per-mode bounds isolation and cross-monitor `devicePixelRatio` resize cooldowns. Delegates video PiP to `pip/videoPipDriver.js`.
     - `services.js`: Bridge layer coordinating lyric fetches, caching, and translations.
     - `ui.js`: UI manager coordinating floating badges, launchers, and controls.
     - `renderer.js`: Main 2D Canvas render loop coordinator and idle sleep manager.
     - `styles.css`: Stylesheet injected into Document PiP window.
-    - `config.js`: Default configuration tokens, theme presets, and 29-language browser locale detector.
+    - `config.js`: Default configuration tokens (Sunset Cyan/Pink accents, per-mode PiP sizes), `BUILTIN_SKIN_PRESETS` allowlist, and 29-language browser locale detector.
     - `utils.js`: Math, color contrast, and XOR scrambler for `.fly` configuration files.
     - `mainWorldHook.js`: Page-level hook running in `MAIN` world (`document_start`) for audio element interception.
     - `inject.js`: Dynamic script injected into `MAIN` world for YouTube Music gapless & slider seeking.
   - **Modular Sub-packages**:
     - `pip/`:
-      - `videoPipDriver.js`: Native Video PiP driver with hidden canvas stream and audio synchronization latches.
+      - `videoPipDriver.js`: Native Video PiP driver with hidden canvas stream, debounced `1:1` canvas aspect-ratio sync (`fl.syncVideoPipCanvasSize`), and audio synchronization latches.
     - `content/`:
       - `messageRouter.js`: Routes runtime messages between extension background/popup and content script.
-      - `messageUtils.js`: IPC communication and messaging helpers.
+      - `messageUtils.js`: IPC communication helpers, `fl.sendFireAndForget()`, and `250ms` Event Page wake-up retry.
       - `settingsReceiver.js`: Dynamic settings receiver updating live content runtime state on storage events.
       - `statsTracker.js`: Content-level session and performance telemetry tracking.
     - `services/`:
@@ -72,14 +72,14 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
     - `ui/`:
       - `colorPalette.js`: Palette derivation, WCAG readability contrast calculations, and color filters.
       - `domBuilder.js`: DOM node generation for Document PiP controls and widgets.
-      - `launcher.js`: Floating launcher button creation, drag positioning, and click triggers.
+      - `launcher.js`: Floating launcher button creation (Sunset Cyan-to-Pink gradient pill with 5-layer RGBA shadow transitions), positioning, and click triggers.
       - `paletteExtractor.js`: High-performance 4-Pass K-Means album art color clustering engine.
       - `skinSanitizer.js`: User CSS sanitizer (`https://fonts.googleapis.com/css2?...` `@import` allowlist) and metadata comment parser.
       - `skinDomBuilder.js`: Semantic Skin Mode Document PiP shell builder (zero `innerHTML`, Shuffle/Repeat/Like/Album, `A-`/`A+` zoom).
       - `skinLyricsRenderer.js`: Detached read-only DOM lyric renderer and auto-scroll manager for Skin Mode.
-      - `skinManager.js`: Preset/custom CSS injection and track card diff-updater (`.is-empty` cover handling).
+      - `skinManager.js`: Preset/custom CSS injection with empty-custom/broken-preset fallback guards (`resolveEffectiveSkin`, `applyPresetStylesheet`) and track card diff-updater (`.is-empty` cover handling).
     - `skins/`:
-      - `skin-base.css`, `skin-template.css`: Minimal Skin Mode structural reset and self-documented user starter template.
+      - `skin-base.css`, `skin-template.css`: Minimal Skin Mode structural reset (including Eco-exempt `#sync-indicator.is-retrying .sync-spinner`) and self-documented user starter template.
       - `presets/*.css` & `assets/*.jpg`: 10 built-in presets (`cyberpunk`, `gta6`, `eink`, `arcade`, `retro-hifi`, `winamp-classic`, `frutiger-aero`, `walkman`, `lofi-rain`, `liquid-glass`) and compressed artwork.
     - `renderer/`:
       - `effects.js`: Visual effects, album blur backdrop, and Galaxy Mode floating particle system.
@@ -94,20 +94,22 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
   - `css/`: Modular stylesheets:
     - `base.css`, `variables.css`: Base resets and CSS custom property token definitions.
     - `layout-base.css`, `layout-header.css`, `layout-footer.css`, `layout-toast.css`: Modular popup layout partials.
-    - `galaxy-mesh.css`, `galaxy-picker.css`, `galaxy-theme.css`: Galaxy Mode animated canvas and picker styles.
+    - `galaxy-mesh.css`, `galaxy-picker.css`, `galaxy-theme.css`: Light frosted-glass Aurora Mode backdrop mesh, picker, and Sunset Default theme styles.
     - `lyrics-preview.css`, `lyrics-search.css`: Lyric panel, active highlight, and manual search modal styles.
     - `controls.css`: Barrel stylesheet aggregating all control components.
     - `controls-buttons.css`, `controls-inputs.css`, `controls-sliders.css`, `controls-toggles.css`, `controls-misc.css`, `controls-skins.css`, `controls-skins-drawer.css`: Component styles (including Window Mode, Skin Gallery, and Custom CSS drawer).
     - `controls-dev.css`: Developer tools panel styles (stripped in production builds).
     - `tour.css`: Onboarding tour overlay and spotlight styles.
+  - `icons/`: 16 SVG icon masks (`album.svg`, `back.svg`, `brush.svg`, `bug.svg`, `coffee.svg`, `customize.svg`, `edit.svg`, `folder.svg`, `galaxy.svg`, `github.svg`, `global.svg`, `music.svg`, `recent.svg`, `settings.svg`, `sparkles.svg`, `system.svg`).
   - `js/`: Modular popup controllers:
     - `popup-constants.js`: Shared DOM IDs, storage keys, and constant tokens.
-    - `popup-state.js`, `popup-ui.js`, `popup-lyrics.js`, `popup-lyrics-search.js`: Lyric handling and manual search dialogs.
-    - `popup-visuals.js`, `popup-visuals-colors.js`, `popup-visuals-fonts.js`: Visual styling, HSL palettes, typography, and symmetric Floating/Skins lock.
-    - `popup-skins.js`, `popup-skins-gallery.js`, `popup-skins-community.js`, `popup-skins-assets.js`: Skin Gallery (`Presets` & `Installed & Custom` with `N / 30` counter, full-gallery banner, search, A-Z sorting, lazy banners), GitHub Pages Community fetch, optional client-side WebP asset downscaling (`Smaller Skin Images`), and Custom CSS `.css` I/O.
-    - `popup-tour.js`, `popup-tour-steps.js`: Interactive multi-step onboarding tour.
-    - `popup-backup.js`, `popup-settings.js`, `popup-dev.js`, `presets.js`: Configuration sync, options, and dev tools.
-- **`src/pages/`**: Onboarding (`welcome.html`/`.js`), Synced Lyrics Editor (`editor.html`/`.js`), Firefox `.fly` backup import helper (`import.html`/`.js`), Document PiP standalone page (`pip.html`/`pip.js`).
+    - `popup-permissions.js`: Cross-browser on-demand host permission detector/prompter (`CORE_ORIGINS`, `COMMUNITY_ORIGINS`) for Firefox updates and debugging.
+    - `popup-state.js`, `popup-mascot.js`, `popup-ui.js`, `popup-lyrics.js`, `popup-lyrics-search.js`: Shared DOM refs, CSP-safe SVG Pink "Flyre-chan" footer rating mascot, tab navigation (`Lyrics`, `Visuals`, `Style`, `Settings`, `System`), local navigation persistence, lyric handling, and manual search dialogs.
+    - `popup-visuals.js`, `popup-visuals-colors.js`, `popup-visuals-fonts.js`: Visual styling, Sunset Frosted Glass / Aurora Mode controls, HSL palettes, typography, 2-way `Minimal | Skin Studio` sub-tabs, and symmetric Minimal/Skins lock.
+    - `popup-skins.js`, `popup-skins-gallery.js`, `popup-skins-community.js`, `popup-skins-assets.js`: Skin Gallery (`Presets` & `Installed & Custom` with `N / 30` counter, full-gallery banner, search, A-Z sorting, lazy banners), GitHub Pages Community fetch, optional client-side WebP asset downscaling (`Smaller Skin Images`), and Custom CSS `.css` I/O (with `isCustomDraftOpen` empty-draft guard).
+    - `popup-tour.js`, `popup-tour-steps.js`: Interactive multi-step onboarding tour with rounded spotlight cutouts and constrained-viewport bubble placement.
+    - `popup-backup.js`, `popup-settings.js`, `popup-dev.js`, `presets.js`: Configuration sync, Window Mode `#pip-mode-select` dropdown (`Minimal` / `Skin` / `Borderless`), dev tools, and 24 Aurora presets across 4 frosted-glass categories (`sunset`, `ocean`, `pastel`, `minimal`).
+- **`src/pages/`**: Onboarding (`welcome.html`/`.css`/`.js` with `musicSprout` click animation & permission banner), Synced Lyrics Editor (`editor.html`/`.css`/`.js`), Firefox `.fly` backup import helper (`import.html`/`.js`), Document PiP standalone page (`pip.html`/`pip.js` with fractional-DPI canvas scaling).
 - **`tools/`**:
   - `build.js`: Cross-browser packaging pipeline generating production zip bundles in `dist/` with dev tools stripped.
   - `bump-version.js`: Atomic SemVer version bumping utility across Chromium, Firefox, active manifests, and tooling fallbacks.
@@ -161,7 +163,7 @@ Welcome to the **Flying Lyrics** repository. This document defines the engineeri
 ## 5. Mandatory Agent Operational Protocols
 
 ### A. `history.md` Project Memory & Mistake Tracking
-- **Pre-Planning Check**: Before creating an implementation plan or making changes, the agent **MUST read [`history.md`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/history.md)** to check existing project history and avoid recorded mistakes.
+- **Pre-Planning Check**: Before creating an implementation plan or making changes, the agent **MUST read [`history.md`](history.md)** to check existing project history and avoid recorded mistakes.
 - **Change Logging (Gist Only)**: Every time code is changed, the agent must append a concise entry to `history.md` under `## Change History (Gist)` summarizing the target files and the gist of the modification.
 - **Mistake Recording**: When the user provides corrective feedback (e.g. *"don't do this"*, *"this isn't what I expected"*, *"I never told you to do this"*), the agent **MUST** immediately append a new `[MISTAKE-XXX]` entry in `history.md` under `## Mistakes & Guardrails Registry` with Context, User Feedback, What Went Wrong, and the Permanent Prevention Rule.
 

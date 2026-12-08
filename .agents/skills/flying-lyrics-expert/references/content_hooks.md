@@ -1,6 +1,6 @@
 # Content Script, DOM Selectors & Picture-in-Picture Drivers
 
-This document details web player DOM integration ([`src/content/content.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/content.js)), player selectors ([`src/content/selectors.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/selectors.js)), Picture-in-Picture window management ([`src/content/pipDrivers.js`](file:///e:/Default/DEVS/Flying%20Lyricss/flying-lyrics/src/content/pipDrivers.js)), and main world page hooks in **Flying Lyrics**.
+This document details web player DOM integration ([`src/content/content.js`](../../../../src/content/content.js)), player selectors ([`src/content/selectors.js`](../../../../src/content/selectors.js)), Picture-in-Picture window management ([`src/content/pipDrivers.js`](../../../../src/content/pipDrivers.js)), and main world page hooks in **Flying Lyrics**.
 
 ---
 
@@ -64,18 +64,21 @@ Because web app class names change during updates, `selectors.js` uses **multi-p
 Flying Lyrics offers two distinct overlay modes:
 
 ### Mode A: Document Picture-in-Picture (`documentPictureInPicture` API)
-- Creates a floating browser window containing full HTML DOM capability, custom CSS styles, canvas elements, and interactive control buttons.
-- Window lifecycle managed by `documentPictureInPicture.requestWindow({ width, height })`.
+- Creates a floating browser window containing full HTML DOM capability, custom CSS styles, canvas elements, and interactive control buttons (`Minimal` and `Skin` modes).
+- Window lifecycle managed by `documentPictureInPicture.requestWindow({ width, height })` with isolated per-mode saved dimensions (`lastPipWidth/Height`, `lastSkinPipWidth/Height`) and a `1000ms` cross-monitor `devicePixelRatio` resize cooldown in `attachPipResizeWatcher()`.
 - Listens to `pagehide` event on window closure to cleanly detach canvas animation frames and observers.
 
 ### Mode B: Borderless Video Picture-in-Picture (Native Video PiP via `src/content/pip/videoPipDriver.js`)
 - For users who prefer a borderless overlay without OS window titlebars.
 - **Mechanism**:
-  1. Renders lyrics onto a hidden `<canvas>` element.
+  1. Renders lyrics onto a hidden `<canvas>` element locked to a debounced (`180ms`) `1:1` square buffer via `fl.syncVideoPipCanvasSize()` to prevent browser self-resizing from Eco Mode or DPI jitter.
   2. Captures a live media stream from the canvas via `canvas.captureStream(30)`.
   3. Assigns the stream to a hidden HTML5 `<video>` element (`video.srcObject = stream`).
   4. Triggers native Video PiP via `video.requestPictureInPicture()`.
   5. Intercepts native PiP action buttons (Play, Pause, Next, Prev) using `navigator.mediaSession.setActionHandler`.
+
+### Launcher Pill (`src/content/ui/launcher.js`)
+- Injects `#pip-trigger` into Spotify's player bar or YouTube Music's top-right corner as a Sunset Cyan-to-Pink gradient pill (`#22d3ee → #f472b6`) with 5-layer RGBA shadow transitions and `btn._cancelPulse` cleanup.
 
 ---
 
