@@ -14,6 +14,8 @@
     let cachedMedia = null;
     let lastYtmShuffleCheckMs = 0;
     let lastYtmShuffleComputed = 'off';
+    let lastYtmRepeatCheckMs = 0;
+    let lastYtmRepeatComputed = 'off';
     const getSpotifyMedia = () => {
         // Query audio elements specifically to avoid canvas/artist loop video elements
         const audioEls = Array.from(document.querySelectorAll('audio'));
@@ -66,6 +68,102 @@
             scope = scope.parentElement;
         }
         return null;
+    };
+
+    const findYtmSiblingBtn = (anchorEl, direction) => {
+        if (!anchorEl) return null;
+        let curr = anchorEl;
+        for (let level = 0; level < 2 && curr; level++) {
+            let sib = curr[direction];
+            while (sib) {
+                if (sib.matches('button, [role="button"]')) return sib;
+                const inner = sib.querySelector('button, [role="button"]');
+                if (inner) return inner;
+                sib = sib[direction];
+            }
+            curr = curr.parentElement;
+            if (!curr || curr.tagName === 'YTMUSIC-PLAYER-BAR') break;
+        }
+        return null;
+    };
+
+    const queryYtmRoot = (root, selectors) => {
+        for (const sel of selectors) {
+            const el = root.querySelector(sel);
+            if (el) return el;
+        }
+        return null;
+    };
+
+    const findYtmShuffleBtn = () => {
+        const bar = document.querySelector('ytmusic-player-bar');
+        const barMatch = bar?.querySelector('.shuffle');
+        if (barMatch) return barMatch;
+        const newUiMatch = queryYtmRoot(document, [
+            '.ytmusicPlayerControlsShuffleButton button',
+            '[class*="ytmusicPlayerControlsShuffleButton"] button'
+        ]);
+        if (newUiMatch) return newUiMatch;
+        const root = bar || document;
+        const fallback = queryYtmRoot(root, [
+            '[class*="shuffle" i] button',
+            'button[class*="shuffle" i]',
+            '[class*="shuffle" i]',
+            '[icon*="shuffle" i]',
+            'button[aria-keyshortcuts*="s" i]'
+        ]);
+        if (fallback) return fallback;
+        const prevBtn = root.querySelector('.previous-button, .ytmusicPlayerControlsPreviousButton button, [class*="ytmusicPlayerControlsPreviousButton"] button, [class*="previous" i] button, [icon*="skip_previous" i], button[aria-keyshortcuts*="Shift+P" i]');
+        return findYtmSiblingBtn(prevBtn, 'previousElementSibling');
+    };
+
+    const findYtmRepeatBtn = () => {
+        const bar = document.querySelector('ytmusic-player-bar');
+        const barMatch = bar?.querySelector('.repeat');
+        if (barMatch) return barMatch;
+        const newUiMatch = queryYtmRoot(document, [
+            '.ytmusicPlayerControlsRepeatButton button',
+            '[class*="ytmusicPlayerControlsRepeatButton"] button'
+        ]);
+        if (newUiMatch) return newUiMatch;
+        const root = bar || document;
+        const fallback = queryYtmRoot(root, [
+            '[class*="repeat" i] button',
+            'button[class*="repeat" i]',
+            '[class*="repeat" i]',
+            '[icon*="repeat" i]',
+            'button[aria-keyshortcuts*="r" i]'
+        ]);
+        if (fallback) return fallback;
+        const nextBtn = root.querySelector('.next-button, .ytmusicPlayerControlsNextButton button, [class*="ytmusicPlayerControlsNextButton"] button, [class*="next" i] button, [icon*="skip_next" i], button[aria-keyshortcuts*="Shift+N" i]');
+        return findYtmSiblingBtn(nextBtn, 'nextElementSibling');
+    };
+
+    const isYtmBtnDisabled = (btn, inner) => (
+        btn.disabled || btn.getAttribute('aria-disabled') === 'true' ||
+        inner?.disabled || inner?.getAttribute('aria-disabled') === 'true'
+    );
+
+    const isYtmBtnActive = (btn, inner) => (
+        btn.classList.contains('active') || btn.hasAttribute('active') ||
+        inner?.classList.contains('active') || inner?.hasAttribute('active')
+    );
+
+    const getYtmBtnLabel = (btn, inner) => (
+        btn.getAttribute('aria-label') || inner?.getAttribute('aria-label') ||
+        btn.getAttribute('title') || inner?.getAttribute('title') || ''
+    ).toLowerCase();
+
+    const isYtmBtnBright = (btn) => {
+        if (!btn) return false;
+        const icon = btn.querySelector('svg, yt-icon, #icon') || btn;
+        if (icon !== btn && parseFloat(window.getComputedStyle(btn).opacity || '1') < 0.85) return false;
+        const style = window.getComputedStyle(icon);
+        if (parseFloat(style.opacity || '1') < 0.85) return false;
+        const m = (style.color || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (!m) return false;
+        const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+        return alpha >= 0.85 && +m[1] >= 220 && +m[2] >= 220 && +m[3] >= 220;
     };
 
     // --- PLATFORM ADAPTERS ---
@@ -285,7 +383,8 @@
             },
             clickShuffle: () => {
                 lastYtmShuffleCheckMs = 0;
-                document.querySelector('ytmusic-player-bar .shuffle')?.click();
+                const btn = findYtmShuffleBtn();
+                (btn?.querySelector('button') || btn)?.click();
             },
             getShuffleState: () => {
                 const bar = document.querySelector('ytmusic-player-bar');
@@ -295,19 +394,18 @@
                 if (barMode === 'ON' || barMode === 'SHUFFLE') return 'on';
                 if (barMode === 'OFF' || barMode === 'NONE') return 'off';
 
-                const btn = document.querySelector('ytmusic-player-bar .shuffle');
+                const btn = findYtmShuffleBtn();
                 if (!btn) return null;
-                const inner = btn.querySelector('button, [aria-pressed], [aria-label]');
+                const inner = btn.querySelector('button, [aria-pressed], [aria-checked], [aria-label]');
+                if (isYtmBtnDisabled(btn, inner)) return null;
+
                 const pressed = btn.getAttribute('aria-pressed') ?? inner?.getAttribute('aria-pressed') ??
                     btn.getAttribute('aria-checked') ?? inner?.getAttribute('aria-checked');
                 if (pressed === 'true') return 'on';
                 if (pressed === 'false') return 'off';
-                if (btn.classList.contains('active') || btn.hasAttribute('active')) return 'on';
+                if (isYtmBtnActive(btn, inner)) return 'on';
 
-                const label = (
-                    btn.getAttribute('aria-label') || inner?.getAttribute('aria-label') ||
-                    btn.getAttribute('title') || inner?.getAttribute('title') || ''
-                ).toLowerCase();
+                const label = getYtmBtnLabel(btn, inner);
                 if (label.includes('turn off') || label.includes('disable')) return 'on';
                 if (label.includes('turn on') || label.includes('enable')) return 'off';
 
@@ -317,25 +415,13 @@
                 const now = performance.now();
                 if (now - lastYtmShuffleCheckMs < 1500) return lastYtmShuffleComputed;
                 lastYtmShuffleCheckMs = now;
-
-                const icon = btn.querySelector('svg, yt-icon, #icon') || btn;
-                const style = window.getComputedStyle(icon);
-                if (parseFloat(style.opacity || '1') < 0.85) {
-                    lastYtmShuffleComputed = 'off';
-                    return 'off';
-                }
-                const m = (style.color || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-                if (!m) {
-                    lastYtmShuffleComputed = 'off';
-                    return 'off';
-                }
-                const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
-                const isBright = alpha >= 0.85 && +m[1] >= 220 && +m[2] >= 220 && +m[3] >= 220;
-                lastYtmShuffleComputed = isBright ? 'on' : 'off';
+                lastYtmShuffleComputed = isYtmBtnBright(btn) ? 'on' : 'off';
                 return lastYtmShuffleComputed;
             },
             clickRepeat: () => {
-                document.querySelector('ytmusic-player-bar .repeat')?.click();
+                lastYtmRepeatCheckMs = 0;
+                const btn = findYtmRepeatBtn();
+                (btn?.querySelector('button') || btn)?.click();
             },
             getRepeatState: () => {
                 const bar = document.querySelector('ytmusic-player-bar');
@@ -344,23 +430,33 @@
                 if (mode === 'ALL') return 'all';
                 if (mode === 'NONE' || mode === 'OFF') return 'off';
 
-                const btn = document.querySelector('ytmusic-player-bar .repeat');
+                const btn = findYtmRepeatBtn();
                 if (!btn) return null;
-                const inner = btn.querySelector('button, [aria-label]');
-                const label = (
-                    btn.getAttribute('aria-label') ||
-                    inner?.getAttribute('aria-label') ||
-                    btn.getAttribute('title') ||
-                    inner?.getAttribute('title') ||
-                    ''
-                ).toLowerCase();
-                if (label.includes('one') || /\b1\b/.test(label)) return 'one';
+                const inner = btn.querySelector('button, [aria-pressed], [aria-checked], [aria-label]');
+                if (isYtmBtnDisabled(btn, inner)) return null;
+
+                const iconAttr = (btn.getAttribute('icon') || btn.querySelector('[icon]')?.getAttribute('icon') || '').toLowerCase();
+                if (iconAttr.includes('repeat_one')) return 'one';
+
+                const label = getYtmBtnLabel(btn, inner);
+                const pressed = btn.getAttribute('aria-pressed') ?? inner?.getAttribute('aria-pressed') ??
+                    btn.getAttribute('aria-checked') ?? inner?.getAttribute('aria-checked');
+                if (pressed === 'mixed') return 'one';
+                if (pressed === 'true') return (label.includes('one') || label.includes('satu') || /\b1\b/.test(label)) ? 'one' : 'all';
+                if (pressed === 'false') return 'off';
+                if (isYtmBtnActive(btn, inner)) return 'all';
+
+                if (label.includes('one') || label.includes('satu') || /\b1\b/.test(label)) return 'one';
                 if (label.includes('all')) return 'all';
                 if (label.includes('off')) return 'off';
 
-                const pressed = btn.getAttribute('aria-pressed') ?? inner?.getAttribute('aria-pressed');
-                if (pressed !== null) return pressed === 'true' ? 'all' : 'off';
-                return 'off';
+                const dur = fl.adapters.ytmusic.getDuration();
+                if (!dur || isNaN(dur) || dur <= 0) return 'off';
+                const now = performance.now();
+                if (now - lastYtmRepeatCheckMs < 1500) return lastYtmRepeatComputed;
+                lastYtmRepeatCheckMs = now;
+                lastYtmRepeatComputed = isYtmBtnBright(btn) ? 'all' : 'off';
+                return lastYtmRepeatComputed;
             },
             clickLike: () => {
                 document.querySelector('ytmusic-player-bar ytmusic-like-button-renderer #button-shape-like button, ytmusic-player-bar ytmusic-like-button-renderer tp-yt-paper-icon-button.like')?.click();

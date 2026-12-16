@@ -35,6 +35,7 @@
     const PLAY_PAUSE_SELECTORS = [
         '[data-testid="control-button-playpause"]',
         '.play-pause-button',
+        '.ytmusicPlayerControlsPlayPauseButton button',
         'ytmusic-player-bar #play-pause-button button',
         'ytmusic-player-bar #play-pause-button',
         'ytmusic-player-bar [class*="play-pause" i] button',
@@ -42,6 +43,7 @@
     ];
     const PREV_SELECTORS = [
         '.previous-button',
+        '.ytmusicPlayerControlsPreviousButton button',
         'ytmusic-player-bar .previous-button button',
         'ytmusic-player-bar [class*="previous" i] button',
         'ytmusic-player-bar [icon*="skip_previous" i]',
@@ -49,6 +51,7 @@
     ];
     const NEXT_SELECTORS = [
         '.next-button',
+        '.ytmusicPlayerControlsNextButton button',
         'ytmusic-player-bar .next-button button',
         'ytmusic-player-bar [class*="next" i] button',
         'ytmusic-player-bar [icon*="skip_next" i]',
