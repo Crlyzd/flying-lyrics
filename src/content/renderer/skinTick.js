@@ -55,6 +55,9 @@
         }
 
         const isIdle = state.paused || isWaitingState;
+        if (typeof fl.syncSkinVisualizerState === 'function') {
+            fl.syncSkinVisualizerState(!isIdle);
+        }
         const delayMs = isIdle
             ? (fl.ecoMode ? 600 : 250)
             : (fl.ecoMode ? 150 : 100);

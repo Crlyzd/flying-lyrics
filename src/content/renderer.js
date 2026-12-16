@@ -50,6 +50,7 @@
             skinArtist: doc.getElementById('skin-track-artist'),
             skinAlbum: doc.getElementById('skin-track-album'),
             skinArt: doc.getElementById('skin-cover-art'),
+            skinVisualizer: doc.getElementById('skin-visualizer'),
             skinTimeCurrent: doc.getElementById('skin-time-current'),
             skinTimeDuration: doc.getElementById('skin-time-duration'),
             skinLyricsViewport: doc.getElementById('skin-lyrics-viewport'),

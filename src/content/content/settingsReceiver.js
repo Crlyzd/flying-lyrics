@@ -253,7 +253,14 @@
         }
         if (p.ecoMode !== undefined) {
             fl.ecoMode = p.ecoMode;
-            if (fl.activePipType === 'skin' && typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+            if (fl.activePipType === 'skin') {
+                if (typeof fl.applySkinTheme === 'function') fl.applySkinTheme();
+                if (fl.ecoMode) {
+                    if (typeof fl.stopSkinVisualizer === 'function') fl.stopSkinVisualizer();
+                } else if (typeof fl.startSkinVisualizer === 'function') {
+                    fl.startSkinVisualizer();
+                }
+            }
         }
         if (p.skinPreset !== undefined) {
             fl.skinPreset = p.skinPreset;

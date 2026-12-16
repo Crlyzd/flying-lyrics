@@ -253,12 +253,14 @@
 
             fl.pipWin.addEventListener('pagehide', () => {
                 clearPendingResizeSave();
+                if (typeof fl.stopSkinVisualizer === 'function') fl.stopSkinVisualizer();
                 fl.pipWin = null;
                 fl.activePipType = null;
                 fl._els = null;
             });
 
             fl.pipWin.requestAnimationFrame(fl.renderLoop);
+            if (typeof fl.startSkinVisualizer === 'function') fl.startSkinVisualizer();
         } catch (e) {
             console.warn("Skin PiP Launch Failed:", e);
         } finally {
