@@ -32,103 +32,248 @@
         };
     }
 
+    const PLAY_PAUSE_SELECTORS = [
+        '[data-testid="control-button-playpause"]',
+        '.play-pause-button',
+        'ytmusic-player-bar #play-pause-button button',
+        'ytmusic-player-bar #play-pause-button',
+        'ytmusic-player-bar [class*="play-pause" i] button',
+        'ytmusic-player-bar button[aria-keyshortcuts*="k" i]'
+    ];
+    const PREV_SELECTORS = [
+        '.previous-button',
+        'ytmusic-player-bar .previous-button button',
+        'ytmusic-player-bar [class*="previous" i] button',
+        'ytmusic-player-bar [icon*="skip_previous" i]',
+        'ytmusic-player-bar button[aria-keyshortcuts*="Shift+P" i]'
+    ];
+    const NEXT_SELECTORS = [
+        '.next-button',
+        'ytmusic-player-bar .next-button button',
+        'ytmusic-player-bar [class*="next" i] button',
+        'ytmusic-player-bar [icon*="skip_next" i]',
+        'ytmusic-player-bar button[aria-keyshortcuts*="Shift+N" i]'
+    ];
+    const VALID_MEDIA_ACTIONS = new Set(['playpause', 'prev', 'next']);
+
+    const getActiveMedia = (requireLoaded = false) => {
+        const medias = Array.from(document.querySelectorAll('video, audio'))
+            .filter((el) => el.id !== 'fl-video-pip-element');
+        const loaded = medias.find((m) => m.readyState >= 1 && m.duration > 0 && !isNaN(m.duration));
+        if (loaded) return loaded;
+        return requireLoaded ? null : (medias[0] || null);
+    };
+
+    const isTrackLoaded = () => Boolean(getActiveMedia(true));
+
+    const tryMediaSessionAction = (action) => {
+        let key = action;
+        if (action === 'playpause') {
+            const media = getActiveMedia();
+            if (!media) return false;
+            key = media.paused ? 'play' : 'pause';
+        } else if (action === 'prev') {
+            key = 'previoustrack';
+        } else if (action === 'next') {
+            key = 'nexttrack';
+        }
+        if (typeof savedHandlers[key] !== 'function') return false;
+        try {
+            savedHandlers[key]();
+            return true;
+        } catch (e) {
+            return false;
+        }
+    };
+
+    const tryYtmPlayerApi = (action) => {
+        const api = document.querySelector('ytmusic-player-bar')?.playerApi_
+            || document.getElementById('movie_player');
+        if (!api) return false;
+        try {
+            if (action === 'prev' && typeof api.previousVideo === 'function') {
+                api.previousVideo();
+                return true;
+            }
+            if (action === 'next' && typeof api.nextVideo === 'function') {
+                api.nextVideo();
+                return true;
+            }
+            return tryYtmPlayPauseApi(api, action);
+        } catch (e) {
+            return false;
+        }
+    };
+
+    const tryYtmPlayPauseApi = (api, action) => {
+        let target = action;
+        if (action === 'playpause') {
+            const playerState = typeof api.getPlayerState === 'function' ? api.getPlayerState() : null;
+            const media = getActiveMedia();
+            const isPlaying = playerState !== null ? playerState === 1 : (media ? !media.paused : false);
+            target = isPlaying ? 'pause' : 'play';
+        }
+        if (target === 'play' && typeof api.playVideo === 'function') {
+            api.playVideo();
+            return true;
+        }
+        if (target === 'pause' && typeof api.pauseVideo === 'function') {
+            api.pauseVideo();
+            return true;
+        }
+        return false;
+    };
+
+    const queryFirstSelector = (selectors) => {
+        for (const sel of selectors) {
+            const el = document.querySelector(sel);
+            if (el) return el;
+        }
+        return null;
+    };
+
+    const findSiblingControl = (isPrev) => {
+        const bar = document.querySelector('ytmusic-player-bar');
+        const playBtn = queryFirstSelector(PLAY_PAUSE_SELECTORS);
+        if (!bar || !playBtn || !bar.contains(playBtn)) return null;
+
+        let cur = playBtn;
+        for (let depth = 0; depth < 2 && cur && cur.tagName !== 'YTMUSIC-PLAYER-BAR'; depth++) {
+            const sib = isPrev ? cur.previousElementSibling : cur.nextElementSibling;
+            if (sib) {
+                if (sib.matches('button, [role="button"]')) return sib;
+                const nested = sib.querySelector('button, [role="button"]');
+                if (nested) return nested;
+            }
+            cur = cur.parentElement;
+        }
+        return null;
+    };
+
+    const findControlButton = (action) => {
+        if (action === 'playpause' || action === 'play' || action === 'pause') {
+            return queryFirstSelector(PLAY_PAUSE_SELECTORS);
+        }
+        if (action === 'prev') {
+            return queryFirstSelector(PREV_SELECTORS) || findSiblingControl(true);
+        }
+        if (action === 'next') {
+            return queryFirstSelector(NEXT_SELECTORS) || findSiblingControl(false);
+        }
+        return null;
+    };
+
+    const tryDomControl = (action) => {
+        const btn = findControlButton(action);
+        if (!btn) return false;
+        btn.click();
+        return true;
+    };
+
+    const tryDirectMediaFallback = (action) => {
+        if (action !== 'playpause' && action !== 'play' && action !== 'pause') return false;
+        const media = getActiveMedia(true);
+        if (!media) return false;
+        try {
+            const shouldPlay = action === 'play' || (action === 'playpause' && media.paused);
+            if (shouldPlay) media.play().catch(() => {});
+            else media.pause();
+            return true;
+        } catch (e) {
+            return false;
+        }
+    };
+
+    const executeMediaAction = (action) => {
+        if (tryMediaSessionAction(action)) return true;
+        if (tryYtmPlayerApi(action)) return true;
+        if (tryDomControl(action)) return true;
+        return tryDirectMediaFallback(action);
+    };
+
+    const registerDummyPipHandlers = () => {
+        const dummyPlayHandler = () => {
+            if (savedHandlers.play || isTrackLoaded()) executeMediaAction('play');
+        };
+        const dummyPauseHandler = () => {
+            if (savedHandlers.pause || isTrackLoaded()) executeMediaAction('pause');
+        };
+        const dummyPrevHandler = () => {
+            if (savedHandlers.previoustrack || isTrackLoaded()) executeMediaAction('prev');
+        };
+        const dummyNextHandler = () => {
+            if (savedHandlers.nexttrack || isTrackLoaded()) executeMediaAction('next');
+        };
+
+        const map = {
+            play: dummyPlayHandler,
+            pause: dummyPauseHandler,
+            previoustrack: dummyPrevHandler,
+            nexttrack: dummyNextHandler
+        };
+        Object.entries(map).forEach(([action, handler]) => {
+            if (!savedHandlers[action]) {
+                originalSetActionHandler.call(window.navigator.mediaSession, action, handler);
+            }
+        });
+    };
+
+    const handleVideoPipStart = () => {
+        window.__flVideoPipActive = true;
+        positionStateDisabled = true;
+        if (!window.navigator?.mediaSession || !originalSetActionHandler) return;
+
+        try {
+            originalSetPositionState?.call(window.navigator.mediaSession, null);
+        } catch (e) {}
+
+        try {
+            originalSetActionHandler.call(window.navigator.mediaSession, 'seekbackward', null);
+            originalSetActionHandler.call(window.navigator.mediaSession, 'seekforward', null);
+            originalSetActionHandler.call(window.navigator.mediaSession, 'seekto', null);
+        } catch (e) {}
+
+        try {
+            registerDummyPipHandlers();
+        } catch (e) {}
+    };
+
+    const handleVideoPipStop = () => {
+        window.__flVideoPipActive = false;
+        positionStateDisabled = false;
+        if (!window.navigator?.mediaSession || !originalSetActionHandler) return;
+
+        try {
+            if (lastPositionState) {
+                originalSetPositionState?.call(window.navigator.mediaSession, lastPositionState);
+            }
+        } catch (e) {}
+
+        const restored = ['seekbackward', 'seekforward', 'seekto', 'play', 'pause', 'previoustrack', 'nexttrack'];
+        try {
+            restored.forEach((action) => {
+                originalSetActionHandler.call(window.navigator.mediaSession, action, savedHandlers[action] || null);
+            });
+        } catch (e) {}
+    };
+
     // Listen to messages from content script (isolated world)
     window.addEventListener('message', (event) => {
         if (!event.data) return;
-        
+
+        if (event.data.type === 'FL_MEDIA_ACTION') {
+            if (event.source !== window) return;
+            const { action } = event.data;
+            if (!VALID_MEDIA_ACTIONS.has(action)) return;
+            if (action === 'playpause' && !isTrackLoaded()) return;
+            executeMediaAction(action);
+            return;
+        }
+
         if (event.data.type === 'FL_VIDEO_PIP_START') {
-            window.__flVideoPipActive = true;
-            positionStateDisabled = true;
-
-            if (window.navigator?.mediaSession && originalSetActionHandler) {
-                // Clear position state to hide progress bar
-                try {
-                    originalSetPositionState?.call(window.navigator.mediaSession, null);
-                } catch (e) {}
-
-                // Clear seek-related action handlers to hide seek backward/forward buttons
-                try {
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'seekbackward', null);
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'seekforward', null);
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'seekto', null);
-                } catch (e) {}
-
-                // Register dummy handlers for play/pause/prev/next to force browser native controls
-                try {
-                    const isTrackLoaded = () => {
-                        const medias = Array.from(document.querySelectorAll('video, audio'))
-                            .filter(el => el.id !== 'fl-video-pip-element');
-                        return medias.some(m => m.readyState >= 1 && m.duration > 0 && !isNaN(m.duration));
-                    };
-
-                    const dummyPlayHandler = () => {
-                        if (savedHandlers['play']) {
-                            savedHandlers['play']();
-                        } else if (isTrackLoaded()) {
-                            const playBtn = document.querySelector('[data-testid="control-button-playpause"], .play-pause-button');
-                            if (playBtn) playBtn.click();
-                        }
-                    };
-                    const dummyPauseHandler = () => {
-                        if (savedHandlers['pause']) {
-                            savedHandlers['pause']();
-                        } else if (isTrackLoaded()) {
-                            const playBtn = document.querySelector('[data-testid="control-button-playpause"], .play-pause-button');
-                            if (playBtn) playBtn.click();
-                        }
-                    };
-                    const dummyPrevHandler = () => {
-                        if (savedHandlers['previoustrack']) {
-                            savedHandlers['previoustrack']();
-                        } else if (isTrackLoaded()) {
-                            document.querySelector('.previous-button')?.click();
-                        }
-                    };
-                    const dummyNextHandler = () => {
-                        if (savedHandlers['nexttrack']) {
-                            savedHandlers['nexttrack']();
-                        } else if (isTrackLoaded()) {
-                            document.querySelector('.next-button')?.click();
-                        }
-                    };
-
-                    if (!savedHandlers['play']) {
-                        originalSetActionHandler.call(window.navigator.mediaSession, 'play', dummyPlayHandler);
-                    }
-                    if (!savedHandlers['pause']) {
-                        originalSetActionHandler.call(window.navigator.mediaSession, 'pause', dummyPauseHandler);
-                    }
-                    if (!savedHandlers['previoustrack']) {
-                        originalSetActionHandler.call(window.navigator.mediaSession, 'previoustrack', dummyPrevHandler);
-                    }
-                    if (!savedHandlers['nexttrack']) {
-                        originalSetActionHandler.call(window.navigator.mediaSession, 'nexttrack', dummyNextHandler);
-                    }
-                } catch (e) {}
-            }
+            handleVideoPipStart();
         } else if (event.data.type === 'FL_VIDEO_PIP_STOP') {
-            window.__flVideoPipActive = false;
-            positionStateDisabled = false;
-
-            if (window.navigator?.mediaSession && originalSetActionHandler) {
-                // Restore position state
-                try {
-                    if (lastPositionState) {
-                        originalSetPositionState?.call(window.navigator.mediaSession, lastPositionState);
-                    }
-                } catch (e) {}
-
-                // Restore action handlers
-                try {
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'seekbackward', savedHandlers['seekbackward'] || null);
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'seekforward', savedHandlers['seekforward'] || null);
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'seekto', savedHandlers['seekto'] || null);
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'play', savedHandlers['play'] || null);
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'pause', savedHandlers['pause'] || null);
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'previoustrack', savedHandlers['previoustrack'] || null);
-                    originalSetActionHandler.call(window.navigator.mediaSession, 'nexttrack', savedHandlers['nexttrack'] || null);
-                } catch (e) {}
-            }
+            handleVideoPipStop();
         }
     });
 })();

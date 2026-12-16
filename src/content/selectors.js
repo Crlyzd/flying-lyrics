@@ -241,14 +241,14 @@
                 const media = fl.queryMedia('video, audio');
                 // Guard: only play/pause YTM if a track is loaded with valid duration
                 if (media && media.duration && !isNaN(media.duration)) {
-                    document.querySelector('[data-testid="control-button-playpause"], .play-pause-button')?.click();
+                    window.postMessage({ type: 'FL_MEDIA_ACTION', action: 'playpause' }, '*');
                 }
             },
             clickPrev: () => {
-                document.querySelector('.previous-button')?.click();
+                window.postMessage({ type: 'FL_MEDIA_ACTION', action: 'prev' }, '*');
             },
             clickNext: () => {
-                document.querySelector('.next-button')?.click();
+                window.postMessage({ type: 'FL_MEDIA_ACTION', action: 'next' }, '*');
             },
             toggleMute: () => {
                 const media = fl.queryMedia('video, audio');
