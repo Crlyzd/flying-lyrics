@@ -11,6 +11,7 @@
        .fl-header, .fl-brand, .fl-sync-badge, .fl-back-btn,
        .fl-track-card, .fl-cover-art, .fl-cover-art.is-empty, .fl-track-meta, .fl-track-title,
        .fl-track-artist, .fl-track-album, .fl-btn-like,
+       .fl-visualizer, .fl-vis-bar,
        .fl-lyrics-viewport, .fl-lyrics-list, .fl-lyric-line,
        .fl-lyric-line.is-past, .fl-lyric-line.is-active, .fl-lyric-line.is-future,
        .fl-lyric-line.is-waiting-quote,
@@ -25,6 +26,10 @@
         or use .fl-track-card::before under body[data-fl-state="waiting"] since <img> ignores ::before/::after)
        (.fl-btn-shuffle also exposes data-shuffle="off" | "on" | "smart" and aria-pressed="true" when active)
        (.fl-btn-repeat also exposes data-repeat="off" | "all" | "one" and aria-pressed="true" when active)
+   - Audio Visualization Link (opt-in; hidden by default, disabled in Eco Mode):
+       Body attributes: body[data-fl-visualizer="true"] when active, body[data-fl-vis="off|live|synthetic"]
+       CSS variables (0..1): --fl-eq-1 .. --fl-eq-8, --fl-vis-energy, --fl-vis-bass, --fl-vis-mid, --fl-vis-high, --fl-vis-beat
+       Opt-in container: .fl-visualizer { display: flex; } with 8 .fl-vis-bar children (--fl-vis-bar-idx: 0..7)
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap');

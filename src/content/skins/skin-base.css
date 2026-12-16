@@ -12,6 +12,19 @@
     --fl-lyric-active: #ffffff;
     --fl-lyric-inactive: rgba(255, 255, 255, 0.55);
     --fl-font-scale: 1;
+    --fl-eq-1: 0;
+    --fl-eq-2: 0;
+    --fl-eq-3: 0;
+    --fl-eq-4: 0;
+    --fl-eq-5: 0;
+    --fl-eq-6: 0;
+    --fl-eq-7: 0;
+    --fl-eq-8: 0;
+    --fl-vis-energy: 0;
+    --fl-vis-bass: 0;
+    --fl-vis-mid: 0;
+    --fl-vis-high: 0;
+    --fl-vis-beat: 0;
 }
 
 * {
@@ -53,10 +66,29 @@ body.fl-skin-root {
 
 .fl-header,
 .fl-track-card,
+.fl-visualizer,
 .fl-lyrics-viewport,
 .fl-controls-deck {
     position: relative;
     z-index: 5;
+}
+
+/* Opt-in Audio Visualizer (hidden by default so existing skins are untouched) */
+.fl-visualizer {
+    display: none;
+    align-items: flex-end;
+    gap: 3px;
+    height: 28px;
+    pointer-events: none;
+}
+
+.fl-vis-bar {
+    flex: 1;
+    height: 100%;
+    transform-origin: bottom;
+    background: var(--fl-accent);
+    border-radius: 2px;
+    transform: scaleY(0.05);
 }
 
 /* Header */
@@ -440,6 +472,10 @@ body[data-fl-eco="true"] #sync-indicator.is-retrying .sync-spinner {
 
 body[data-fl-eco="true"] .fl-lyric-line.is-waiting-quote {
     animation: none !important;
+}
+
+body[data-fl-eco="true"] .fl-vis-bar {
+    transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

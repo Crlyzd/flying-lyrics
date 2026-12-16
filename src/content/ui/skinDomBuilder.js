@@ -84,6 +84,17 @@
         return { card, likeBtn };
     }
 
+    function buildVisualizer(doc) {
+        const vis = makeEl(doc, 'div', 'fl-visualizer', 'skin-visualizer');
+        vis.setAttribute('aria-hidden', 'true');
+        for (let i = 0; i < 8; i++) {
+            const bar = makeEl(doc, 'span', 'fl-vis-bar');
+            bar.style.setProperty('--fl-vis-bar-idx', String(i));
+            vis.appendChild(bar);
+        }
+        return vis;
+    }
+
     function buildControlsDeck(doc) {
         const deck = makeEl(doc, 'footer', 'fl-controls-deck', 'ui-container');
 
@@ -122,6 +133,31 @@
         return { deck, seeker, fontDec, fontInc, muteBtn, ccBtn, shuffleBtn, prevBtn, playBtn, nextBtn, repeatBtn };
     }
 
+    function bindSeekerEvents(seeker, tooltip, getAdapter) {
+        seeker.addEventListener('click', (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            getAdapter()?.seek(percent);
+        });
+
+        seeker.addEventListener('mousemove', (e) => {
+            const rect = seeker.getBoundingClientRect();
+            const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const state = fl.getPlayerState();
+            tooltip.textContent = fl.formatTime(percent * (state.duration || 0));
+            const winW = fl.pipWin.innerWidth;
+            const winH = fl.pipWin.innerHeight;
+            const tipW = tooltip.offsetWidth || 36;
+            tooltip.style.left = `${Math.max(tipW / 2, Math.min(winW - tipW / 2, rect.left + percent * rect.width))}px`;
+            tooltip.style.bottom = `${winH - rect.top + 6}px`;
+            tooltip.style.opacity = '1';
+        });
+
+        seeker.addEventListener('mouseleave', () => {
+            tooltip.style.opacity = '0';
+        });
+    }
+
     function bindPlaybackControls(refs, tooltip) {
         const getAdapter = () => fl.getActiveAdapter?.();
 
@@ -158,29 +194,7 @@
         };
         refs.fontDec.addEventListener('click', () => adjustScale(-0.1));
         refs.fontInc.addEventListener('click', () => adjustScale(0.1));
-
-        refs.seeker.addEventListener('click', (e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            getAdapter()?.seek(percent);
-        });
-
-        refs.seeker.addEventListener('mousemove', (e) => {
-            const rect = refs.seeker.getBoundingClientRect();
-            const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            const state = fl.getPlayerState();
-            tooltip.textContent = fl.formatTime(percent * (state.duration || 0));
-            const winW = fl.pipWin.innerWidth;
-            const winH = fl.pipWin.innerHeight;
-            const tipW = tooltip.offsetWidth || 36;
-            tooltip.style.left = `${Math.max(tipW / 2, Math.min(winW - tipW / 2, rect.left + percent * rect.width))}px`;
-            tooltip.style.bottom = `${winH - rect.top + 6}px`;
-            tooltip.style.opacity = '1';
-        });
-
-        refs.seeker.addEventListener('mouseleave', () => {
-            tooltip.style.opacity = '0';
-        });
+        bindSeekerEvents(refs.seeker, tooltip, getAdapter);
     }
 
     /**
@@ -200,13 +214,14 @@
 
         const { header, backBtn } = buildHeader(doc);
         const { card, likeBtn } = buildTrackCard(doc);
+        const visualizer = buildVisualizer(doc);
 
         const viewport = makeEl(doc, 'main', 'fl-lyrics-viewport', 'skin-lyrics-viewport');
         const list = makeEl(doc, 'div', 'fl-lyrics-list', 'skin-lyrics-list');
         viewport.appendChild(list);
 
         const deckRefs = buildControlsDeck(doc);
-        shell.append(deco1, deco2, header, card, viewport, deckRefs.deck);
+        shell.append(deco1, deco2, header, card, visualizer, viewport, deckRefs.deck);
 
         const sizeWarning = makeEl(doc, 'div', 'fl-size-warning', 'size-warning');
         const warnPill = makeEl(doc, 'div', 'fl-size-warning-pill');
